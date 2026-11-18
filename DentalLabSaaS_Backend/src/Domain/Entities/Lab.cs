@@ -1,0 +1,43 @@
+using Domain.Enums;
+using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Domain.Entities
+{
+    /// <summary>
+    /// المختبر الرئيسي - مستأجر النظام
+    /// Lab - Main Tenant
+    /// </summary>
+    public class Lab : AuditableEntity, ISoftDelete
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int LabID { get; set; }
+        public string LabCode { get; set; } = string.Empty;
+        public string LabName { get; set; } = string.Empty;
+        public string OwnerName { get; set; } = string.Empty;
+        public string? Phone { get; set; }
+        public string? Email { get; set; }
+        public string? Address { get; set; }
+        public string? Country { get; set; }
+        public string? City { get; set; }
+        public string? LogoURL { get; set; }
+        public SubscriptionPlan SubscriptionPlan { get; set; } = SubscriptionPlan.Basic;
+        public DateTime? SubscriptionExpiry { get; set; }
+        public bool IsActive { get; set; } = true;
+        public bool IsDeleted { get; set; } = false;
+        public DateTime? DeletedAt { get; set; }
+
+        // Navigation Properties
+        public ICollection<User> Users { get; set; } = new List<User>();
+        public ICollection<Clinic> Clinics { get; set; } = new List<Clinic>();
+        public ICollection<Product> Products { get; set; } = new List<Product>();
+        public ICollection<Case> Cases { get; set; } = new List<Case>();
+        public ICollection<Technician> Technicians { get; set; } = new List<Technician>();
+        public ICollection<Material> Materials { get; set; } = new List<Material>();
+        public ICollection<Supplier> Suppliers { get; set; } = new List<Supplier>();
+        public ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+    }
+}

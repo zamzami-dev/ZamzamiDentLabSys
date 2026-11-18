@@ -1,0 +1,114 @@
+using Domain.Enums;
+using System;
+using System.Collections.Generic;
+
+namespace Application.DTOs
+{
+    public class CaseDto
+    {
+        public int CaseID { get; set; }
+        public string CaseNumber { get; set; } = string.Empty;
+        public string ClinicName { get; set; } = string.Empty;
+        public string DentistName { get; set; } = string.Empty;
+        public string? PatientName { get; set; }
+        public DateTime ReceivedDate { get; set; }
+        public DateTime DueDate { get; set; }
+        public DateTime? DeliveredDate { get; set; }
+        public string Priority { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string? ClinicalNotes { get; set; }
+        public decimal TotalPrice { get; set; }
+        public decimal TotalCost { get; set; }
+        public decimal ProfitMargin { get; set; }
+        public List<CaseItemDto> Items { get; set; } = new();
+        public List<CaseStepDto> Steps { get; set; } = new();
+    }
+
+    public class CaseItemDto
+    {
+        public int ItemID { get; set; }
+        public string ProductName { get; set; } = string.Empty;
+        public string ToothNumbers { get; set; } = string.Empty;
+        public string? ShadeCode { get; set; }
+        public byte Quantity { get; set; }
+        public decimal UnitPrice { get; set; }
+        public decimal LineTotal { get; set; }
+    }
+
+    public class CaseStepDto
+    {
+        public int StepID { get; set; }
+        public string StageName { get; set; } = string.Empty;
+        public string? TechnicianName { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime? StartedAt { get; set; }
+        public DateTime? CompletedAt { get; set; }
+        public int? DurationMinutes { get; set; }
+        public decimal LaborCost { get; set; }
+        public bool? QCPassed { get; set; }
+    }
+
+    public class CreateCaseCommand
+    {
+        public int ClinicID { get; set; }
+        public int DentistID { get; set; }
+        public int? PatientID { get; set; }
+        public string? PatientNameFree { get; set; }
+        public DateTime DueDate { get; set; }
+        public Priority Priority { get; set; } = Priority.Normal;
+        public string? ClinicalNotes { get; set; }
+        public string? SpecialInstructions { get; set; }
+        public string? ImpressionType { get; set; }
+        public List<CreateCaseItemCommand> Items { get; set; } = new();
+    }
+
+    public class CreateCaseItemCommand
+    {
+        public int ProductID { get; set; }
+        public string ToothNumbers { get; set; } = string.Empty;
+        public int? ShadeID { get; set; }
+        public string? ShadeNote { get; set; }
+        public byte Quantity { get; set; } = 1;
+        public decimal UnitPrice { get; set; }
+        public string? Notes { get; set; }
+    }
+
+    public class UpdateCaseStatusCommand
+    {
+        public UpdateCaseStatusCommand(int id, CaseStatus status, string? remarks)
+        {
+            Id = id;
+            Status1 = status;
+            Remarks = remarks;
+        }
+
+        public int CaseID { get; set; }
+        public CaseStatus Status { get; set; }
+        public string? Remarks { get; set; }
+        public int Id { get; }
+        public CaseStatus Status1 { get; }
+    }
+
+    public class CaseListDto
+    {
+        public int CaseID { get; set; }
+        public string CaseNumber { get; set; } = string.Empty;
+        public string ClinicName { get; set; } = string.Empty;
+        public string Status { get; set; } = string.Empty;
+        public string Priority { get; set; } = string.Empty;
+        public DateTime DueDate { get; set; }
+        public int ItemCount { get; set; }
+        public decimal TotalPrice { get; set; }
+    }
+
+    public class CaseDashboardDto
+    {
+        public int TotalCases { get; set; }
+        public int PendingCases { get; set; }
+        public int InProgressCases { get; set; }
+        public int ReadyCases { get; set; }
+        public int OverdueCases { get; set; }
+        public decimal TodayRevenue { get; set; }
+        public List<CaseListDto> RecentCases { get; set; } = new();
+    }
+}

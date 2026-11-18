@@ -1,0 +1,69 @@
+using Application.Common.Exceptions;
+using Application.DTOs;
+using Domain.Entities;
+using Domain.Interfaces.Repositories;
+using MediatR;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Application.Features.Clinics.Queries
+{
+    public record GetClinicByIdQuery(int ClinicID) : IRequest<ClinicDetailDto>;
+
+    public class GetClinicByIdQueryHandler : IRequestHandler<GetClinicByIdQuery, ClinicDetailDto>
+    {
+        private readonly IClinicRepository _clinicRepository;
+
+        public GetClinicByIdQueryHandler(IClinicRepository clinicRepository)
+        {
+            _clinicRepository = clinicRepository;
+        }
+
+        public async Task<ClinicDetailDto> Handle(GetClinicByIdQuery request, CancellationToken cancellationToken)
+        {
+            var clinic = await _clinicRepository.GetWithDetailsAsync(request.ClinicID);
+            if (clinic == null || clinic.IsDeleted)
+                throw new NotFoundException(nameof(Clinic), request.ClinicID);
+
+            return new ClinicDetailDto
+            {
+                ClinicID = clinic.ClinicID,
+                ClinicName = clinic.ClinicName,
+                ContactPerson = clinic.ContactPerson,
+                Phone = clinic.Phone,
+                Email = clinic.Email,
+                Address = clinic.Address,
+                TaxNumber = clinic.TaxNumber,
+                PaymentTerms = clinic.PaymentTerms.ToString(),
+                CreditLimit = clinic.CreditLimit,
+                BalanceDue = clinic.BalanceDue,
+                PortalEnabled = clinic.PortalEnabled,
+                IsActive = clinic.IsActive,
+                DentistCount = clinic.Dentists?.Count(d => !d.IsDeleted) ?? 0,
+                CaseCount = clinic.Cases?.Count(c => !c.IsDeleted) ?? 0,
+                Dentists = clinic.Dentists?.Where(d => !d.IsDeleted).Select(d => new DentistDto
+                {
+                    DentistID = d.DentistID,
+                    FirstName = d.FirstName,
+                    LastName = d.LastName,
+                    Specialty = d.Specialty,
+                    Phone = d.Phone,
+                    Email = d.Email,
+                    LicenseNumber = d.LicenseNumber,
+                    IsActive = d.IsActive
+                }).ToList() ?? new(),
+                Patients = clinic.Patients?.Select(p => new PatientDto
+                {
+                    PatientID = p.PatientID,
+                    FirstName = p.FirstName,
+                    LastName = p.LastName,
+                    DateOfBirth = p.DateOfBirth,
+                    Gender = p.Gender?.ToString(),
+                    Phone = p.Phone,
+                    Notes = p.Notes
+                }).ToList() ?? new()
+            };
+        }
+    }
+}

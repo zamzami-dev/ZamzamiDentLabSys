@@ -1,0 +1,60 @@
+using Application.Common.Exceptions;
+using Domain.Entities;
+using Domain.Enums;
+using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
+using MediatR;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Application.Features.Cases.Commands
+{
+    public record UpdateCaseStatusCommand(int CaseID, CaseStatus Status, string? Remarks) : IRequest<bool>;
+
+    public class UpdateCaseStatusCommandHandler : IRequestHandler<UpdateCaseStatusCommand, bool>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IDateTimeService _dateTime;
+        private readonly INotificationService _notification;
+
+        public UpdateCaseStatusCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime, INotificationService notification)
+        {
+            _unitOfWork = unitOfWork;
+            _dateTime = dateTime;
+            _notification = notification;
+        }
+
+        public async Task<bool> Handle(UpdateCaseStatusCommand request, CancellationToken cancellationToken)
+        {
+            var caseEntity = await _unitOfWork.Cases.GetByIdAsync(request.CaseID);
+            if (caseEntity == null || caseEntity.IsDeleted)
+                throw new NotFoundException(nameof(Case), request.CaseID);
+
+            caseEntity.Status = request.Status;
+
+            if (request.Status == CaseStatus.Delivered)
+            {
+                caseEntity.DeliveredDate = _dateTime.Now;
+            }
+
+            caseEntity.UpdatedAt = _dateTime.Now;
+            await _unitOfWork.SaveChangesAsync();
+
+            // Send notification if case is ready
+            if (request.Status == CaseStatus.Ready)
+            {
+                await _notification.SendNotificationAsync(
+                    caseEntity.LabID,
+                    null,
+                    NotificationType.CaseReady,
+                    "حالة جاهزة للتسليم",
+                    $"الحالة {caseEntity.CaseNumber} جاهزة للتسليم",
+                    "Case",
+                    caseEntity.CaseID);
+            }
+
+            return true;
+        }
+    }
+}

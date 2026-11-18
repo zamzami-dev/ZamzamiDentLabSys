@@ -1,0 +1,87 @@
+using Application.DTOs;
+using Application.Features.Cases.Commands;
+using Application.Features.Cases.Queries;
+using Domain.Enums;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
+
+namespace API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class CasesController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public CasesController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(PaginatedList<CaseListDto>), 200)]
+        public async Task<ActionResult<PaginatedList<CaseListDto>>> GetList(
+            [FromQuery] int labId,
+            [FromQuery] CaseStatus? status = null,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] string? search = null)
+        {
+            var query = new GetCasesListQuery(labId, status, page, pageSize, search);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(CaseDto), 200)]
+        [ProducesResponseType(404)]
+        public async Task<ActionResult<CaseDto>> GetById(int id)
+        {
+            var query = new GetCaseByIdQuery(id);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "LabAdmin,Receptionist")]
+        [ProducesResponseType(typeof(int), 201)]
+        public async Task<ActionResult<int>> Create([FromBody] CreateCaseCommandData data)
+        {
+            var command = new Application.Features.Cases.Commands.CreateCaseCommand(data);
+            var result = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetById), new { id = result }, result);
+        }
+
+        [HttpPut("{id}/status")]
+        [Authorize(Roles = "LabAdmin,Technician,Receptionist")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> UpdateStatus(int id, [FromBody] Application.DTOs.UpdateCaseStatusCommand command)
+        {
+            // Note: The command record creates a new instance with the route id
+            var result = await _mediator.Send(new Application.DTOs.UpdateCaseStatusCommand(id, command.Status, command.Remarks));
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "LabAdmin")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> Delete(int id)
+        {
+            var command = new DeleteCaseCommand(id);
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+
+        [HttpGet("dashboard/{labId}")]
+        [ProducesResponseType(typeof(CaseDashboardDto), 200)]
+        public async Task<ActionResult<CaseDashboardDto>> GetDashboard(int labId)
+        {
+            var query = new GetDashboardDataQuery(labId);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+    }
+}

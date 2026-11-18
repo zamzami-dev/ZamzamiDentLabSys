@@ -1,0 +1,86 @@
+using Domain.Entities;
+using Domain.Enums;
+using Domain.Interfaces.Repositories;
+using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace Infrastructure.Repositories
+{
+    public class CaseRepository : Repository<Case>, ICaseRepository
+    {
+        public CaseRepository(ApplicationDbContext context) : base(context) { }
+
+        public async Task<Case?> GetByCaseNumberAsync(int labId, string caseNumber)
+        {
+            return await _dbSet
+                .Include(c => c.Clinic)
+                .Include(c => c.Dentist)
+                .Include(c => c.Patient)
+                .Include(c => c.CaseItems).ThenInclude(i => i.Product)
+                .Include(c => c.CaseSteps).ThenInclude(s => s.StageType)
+                .Include(c => c.CaseSteps).ThenInclude(s => s.Technician)
+                .FirstOrDefaultAsync(c => c.LabID == labId && c.CaseNumber == caseNumber && !c.IsDeleted);
+        }
+
+        public async Task<IEnumerable<Case>> GetByLabAsync(int labId, CaseStatus? status = null)
+        {
+            var query = _dbSet
+                .Include(c => c.Clinic)
+                .Include(c => c.Dentist)
+                .Include(c => c.CaseItems).ThenInclude(i => i.Product)
+                .Where(c => c.LabID == labId && !c.IsDeleted);
+
+            if (status.HasValue)
+                query = query.Where(c => c.Status == status.Value);
+
+            return await query.OrderByDescending(c => c.CreatedAt).ToListAsync();
+        }
+
+        public async Task<IEnumerable<Case>> GetByClinicAsync(int clinicId)
+        {
+            return await _dbSet
+                .Include(c => c.Dentist)
+                .Include(c => c.CaseItems)
+                .Where(c => c.ClinicID == clinicId && !c.IsDeleted)
+                .OrderByDescending(c => c.CreatedAt)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Case>> GetOverdueCasesAsync(int labId)
+        {
+            var today = DateTime.Now.Date;
+            return await _dbSet
+                .Include(c => c.Clinic)
+                .Where(c => c.LabID == labId && c.DueDate < today 
+                    && c.Status != CaseStatus.Delivered 
+                    && c.Status != CaseStatus.Cancelled 
+                    && !c.IsDeleted)
+                .OrderBy(c => c.DueDate)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Case>> GetCasesByDateRangeAsync(int labId, DateTime from, DateTime to)
+        {
+            return await _dbSet
+                .Where(c => c.LabID == labId 
+                    && c.ReceivedDate >= from 
+                    && c.ReceivedDate <= to 
+                    && !c.IsDeleted)
+                .ToListAsync();
+        }
+
+        public async Task<decimal> GetTotalRevenueAsync(int labId, DateTime from, DateTime to)
+        {
+            return await _dbSet
+                .Where(c => c.LabID == labId 
+                    && c.DeliveredDate >= from 
+                    && c.DeliveredDate <= to 
+                    && !c.IsDeleted)
+                .SumAsync(c => c.TotalPrice);
+        }
+    }
+}

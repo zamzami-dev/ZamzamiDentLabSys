@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: dentallab-db
+    environment:
+      SA_PASSWORD: "YourStrong@Passw0rd"
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Express"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - dentallab-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: dentallab-api
+    depends_on:
+      - db
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=Server=db;Database=DentalLabSaaS;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True
+      - Jwt__Key=YourSuperSecretKeyHereAtLeast32Chars!
+      - Jwt__Issuer=DentalLabSaaS
+      - Jwt__Audience=DentalLabSaaS-Users
+    ports:
+      - "5000:80"
+    networks:
+      - dentallab-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: dentallab-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - dentallab-network
+
+volumes:
+  sqlserver_data:
+
+networks:
+  dentallab-network:
+    driver: bridge

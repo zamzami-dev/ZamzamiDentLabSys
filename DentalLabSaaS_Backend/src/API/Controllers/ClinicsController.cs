@@ -1,0 +1,64 @@
+using Application.DTOs;
+using Application.Features.Clinics.Commands;
+using Application.Features.Clinics.Queries;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace API.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class ClinicsController : ControllerBase
+    {
+        private readonly IMediator _mediator;
+
+        public ClinicsController(IMediator mediator)
+        {
+            _mediator = mediator;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(List<ClinicDto>), 200)]
+        public async Task<ActionResult<List<ClinicDto>>> GetList([FromQuery] int labId, [FromQuery] string? search = null)
+        {
+            var query = new GetClinicsListQuery(labId, search);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ClinicDetailDto), 200)]
+        [ProducesResponseType(404)]
+        public async Task<ActionResult<ClinicDetailDto>> GetById(int id)
+        {
+            var query = new GetClinicByIdQuery(id);
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "LabAdmin,Receptionist")]
+        [ProducesResponseType(typeof(int), 201)]
+        public async Task<ActionResult<int>> Create([FromBody] CreateClinicCommandData data)
+        {
+            var command = new Application.Features.Clinics.Commands.CreateClinicCommand(data);
+            var result = await _mediator.Send(command);
+            return CreatedAtAction(nameof(GetById), new { id = result }, result);
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "LabAdmin,Receptionist")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateClinicCommandData data)
+        {
+            data.ClinicID = id;
+            var command = new Application.DTOs.UpdateClinicCommand(data);
+            var result = await _mediator.Send(command);
+            return Ok(result);
+        }
+    }
+}
