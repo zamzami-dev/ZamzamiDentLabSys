@@ -62,5 +62,12 @@ namespace API.Controllers
             var result = await _mediator.Send(command);
             return Ok(result);
         }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "LabAdmin")]
+        public async Task<ActionResult<bool>> Delete(int id)
+        {
+            return Ok(await _mediator.Send(new DeleteInvoiceCommand(id)));
+        }
     }
 }

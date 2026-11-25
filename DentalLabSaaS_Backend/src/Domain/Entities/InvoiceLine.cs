@@ -39,9 +39,10 @@ public class InvoiceLine : IEquatable<InvoiceLine>
     public decimal DiscountPct { get; set; } = 0.00m; // القيمة الافتراضية
 
     // حقل محسوب ومخزن في قاعدة البيانات (للقراءة فقط في الكود)
-    [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+    // The initial migration created this as a regular (non-computed) column,
+    // so the value is maintained by the application instead of the database.
     [Column(TypeName = "decimal(18, 2)")]
-    public decimal LineTotal { get; private set; }
+    public decimal LineTotal { get; set; }
 
     [Required]
     public byte SortOrder { get; set; } = 1; // القيمة الافتراضية (tinyint يقابله byte)

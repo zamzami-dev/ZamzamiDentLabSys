@@ -22,7 +22,7 @@ namespace Application.Features.Invoices.Queries
 
         public async Task<InvoiceDto> Handle(GetInvoiceByIdQuery request, CancellationToken cancellationToken)
         {
-            var invoice = await _unitOfWork.Invoices.GetByIdAsync(request.InvoiceID);
+            var invoice = await _unitOfWork.Invoices.GetWithDetailsAsync(request.InvoiceID);
             if (invoice == null || invoice.IsDeleted)
                 throw new NotFoundException(nameof(Invoice), request.InvoiceID);
 

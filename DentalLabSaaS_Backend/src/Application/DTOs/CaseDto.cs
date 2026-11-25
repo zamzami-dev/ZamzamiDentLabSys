@@ -75,11 +75,15 @@ namespace Application.DTOs
 
     public class UpdateCaseStatusCommand
     {
+        public UpdateCaseStatusCommand() { }
+
         public UpdateCaseStatusCommand(int id, CaseStatus status, string? remarks)
         {
             Id = id;
             Status1 = status;
             Remarks = remarks;
+            CaseID = id;
+            Status = status;
         }
 
         public int CaseID { get; set; }
@@ -94,6 +98,9 @@ namespace Application.DTOs
         public int CaseID { get; set; }
         public string CaseNumber { get; set; } = string.Empty;
         public string ClinicName { get; set; } = string.Empty;
+        public string DentistName { get; set; } = string.Empty;
+        public string? PatientName { get; set; }
+        public string? ProductName { get; set; }
         public string Status { get; set; } = string.Empty;
         public string Priority { get; set; } = string.Empty;
         public DateTime DueDate { get; set; }

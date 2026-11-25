@@ -46,6 +46,11 @@ namespace Application.Features.Cases.Queries
                     CaseID = c.CaseID,
                     CaseNumber = c.CaseNumber,
                     ClinicName = c.Clinic != null ? c.Clinic.ClinicName : "",
+                    DentistName = c.Dentist != null ? $"{c.Dentist.FirstName} {c.Dentist.LastName}".Trim() : "",
+                    PatientName = c.Patient != null
+                        ? $"{c.Patient.FirstName} {c.Patient.LastName}".Trim()
+                        : c.PatientNameFree,
+                    ProductName = c.CaseItems.Select(i => i.Product.ProductName).FirstOrDefault(),
                     Status = c.Status.ToString(),
                     Priority = c.Priority.ToString(),
                     DueDate = c.DueDate,

@@ -1,0 +1,455 @@
+/** Backend (PascalCase) DTO shapes returned by the ASP.NET Core API. */
+
+export interface PaginatedList<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  totalCount: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+  labId: number;
+}
+
+export interface UserDto {
+  userID: number;
+  username: string;
+  fullName: string;
+  email: string;
+  roleId: number;
+  labID: number;
+  labName: string;
+  permissions: string[];
+}
+
+export interface LoginResponse {
+  token: string;
+  refreshToken: string;
+  expiresAt: string;
+  user: UserDto;
+}
+
+export interface CaseListDto {
+  caseID: number;
+  caseNumber: string;
+  clinicName: string;
+  dentistName: string;
+  patientName?: string | null;
+  productName?: string | null;
+  status: string;
+  priority: string;
+  dueDate: string;
+  itemCount: number;
+  totalPrice: number;
+}
+
+export interface CaseItemDto {
+  itemID: number;
+  productName: string;
+  toothNumbers: string;
+  shadeCode?: string | null;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface CaseStepDto {
+  stepID: number;
+  stageName: string;
+  technicianName?: string | null;
+  status: string;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  durationMinutes?: number | null;
+  laborCost: number;
+  qcPassed?: boolean | null;
+}
+
+export interface CaseDto {
+  caseID: number;
+  caseNumber: string;
+  clinicName: string;
+  dentistName: string;
+  patientName?: string | null;
+  receivedDate: string;
+  dueDate: string;
+  deliveredDate?: string | null;
+  priority: string;
+  status: string;
+  clinicalNotes?: string | null;
+  totalPrice: number;
+  totalCost: number;
+  profitMargin: number;
+  items: CaseItemDto[];
+  steps: CaseStepDto[];
+}
+
+export interface CreateCasePayload {
+  clinicID: number;
+  dentistID: number;
+  patientID?: number | null;
+  patientNameFree?: string | null;
+  dueDate: string;
+  priority: number;
+  clinicalNotes?: string | null;
+  specialInstructions?: string | null;
+  impressionType?: string | null;
+  items: Array<{
+    productID: number;
+    toothNumbers: string;
+    shadeID?: number | null;
+    shadeNote?: string | null;
+    quantity: number;
+    unitPrice: number;
+    notes?: string | null;
+  }>;
+}
+
+export interface ClinicDto {
+  clinicID: number;
+  clinicName: string;
+  contactPerson?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  taxNumber?: string | null;
+  paymentTerms: string;
+  creditLimit: number;
+  balanceDue: number;
+  portalEnabled: boolean;
+  isActive: boolean;
+  dentistCount: number;
+  caseCount: number;
+}
+
+export interface ClinicPayload {
+  clinicName: string;
+  contactPerson?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  taxNumber?: string | null;
+  paymentTerms: number;
+  creditLimit: number;
+  isActive?: boolean;
+}
+
+export interface DentistDto {
+  dentistID: number;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  specialty?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  licenseNumber?: string | null;
+  isActive: boolean;
+  clinicID?: number | null;
+  clinicName?: string | null;
+  caseCount: number;
+}
+
+export interface DentistPayload {
+  clinicID?: number | null;
+  firstName: string;
+  lastName: string;
+  specialty?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  licenseNumber?: string | null;
+  isActive?: boolean;
+}
+
+export interface PatientDto {
+  patientID: number;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  dateOfBirth?: string | null;
+  gender?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+  clinicID?: number | null;
+  clinicName?: string | null;
+  caseCount: number;
+}
+
+export interface PatientPayload {
+  clinicID?: number | null;
+  firstName: string;
+  lastName: string;
+  dateOfBirth?: string | null;
+  gender?: number | null;
+  phone?: string | null;
+  notes?: string | null;
+}
+
+export interface ProductDto {
+  productID: number;
+  productCode: string;
+  productName: string;
+  categoryID?: number | null;
+  categoryName?: string | null;
+  material?: string | null;
+  basePrice: number;
+  turnaroundDays: number;
+  requiresShade: boolean;
+  isActive: boolean;
+}
+
+export interface ProductCategoryDto {
+  categoryID: number;
+  categoryName: string;
+  description?: string | null;
+  productCount: number;
+}
+
+export interface ProductPayload {
+  categoryID?: number | null;
+  productCode: string;
+  productName: string;
+  material?: string | null;
+  basePrice: number;
+  turnaroundDays: number;
+  requiresShade?: boolean;
+  isActive?: boolean;
+}
+
+export interface MaterialDto {
+  materialID: number;
+  supplierID?: number | null;
+  materialName: string;
+  materialType: string;
+  unit: string;
+  qtyOnHand: number;
+  minStockLevel: number;
+  reorderQty: number;
+  unitCost: number;
+  stockValue: number;
+  stockStatus: string;
+  supplierName?: string | null;
+  isActive: boolean;
+}
+
+export interface SupplierLookupDto {
+  supplierID: number;
+  supplierName: string;
+}
+
+export interface MaterialPayload {
+  supplierID?: number | null;
+  materialName: string;
+  materialType: number;
+  unit: string;
+  minStockLevel: number;
+  reorderQty: number;
+  unitCost: number;
+  isActive?: boolean;
+}
+
+export interface MovementPayload {
+  materialID: number;
+  movementType: number;
+  qty: number;
+  unitCost: number;
+  caseID?: number | null;
+  purchaseID?: number | null;
+  reference?: string | null;
+  notes?: string | null;
+}
+
+export interface InventoryMovementDto {
+  movementID: number;
+  materialName: string;
+  movementType: string;
+  qty: number;
+  totalCost: number;
+  movementDate: string;
+  reference?: string | null;
+  notes?: string | null;
+}
+
+export interface StockAlertDto {
+  alertID: number;
+  materialName: string;
+  alertType: string;
+  currentQty: number;
+  minLevel: number;
+  isResolved: boolean;
+  createdAt: string;
+}
+
+export interface InvoiceListDto {
+  invoiceID: number;
+  invoiceNumber: string;
+  clinicName: string;
+  invoiceDate: string;
+  dueDate: string;
+  totalAmount: number;
+  balance: number;
+  status: string;
+}
+
+export interface InvoiceLineDto {
+  lineID: number;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  discountPct: number;
+  lineTotal: number;
+}
+
+export interface InvoiceDto extends InvoiceListDto {
+  subTotal: number;
+  discountAmount: number;
+  taxAmount: number;
+  amountPaid: number;
+  lines: InvoiceLineDto[];
+}
+
+export interface InvoicePayload {
+  clinicID: number;
+  dueDate: string;
+  periodStart?: string | null;
+  periodEnd?: string | null;
+  discountAmount?: number;
+  taxAmount?: number;
+  notes?: string | null;
+  lines: Array<{
+    caseID?: number | null;
+    itemID?: number | null;
+    description: string;
+    quantity: number;
+    unitPrice: number;
+    discountPct?: number;
+  }>;
+}
+
+export interface PaymentPayload {
+  invoiceID: number;
+  amount: number;
+  method: number;
+  reference?: string | null;
+  notes?: string | null;
+}
+
+export interface PaymentListDto {
+  paymentID: number;
+  invoiceID?: number | null;
+  invoiceNumber: string;
+  clinicName: string;
+  paymentDate: string;
+  amount: number;
+  method: string;
+  reference?: string | null;
+  notes?: string | null;
+}
+
+export interface TechnicianDto {
+  technicianID: number;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  specialization?: string | null;
+  hourlyRate: number;
+  phone?: string | null;
+  email?: string | null;
+  isActive: boolean;
+  hiredAt?: string | null;
+  activeCases: number;
+  totalCases: number;
+}
+
+export interface TechnicianPayload {
+  firstName: string;
+  lastName: string;
+  specialization?: string | null;
+  hourlyRate: number;
+  phone?: string | null;
+  email?: string | null;
+  hiredAt?: string | null;
+  isActive?: boolean;
+}
+
+export interface WorkStageDto {
+  stageTypeID: number;
+  stageName: string;
+  defaultDuration?: number | null;
+  sortOrder: number;
+  isQCStage: boolean;
+}
+
+export interface WorkStagePayload {
+  stageName: string;
+  defaultDuration?: number | null;
+  sortOrder: number;
+  isQCStage?: boolean;
+}
+
+export interface StatusCountDto {
+  status: string;
+  count: number;
+}
+
+export interface RevenueReportDto {
+  period: string;
+  revenue: number;
+  cost: number;
+  profit: number;
+  profitMargin: number;
+  caseCount: number;
+}
+
+export interface DashboardReportDto {
+  totalCases: number;
+  newCasesToday: number;
+  completedCasesToday: number;
+  pendingCases: number;
+  inProgressCases: number;
+  readyCases: number;
+  overdueCases: number;
+  todayRevenue: number;
+  monthRevenue: number;
+  outstandingBalance: number;
+  totalInventoryValue: number;
+  lowStockCount: number;
+  totalClinics: number;
+  totalDentists: number;
+  totalPatients: number;
+  pendingInvoices: number;
+  completedCases: number;
+  statusBreakdown: StatusCountDto[];
+  recentCases: CaseListDto[];
+  overdueInvoices: InvoiceListDto[];
+  stockAlerts: StockAlertDto[];
+}
+
+export interface LabSettingsDto {
+  labID: number;
+  labCode: string;
+  labName: string;
+  ownerName: string;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  country?: string | null;
+  city?: string | null;
+  subscriptionPlan: string;
+  subscriptionExpiry?: string | null;
+  isActive: boolean;
+}
+
+export interface LabSettingsPayload {
+  labName: string;
+  ownerName: string;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  country?: string | null;
+  city?: string | null;
+}

@@ -15,6 +15,8 @@ namespace Application.DTOs
         public string? Email { get; set; }
         public bool IsActive { get; set; }
         public DateTime? HiredAt { get; set; }
+        public int ActiveCases { get; set; }
+        public int TotalCases { get; set; }
     }
 
     public class TechnicianPerformanceDto
@@ -29,16 +31,5 @@ namespace Application.DTOs
         public int PassedQC { get; set; }
         public int FailedQC { get; set; }
         public double QCPassRate { get; set; }
-    }
-
-    public class CreateTechnicianCommand
-    {
-        public string FirstName { get; set; } = string.Empty;
-        public string LastName { get; set; } = string.Empty;
-        public string? Specialization { get; set; }
-        public decimal HourlyRate { get; set; } = 0;
-        public string? Phone { get; set; }
-        public string? Email { get; set; }
-        public DateTime? HiredAt { get; set; }
     }
 }

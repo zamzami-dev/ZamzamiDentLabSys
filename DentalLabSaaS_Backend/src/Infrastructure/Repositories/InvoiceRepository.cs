@@ -27,6 +27,15 @@ namespace Infrastructure.Repositories
             return await query.OrderByDescending(i => i.CreatedAt).ToListAsync();
         }
 
+        public async Task<Invoice?> GetWithDetailsAsync(int invoiceId)
+        {
+            return await _dbSet
+                .Include(i => i.Clinic)
+                .Include(i => i.InvoiceLines)
+                .Include(i => i.Payments)
+                .FirstOrDefaultAsync(i => i.InvoiceID == invoiceId && !i.IsDeleted);
+        }
+
         public async Task<IEnumerable<Invoice>> GetByClinicAsync(int clinicId)
         {
             return await _dbSet

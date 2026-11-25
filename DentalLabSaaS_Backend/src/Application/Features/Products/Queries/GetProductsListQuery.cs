@@ -23,6 +23,10 @@ namespace Application.Features.Products.Queries
         public async Task<List<ProductDto>> Handle(GetProductsListQuery request, CancellationToken cancellationToken)
         {
             var products = await _unitOfWork.Repository<Product>().FindAsync(p => p.LabID == request.LabID && !p.IsDeleted);
+            var categories = (await _unitOfWork.Repository<ProductCategory>()
+                    .FindAsync(c => c.LabID == request.LabID || c.LabID == null))
+                .GroupBy(c => c.CategoryID)
+                .ToDictionary(g => g.Key, g => g.First().CategoryName);
             var query = products.AsQueryable();
 
             if (request.CategoryID.HasValue)
@@ -31,12 +35,15 @@ namespace Application.Features.Products.Queries
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
                 query = query.Where(p => p.ProductName.Contains(request.SearchTerm) || p.ProductCode.Contains(request.SearchTerm));
 
-            return query.Select(p => new ProductDto
+            return query.AsEnumerable().Select(p => new ProductDto
             {
                 ProductID = p.ProductID,
                 ProductCode = p.ProductCode,
                 ProductName = p.ProductName,
-                CategoryName = p.Category.CategoryName ?? "",
+                CategoryID = p.CategoryID,
+                CategoryName = p.CategoryID.HasValue && categories.TryGetValue(p.CategoryID.Value, out var categoryName)
+                    ? categoryName
+                    : (p.Category != null ? p.Category.CategoryName : null),
                 Material = p.Material,
                 BasePrice = p.BasePrice,
                 TurnaroundDays = p.TurnaroundDays,

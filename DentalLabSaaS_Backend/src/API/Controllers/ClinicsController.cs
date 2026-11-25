@@ -1,7 +1,6 @@
 using Application.DTOs;
 using Application.Features.Clinics.Commands;
-using Application.Features.Clinics.Queries;
-using MediatR;
+using Application.Features.Clinics.Queries;using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
@@ -56,9 +55,17 @@ namespace API.Controllers
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateClinicCommandData data)
         {
             data.ClinicID = id;
-            var command = new Application.DTOs.UpdateClinicCommand(data);
+            var command = new Application.Features.Clinics.Commands.UpdateClinicCommand(data);
             var result = await _mediator.Send(command);
             return Ok(result);
+        }
+
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "LabAdmin")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> Delete(int id)
+        {
+            return Ok(await _mediator.Send(new DeleteClinicCommand(id)));
         }
     }
 }

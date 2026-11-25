@@ -107,6 +107,7 @@
     "phone": "Phone",
     "email": "Email",
     "clinic": "Clinic",
+    "status": "Status",
     "actions": "Actions"
   },
   "patients": {
@@ -121,7 +122,8 @@
     "address": "Address",
     "dentist": "Dentist",
     "male": "Male",
-    "female": "Female"
+    "female": "Female",
+    "other": "Other"
   },
   "products": {
     "title": "Products",
@@ -132,6 +134,8 @@
     "description": "Description",
     "basePrice": "Base Price",
     "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
     "categories": {
       "crown": "Crown & Bridge",
       "denture": "Denture",
@@ -152,7 +156,25 @@
     "unitPrice": "Unit Price",
     "stockQuantity": "Stock Quantity",
     "minStock": "Min Stock Level",
-    "status": "Status"
+    "unit": "Unit",
+    "reorderQty": "Reorder Qty",
+    "status": "Status",
+    "minShort": "min",
+    "statuses": {
+      "in_stock": "In Stock",
+      "low_stock": "Low Stock",
+      "out_of_stock": "Out of Stock"
+    },
+    "types": {
+      "Metal": "Metal",
+      "Ceramic": "Ceramic",
+      "Resin": "Resin",
+      "Zirconia": "Zirconia",
+      "Wax": "Wax",
+      "Impression": "Impression",
+      "Consumable": "Consumable",
+      "Other": "Other"
+    }
   },
   "inventory": {
     "title": "Inventory",
@@ -162,7 +184,14 @@
     "currentStock": "Current Stock",
     "incoming": "Incoming",
     "outgoing": "Outgoing",
-    "adjustment": "Adjustment"
+    "adjustment": "Adjustment",
+    "movements": {
+      "IN": "Stock In",
+      "OUT": "Stock Out",
+      "RETURN": "Return",
+      "SCRAP": "Scrap",
+      "ADJUST": "Adjustment"
+    }
   },
   "invoices": {
     "title": "Invoices",
@@ -179,6 +208,7 @@
     "paid": "Paid",
     "balance": "Balance",
     "status": "Status",
+    "cannotDeletePaid": "Cannot delete an invoice that already has payments.",
     "statuses": {
       "draft": "Draft",
       "sent": "Sent",
@@ -219,10 +249,55 @@
   "workStages": {
     "title": "Work Stages",
     "newStage": "New Stage",
+    "editStage": "Edit Stage",
     "stageName": "Stage Name",
     "description": "Description",
     "order": "Order",
     "color": "Color"
+  },
+  "login": {
+    "tagline": "Sign in to your laboratory",
+    "username": "Username",
+    "password": "Password",
+    "labId": "Lab ID",
+    "signIn": "Sign in",
+    "signingIn": "Signing in...",
+    "validationError": "Please fill in all fields with a valid lab ID."
+  },
+  "settings": {
+    "tabs": {
+      "general": "General",
+      "language": "Language",
+      "notifications": "Notifications",
+      "security": "Security"
+    },
+    "labInfo": "Laboratory Information",
+    "labName": "Lab Name",
+    "ownerName": "Owner Name",
+    "phone": "Phone",
+    "email": "Contact Email",
+    "address": "Address",
+    "city": "City",
+    "country": "Country",
+    "saved": "Saved successfully.",
+    "notificationPrefs": "Notification Preferences",
+    "notifNewCase": "New case received",
+    "notifStatusChanged": "Case status changed",
+    "notifPayment": "Payment received",
+    "notifLowStock": "Low stock alert",
+    "notifOverdue": "Overdue case",
+    "notifInvoiceDue": "Invoice due",
+    "notifNotPersisted": "Notification preferences are not persisted by the current API.",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "passwordChanged": "Password changed successfully.",
+    "fillAllFields": "Please fill in all password fields.",
+    "passwordsMismatch": "New passwords do not match.",
+    "currentDirection": "Current direction: {{direction}}",
+    "rtl": "RTL (Right to Left)",
+    "ltr": "LTR (Left to Right)"
   },
   "common": {
     "save": "Save",
@@ -248,6 +323,34 @@
     "noData": "No data found",
     "error": "An error occurred",
     "success": "Success",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "quantity": "Quantity",
+    "notes": "Notes",
+    "reference": "Reference",
+    "material": "Material",
+    "unitCost": "Unit Cost",
+    "invoice": "Invoice",
+    "other": "Other",
+    "taxNumber": "Tax Number",
+    "paymentTerms": "Payment Terms",
+    "creditLimit": "Credit Limit",
+    "licenseNumber": "License Number",
+    "productCode": "Product Code",
+    "turnaroundDays": "Turnaround Days",
+    "requiresShade": "Requires Shade",
+    "hourlyRate": "Hourly Rate",
+    "hiredAt": "Hired At",
+    "defaultDuration": "Default Duration (min)",
+    "qcStage": "QC Stage",
+    "movementType": "Movement Type",
+    "deleteConfirm": "Delete {{name}}?",
+    "pleaseWait": "Please wait...",
+    "saving": "Saving...",
+    "retry": "Retry",
+    "actions": "Actions",
+    "description": "Description",
+    "notifications": "Notifications",
     "warning": "Warning",
     "info": "Information",
     "all": "All",

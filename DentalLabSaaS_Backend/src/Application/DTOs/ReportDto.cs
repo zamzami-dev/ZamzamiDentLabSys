@@ -17,9 +17,21 @@ namespace Application.DTOs
         public decimal OutstandingBalance { get; set; }
         public decimal TotalInventoryValue { get; set; }
         public int LowStockCount { get; set; }
+        public int TotalClinics { get; set; }
+        public int TotalDentists { get; set; }
+        public int TotalPatients { get; set; }
+        public int PendingInvoices { get; set; }
+        public int CompletedCases { get; set; }
+        public List<StatusCountDto> StatusBreakdown { get; set; } = new();
         public List<CaseListDto> RecentCases { get; set; } = new();
         public List<InvoiceListDto> OverdueInvoices { get; set; } = new();
         public List<StockAlertDto> StockAlerts { get; set; } = new();
+    }
+
+    public class StatusCountDto
+    {
+        public string Status { get; set; } = string.Empty;
+        public int Count { get; set; }
     }
 
     public class RevenueReportDto

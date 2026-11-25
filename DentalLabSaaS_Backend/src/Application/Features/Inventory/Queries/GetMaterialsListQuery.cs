@@ -28,6 +28,7 @@ namespace Application.Features.Inventory.Queries
             return materials.Where(m => !m.IsDeleted).Select(m => new MaterialDto
             {
                 MaterialID = m.MaterialID,
+                SupplierID = m.SupplierID,
                 MaterialName = m.MaterialName,
                 MaterialType = m.MaterialType.ToString(),
                 Unit = m.Unit,

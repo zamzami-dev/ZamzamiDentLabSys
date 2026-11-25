@@ -1,8 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { dashboardStats, monthlyData, statusBreakdown, recentActivity } from '@/data/mock';
 import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/auth/AuthContext';
+import { useAsyncData } from '@/hooks/useAsyncData';
+import { reportsService } from '@/api/services';
+import { mapDashboardStats, mapStatusBreakdown, mapMonthlyRevenue, mapRecentActivity } from '@/api/mappers';
+import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import {
   Briefcase,
   Building2,
@@ -29,22 +33,46 @@ import {
   Area,
 } from 'recharts';
 
-const statCards = [
-  { key: 'totalCases', value: dashboardStats.totalCases, icon: Briefcase, color: 'text-blue-500', bg: 'bg-blue-500/10' },
-  { key: 'activeCases', value: dashboardStats.activeCases, icon: Package, color: 'text-amber-500', bg: 'bg-amber-500/10' },
-  { key: 'completedCases', value: dashboardStats.completedCases, icon: Briefcase, color: 'text-green-500', bg: 'bg-green-500/10' },
-  { key: 'overdueCases', value: dashboardStats.overdueCases, icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-500/10' },
-  { key: 'totalClinics', value: dashboardStats.totalClinics, icon: Building2, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-  { key: 'totalDentists', value: dashboardStats.totalDentists, icon: Stethoscope, color: 'text-cyan-500', bg: 'bg-cyan-500/10' },
-  { key: 'totalPatients', value: dashboardStats.totalPatients, icon: Users, color: 'text-pink-500', bg: 'bg-pink-500/10' },
-  { key: 'revenue', value: `$${dashboardStats.revenue.toLocaleString()}`, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  { key: 'pendingInvoices', value: dashboardStats.pendingInvoices, icon: FileText, color: 'text-orange-500', bg: 'bg-orange-500/10' },
-  { key: 'lowStock', value: dashboardStats.lowStock, icon: AlertTriangle, color: 'text-rose-500', bg: 'bg-rose-500/10' },
-];
-
 export default function Dashboard() {
   const { t } = useTranslation();
   const { isRTL } = useLanguage();
+  const { user } = useAuth();
+  const labId = user?.labID ?? 1;
+
+  const { data: report, loading, error, reload } = useAsyncData(
+    async () => await reportsService.dashboard(labId),
+    [labId],
+  );
+
+  const now = new Date();
+  const from = new Date(now.getFullYear(), 0, 1).toISOString();
+  const to = new Date(now.getFullYear(), 11, 31).toISOString();
+  const { data: revenue } = useAsyncData(
+    async () => await reportsService.revenue(labId, from, to, 'month'),
+    [labId],
+  );
+
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState message={error} onRetry={reload} />;
+  if (!report) return <EmptyStateFallback />;
+
+  const stats = mapDashboardStats(report);
+  const monthlyData = revenue ? mapMonthlyRevenue(revenue) : [];
+  const statusBreakdown = mapStatusBreakdown(report);
+  const recentActivity = mapRecentActivity(report);
+
+  const statCards = [
+    { key: 'totalCases', value: stats.totalCases, icon: Briefcase, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+    { key: 'activeCases', value: stats.activeCases, icon: Package, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+    { key: 'completedCases', value: stats.completedCases, icon: Briefcase, color: 'text-green-500', bg: 'bg-green-500/10' },
+    { key: 'overdueCases', value: stats.overdueCases, icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-500/10' },
+    { key: 'totalClinics', value: stats.totalClinics, icon: Building2, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+    { key: 'totalDentists', value: stats.totalDentists, icon: Stethoscope, color: 'text-cyan-500', bg: 'bg-cyan-500/10' },
+    { key: 'totalPatients', value: stats.totalPatients, icon: Users, color: 'text-pink-500', bg: 'bg-pink-500/10' },
+    { key: 'revenue', value: `$${stats.revenue.toLocaleString()}`, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+    { key: 'pendingInvoices', value: stats.pendingInvoices, icon: FileText, color: 'text-orange-500', bg: 'bg-orange-500/10' },
+    { key: 'lowStock', value: stats.lowStock, icon: AlertTriangle, color: 'text-rose-500', bg: 'bg-rose-500/10' },
+  ];
 
   return (
     <div className="space-y-6">
@@ -52,7 +80,7 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-bold">{t('dashboard.title')}</h1>
         <p className="text-muted-foreground mt-1">
-          {t('dashboard.welcome')}, Admin
+          {t('dashboard.welcome')}, {user?.fullName || user?.username || 'Admin'}
         </p>
       </div>
 
@@ -82,7 +110,6 @@ export default function Dashboard() {
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Monthly Cases */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t('dashboard.charts.casesOverview')}</CardTitle>
@@ -106,7 +133,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Monthly Revenue */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t('dashboard.charts.monthlyRevenue')}</CardTitle>
@@ -145,7 +171,6 @@ export default function Dashboard() {
 
       {/* Charts Row 2 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Cases by Status */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t('dashboard.charts.casesByStatus')}</CardTitle>
@@ -180,7 +205,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Recent Activity */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t('dashboard.charts.recentActivity')}</CardTitle>
@@ -192,23 +216,27 @@ export default function Dashboard() {
                   key={activity.id}
                   className={cn(
                     'flex items-start gap-3 pb-3 border-b border-border last:border-0',
-                    isRTL ? 'flex-row-reverse text-right' : ''
+                    isRTL ? 'flex-row-reverse text-right' : '',
                   )}
                 >
-                  <div className={cn(
-                    'w-2 h-2 rounded-full mt-2 flex-shrink-0',
-                    activity.type === 'case' && 'bg-blue-500',
-                    activity.type === 'invoice' && 'bg-green-500',
-                    activity.type === 'payment' && 'bg-purple-500',
-                    activity.type === 'inventory' && 'bg-orange-500',
-                    activity.type === 'clinic' && 'bg-cyan-500',
-                  )} />
+                  <div
+                    className={cn(
+                      'w-2 h-2 rounded-full mt-2 flex-shrink-0',
+                      activity.type === 'case' && 'bg-blue-500',
+                      activity.type === 'invoice' && 'bg-green-500',
+                      activity.type === 'payment' && 'bg-purple-500',
+                      activity.type === 'inventory' && 'bg-orange-500',
+                      activity.type === 'clinic' && 'bg-cyan-500',
+                    )}
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">{activity.action}</p>
-                    <div className={cn(
-                      'flex items-center gap-2 mt-1 text-xs text-muted-foreground',
-                      isRTL ? 'flex-row-reverse' : ''
-                    )}>
+                    <div
+                      className={cn(
+                        'flex items-center gap-2 mt-1 text-xs text-muted-foreground',
+                        isRTL ? 'flex-row-reverse' : '',
+                      )}
+                    >
                       <span>{activity.user}</span>
                       <span>•</span>
                       <span>{activity.time}</span>
@@ -222,4 +250,9 @@ export default function Dashboard() {
       </div>
     </div>
   );
+}
+
+function EmptyStateFallback() {
+  const { t } = useTranslation();
+  return <div className="py-8 text-center text-muted-foreground">{t('common.noData')}</div>;
 }

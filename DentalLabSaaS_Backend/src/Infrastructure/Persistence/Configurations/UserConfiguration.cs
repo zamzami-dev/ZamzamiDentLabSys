@@ -8,7 +8,9 @@ namespace Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<User> builder)
         {
-            builder.ToTable("Users");
+            // IdentityDbContext maps User to AspNetUsers; keep the configuration aligned
+            // with the initial migration and the existing database schema.
+            builder.ToTable("AspNetUsers");
             builder.HasKey(e => e.Id);
             builder.Property(e => e.UserName).HasMaxLength(80).IsRequired();
             builder.Property(e => e.PasswordHash).HasMaxLength(256).IsRequired();

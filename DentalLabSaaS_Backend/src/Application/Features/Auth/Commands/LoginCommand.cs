@@ -25,9 +25,9 @@ namespace Application.Features.Auth.Commands
             if (user == null || !user.IsActive)
                 throw new Application.Common.Exceptions.ForbiddenAccessException();
 
-            // Verify password (using BCrypt or similar)
-            //if (!BCrypt.Net.BCrypt.Verify(request.Request.Password, user.PasswordHash))
-             //   throw new Application.Common.Exceptions.ForbiddenAccessException();
+            if (string.IsNullOrEmpty(user.PasswordHash) ||
+                !BCrypt.Net.BCrypt.Verify(request.Request.Password, user.PasswordHash))
+                throw new Application.Common.Exceptions.ForbiddenAccessException();
 
             var token = _jwtService.GenerateToken(user);
             var refreshToken = _jwtService.GenerateRefreshToken();

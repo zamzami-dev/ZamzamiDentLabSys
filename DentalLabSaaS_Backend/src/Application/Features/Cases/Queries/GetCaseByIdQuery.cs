@@ -21,7 +21,7 @@ namespace Application.Features.Cases.Queries
 
         public async Task<CaseDto> Handle(GetCaseByIdQuery request, CancellationToken cancellationToken)
         {
-            var caseEntity = await _caseRepository.GetByIdAsync(request.CaseID);
+            var caseEntity = await _caseRepository.GetWithDetailsAsync(request.CaseID);
             if (caseEntity == null || caseEntity.IsDeleted)
                 throw new NotFoundException(nameof(Case), request.CaseID);
 
@@ -30,7 +30,7 @@ namespace Application.Features.Cases.Queries
                 CaseID = caseEntity.CaseID,
                 CaseNumber = caseEntity.CaseNumber,
                 ClinicName = caseEntity.Clinic?.ClinicName ?? "",
-                DentistName = $"{caseEntity.Dentist?.FirstName} {caseEntity.Dentist?.LastName}",
+                DentistName = $"{caseEntity.Dentist?.FirstName} {caseEntity.Dentist?.LastName}".Trim(),
                 PatientName = caseEntity.Patient != null 
                     ? $"{caseEntity.Patient.FirstName} {caseEntity.Patient.LastName}" 
                     : caseEntity.PatientNameFree,
@@ -48,7 +48,7 @@ namespace Application.Features.Cases.Queries
                     ItemID = i.ItemID,
                     ProductName = i.Product?.ProductName ?? "",
                     ToothNumbers = i.ToothNumbers,
-                    ShadeCode = i.Shade?.ShadeCode,
+                    ShadeCode = i.Shade?.ShadeCode ?? i.ShadeNote,
                     Quantity = i.Quantity,
                     UnitPrice = i.UnitPrice,
                     LineTotal = i.LineTotal

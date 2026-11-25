@@ -25,12 +25,18 @@ namespace Infrastructure.Services
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
+            // Emit the user's real role so [Authorize(Roles = ...)] works correctly.
+            var roleName = Enum.IsDefined(typeof(UserRole), user.RoleId)
+                ? ((UserRole)user.RoleId).ToString()
+                : UserRole.Technician.ToString();
+
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.UserName),
                 new Claim(ClaimTypes.Email, user.Email ?? ""),
-                new Claim(ClaimTypes.Role, "SysAdmin"),
+                new Claim(ClaimTypes.Role, roleName),
+                new Claim("RoleId", user.RoleId.ToString()),
                 new Claim("LabId", user.LabID.ToString()),
                 new Claim("FullName", user.FullName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())

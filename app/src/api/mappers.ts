@@ -1,0 +1,475 @@
+import type {
+  Case,
+  CaseStep,
+  Clinic,
+  Dentist,
+  Invoice,
+  InvoiceItem,
+  Material,
+  MonthlyData,
+  Patient,
+  Payment,
+  Product,
+  StatusBreakdown,
+  Technician,
+  WorkStage,
+} from '@/types';
+import type {
+  CaseDto,
+  CaseListDto,
+  CaseStepDto,
+  ClinicDto,
+  DashboardReportDto,
+  DentistDto,
+  InvoiceDto,
+  InvoiceListDto,
+  MaterialDto,
+  PatientDto,
+  PaymentListDto,
+  ProductDto,
+  RevenueReportDto,
+  TechnicianDto,
+  WorkStageDto,
+} from './types';
+
+/** yyyy-MM-dd (or empty) for display in the existing UI tables. */
+export function formatDate(value?: string | null): string {
+  return value ? value.slice(0, 10) : '';
+}
+
+const CASE_STATUS_MAP: Record<string, Case['status']> = {
+  Received: 'received',
+  InProgress: 'inProgress',
+  QC: 'qc',
+  Ready: 'completed',
+  Delivered: 'delivered',
+  Cancelled: 'cancelled',
+  Rework: 'onHold',
+};
+
+const STEP_STATUS_MAP: Record<string, CaseStep['status']> = {
+  Done: 'completed',
+  InProgress: 'in_progress',
+  Pending: 'pending',
+  Skipped: 'pending',
+};
+
+const INVOICE_STATUS_MAP: Record<string, Invoice['status']> = {
+  Draft: 'draft',
+  Sent: 'sent',
+  PartiallyPaid: 'partial',
+  Paid: 'paid',
+  Overdue: 'overdue',
+  Cancelled: 'cancelled',
+};
+
+const PAYMENT_METHOD_MAP: Record<string, Payment['method']> = {
+  Cash: 'cash',
+  Cheque: 'check',
+  BankTransfer: 'bank',
+  CreditCard: 'card',
+  Online: 'other',
+  Other: 'other',
+};
+
+const MATERIAL_STATUS_MAP: Record<string, Material['status']> = {
+  OK: 'in_stock',
+  LowStock: 'low_stock',
+  OutOfStock: 'out_of_stock',
+};
+
+const CATEGORY_MAP: Record<string, string> = {
+  Crowns: 'crown',
+  Bridges: 'crown',
+  Dentures: 'denture',
+  Implants: 'implant',
+  Orthodontics: 'orthodontic',
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  received: '#3b82f6',
+  inProgress: '#f59e0b',
+  onHold: '#ef4444',
+  qc: '#8b5cf6',
+  completed: '#10b981',
+  delivered: '#06b6d4',
+  cancelled: '#6b7280',
+};
+
+function mapCaseStatus(status: string): Case['status'] {
+  return CASE_STATUS_MAP[status] ?? 'received';
+}
+
+function mapPriority(priority: string): Case['priority'] {
+  const value = priority.toLowerCase();
+  return value === 'low' || value === 'high' || value === 'urgent' ? value : 'normal';
+}
+
+// ---- Numeric enum values for command payloads (System.Text.Json binds enums by number) ----
+
+export const PRIORITY_NUM: Record<Case['priority'], number> = { low: 1, normal: 2, high: 3, urgent: 4 };
+export const CASE_STATUS_NUM: Record<Case['status'], number> = {
+  received: 1,
+  inProgress: 2,
+  onHold: 7,
+  qc: 3,
+  completed: 4,
+  delivered: 5,
+  cancelled: 6,
+};
+export const PAYMENT_METHOD_NUM: Record<Payment['method'], number> = {
+  cash: 1,
+  check: 3,
+  bank: 2,
+  card: 4,
+  other: 6,
+};
+export const GENDER_NUM: Record<Patient['gender'], number> = { male: 1, female: 2, other: 3 };
+export const MATERIAL_TYPE_NUM: Record<string, number> = {
+  Metal: 1,
+  Ceramic: 2,
+  Resin: 3,
+  Zirconia: 4,
+  Wax: 5,
+  Impression: 6,
+  Consumable: 7,
+  Other: 8,
+};
+export const MOVEMENT_TYPE_NUM: Record<string, number> = {
+  IN: 1,
+  OUT: 2,
+  RETURN: 3,
+  SCRAP: 4,
+  ADJUST: 5,
+};
+export const PAYMENT_TERMS_NUM: Record<string, number> = {
+  Immediate: 1,
+  Net15: 2,
+  Net30: 3,
+  Net60: 4,
+  Monthly: 5,
+};
+
+// ---- DTO -> UI model mappers ----
+
+export function mapCaseListItem(dto: CaseListDto): Case {
+  return {
+    id: dto.caseID,
+    caseNumber: dto.caseNumber,
+    patientName: dto.patientName ?? '',
+    dentistName: dto.dentistName,
+    clinicName: dto.clinicName,
+    product: dto.productName ?? '',
+    material: '',
+    status: mapCaseStatus(dto.status),
+    priority: mapPriority(dto.priority),
+    dueDate: formatDate(dto.dueDate),
+    receivedDate: '',
+    teeth: '',
+    shade: '',
+    notes: '',
+    steps: [],
+  };
+}
+
+export function mapCase(dto: CaseDto): Case {
+  const firstItem = dto.items[0];
+  return {
+    id: dto.caseID,
+    caseNumber: dto.caseNumber,
+    patientName: dto.patientName ?? '',
+    dentistName: dto.dentistName,
+    clinicName: dto.clinicName,
+    product: firstItem?.productName ?? '',
+    material: '',
+    status: mapCaseStatus(dto.status),
+    priority: mapPriority(dto.priority),
+    dueDate: formatDate(dto.dueDate),
+    receivedDate: formatDate(dto.receivedDate),
+    teeth: firstItem?.toothNumbers ?? '',
+    shade: firstItem?.shadeCode ?? '',
+    notes: dto.clinicalNotes ?? '',
+    steps: dto.steps.map(mapCaseStep),
+  };
+}
+
+function mapCaseStep(dto: CaseStepDto): CaseStep {
+  return {
+    id: dto.stepID,
+    name: dto.stageName,
+    status: STEP_STATUS_MAP[dto.status] ?? 'pending',
+    technician: dto.technicianName ?? '',
+    startedAt: formatDate(dto.startedAt),
+    completedAt: formatDate(dto.completedAt),
+  };
+}
+
+export function mapClinic(dto: ClinicDto): Clinic {
+  return {
+    id: dto.clinicID,
+    name: dto.clinicName,
+    contactPerson: dto.contactPerson ?? '',
+    phone: dto.phone ?? '',
+    email: dto.email ?? '',
+    address: dto.address ?? '',
+    city: '',
+    taxNumber: dto.taxNumber ?? '',
+    paymentTerms: dto.paymentTerms || 'Net30',
+    creditLimit: dto.creditLimit,
+    status: dto.isActive ? 'active' : 'inactive',
+    casesCount: dto.caseCount,
+  };
+}
+
+export function mapDentist(dto: DentistDto): Dentist {
+  return {
+    id: dto.dentistID,
+    name: dto.fullName || `${dto.firstName} ${dto.lastName}`.trim(),
+    specialty: dto.specialty ?? '',
+    phone: dto.phone ?? '',
+    email: dto.email ?? '',
+    licenseNumber: dto.licenseNumber ?? '',
+    isActive: dto.isActive,
+    clinicId: dto.clinicID ?? 0,
+    clinicName: dto.clinicName ?? '',
+    casesCount: dto.caseCount,
+  };
+}
+
+function ageFromDob(dob?: string | null): number {
+  if (!dob) return 0;
+  const birth = new Date(dob);
+  if (Number.isNaN(birth.getTime())) return 0;
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const monthDiff = today.getMonth() - birth.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) age -= 1;
+  return Math.max(0, age);
+}
+
+export function mapPatient(dto: PatientDto): Patient {
+  const gender = dto.gender?.toUpperCase();
+  return {
+    id: dto.patientID,
+    name: dto.fullName || `${dto.firstName} ${dto.lastName}`.trim(),
+    phone: dto.phone ?? '',
+    email: '',
+    gender: gender === 'F' ? 'female' : gender === 'M' ? 'male' : 'other',
+    dateOfBirth: formatDate(dto.dateOfBirth),
+    age: ageFromDob(dto.dateOfBirth),
+    address: '',
+    notes: dto.notes ?? '',
+    clinicId: dto.clinicID ?? 0,
+    dentistId: 0,
+    dentistName: dto.clinicName ?? '',
+    casesCount: dto.caseCount,
+  };
+}
+
+export function mapProduct(dto: ProductDto): Product {
+  return {
+    id: dto.productID,
+    productCode: dto.productCode,
+    name: dto.productName,
+    category: CATEGORY_MAP[dto.categoryName ?? ''] ?? 'other',
+    categoryId: dto.categoryID ?? null,
+    categoryName: dto.categoryName ?? '',
+    description: dto.material ?? '',
+    basePrice: dto.basePrice,
+    turnaroundDays: dto.turnaroundDays,
+    requiresShade: dto.requiresShade,
+    status: dto.isActive ? 'active' : 'inactive',
+  };
+}
+
+export function mapMaterial(dto: MaterialDto): Material {
+  return {
+    id: dto.materialID,
+    name: dto.materialName,
+    type: dto.materialType,
+    supplier: dto.supplierName ?? '',
+    supplierId: dto.supplierID ?? null,
+    unit: dto.unit,
+    unitPrice: dto.unitCost,
+    stockQuantity: dto.qtyOnHand,
+    minStock: dto.minStockLevel,
+    reorderQty: dto.reorderQty,
+    isActive: dto.isActive,
+    status: MATERIAL_STATUS_MAP[dto.stockStatus] ?? 'in_stock',
+  };
+}
+
+export function mapInvoice(dto: InvoiceDto): Invoice {
+  const lines: InvoiceItem[] = dto.lines.map((line) => ({
+    id: line.lineID,
+    caseNumber: '',
+    description: line.description,
+    quantity: line.quantity,
+    unitPrice: line.unitPrice,
+    total: line.lineTotal,
+  }));
+
+  return {
+    id: dto.invoiceID,
+    invoiceNumber: dto.invoiceNumber,
+    clinicId: 0,
+    clinicName: dto.clinicName,
+    date: formatDate(dto.invoiceDate),
+    dueDate: formatDate(dto.dueDate),
+    subtotal: dto.subTotal,
+    tax: dto.taxAmount,
+    discount: dto.discountAmount,
+    total: dto.totalAmount,
+    paid: dto.amountPaid,
+    balance: dto.balance,
+    status: INVOICE_STATUS_MAP[dto.status] ?? 'draft',
+    items: lines,
+  };
+}
+
+export function mapInvoiceListItem(dto: InvoiceListDto): Invoice {
+  return {
+    id: dto.invoiceID,
+    invoiceNumber: dto.invoiceNumber,
+    clinicId: 0,
+    clinicName: dto.clinicName,
+    date: formatDate(dto.invoiceDate),
+    dueDate: formatDate(dto.dueDate),
+    subtotal: dto.totalAmount,
+    tax: 0,
+    discount: 0,
+    total: dto.totalAmount,
+    paid: dto.totalAmount - dto.balance,
+    balance: dto.balance,
+    status: INVOICE_STATUS_MAP[dto.status] ?? 'draft',
+    items: [],
+  };
+}
+
+export function mapPayment(dto: PaymentListDto): Payment {
+  return {
+    id: dto.paymentID,
+    invoiceId: dto.invoiceID ?? 0,
+    invoiceNumber: dto.invoiceNumber,
+    clinicName: dto.clinicName,
+    amount: dto.amount,
+    method: PAYMENT_METHOD_MAP[dto.method] ?? 'other',
+    date: formatDate(dto.paymentDate),
+    reference: dto.reference ?? '',
+    notes: dto.notes ?? '',
+  };
+}
+
+export function mapTechnician(dto: TechnicianDto): Technician {
+  return {
+    id: dto.technicianID,
+    name: dto.fullName || `${dto.firstName} ${dto.lastName}`.trim(),
+    specialty: dto.specialization ?? '',
+    phone: dto.phone ?? '',
+    email: dto.email ?? '',
+    hourlyRate: dto.hourlyRate,
+    hiredAt: formatDate(dto.hiredAt),
+    status: dto.isActive ? 'active' : 'inactive',
+    activeCases: dto.activeCases,
+  };
+}
+
+// Work stages have no description/color columns in the API; derive them from
+// the real stage metadata so the timeline keeps its existing look.
+const STAGE_COLORS = ['#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#ec4899', '#10b981', '#06b6d4', '#6366f1'];
+
+export function mapWorkStage(dto: WorkStageDto, index: number): WorkStage {
+  const duration = dto.defaultDuration ?? 0;
+  const description = dto.isQCStage
+    ? 'Inspect and verify quality'
+    : duration > 0
+      ? `Estimated duration: ${duration} minutes`
+      : '';
+  return {
+    id: dto.stageTypeID,
+    name: dto.stageName,
+    description,
+    order: dto.sortOrder,
+    color: STAGE_COLORS[index % STAGE_COLORS.length],
+    defaultDuration: duration,
+    isQcStage: dto.isQCStage,
+  };
+}
+
+export function mapDashboardStats(dto: DashboardReportDto) {
+  return {
+    totalCases: dto.totalCases,
+    activeCases: dto.inProgressCases,
+    completedCases: dto.completedCases,
+    overdueCases: dto.overdueCases,
+    totalClinics: dto.totalClinics,
+    totalDentists: dto.totalDentists,
+    totalPatients: dto.totalPatients,
+    revenue: dto.monthRevenue,
+    pendingInvoices: dto.pendingInvoices,
+    lowStock: dto.lowStockCount,
+  };
+}
+
+export function mapStatusBreakdown(dto: DashboardReportDto): StatusBreakdown[] {
+  return dto.statusBreakdown.map((item) => ({
+    status: item.status,
+    count: item.count,
+    color: STATUS_COLORS[mapCaseStatus(item.status)] ?? '#94a3b8',
+  }));
+}
+
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+export function mapMonthlyRevenue(report: RevenueReportDto[]): MonthlyData[] {
+  return report.map((item) => {
+    const [, month] = item.period.split('-');
+    const monthIndex = Number(month) - 1;
+    return {
+      month: MONTH_LABELS[monthIndex] ?? item.period,
+      cases: item.caseCount,
+      revenue: item.revenue,
+    };
+  });
+}
+
+export interface ActivityItem {
+  id: string;
+  action: string;
+  user: string;
+  time: string;
+  type: 'case' | 'invoice' | 'payment' | 'inventory' | 'clinic';
+}
+
+/** Derive the activity feed from real dashboard data (no endpoint exists for a log). */
+export function mapRecentActivity(dto: DashboardReportDto): ActivityItem[] {
+  const items: ActivityItem[] = dto.recentCases.map((item) => ({
+    id: `case-${item.caseID}`,
+    action: `Case ${item.caseNumber} is ${item.status}`,
+    user: item.clinicName,
+    time: formatDate(item.dueDate),
+    type: 'case',
+  }));
+
+  dto.overdueInvoices.forEach((invoice) => {
+    items.push({
+      id: `invoice-${invoice.invoiceID}`,
+      action: `Invoice ${invoice.invoiceNumber} is overdue`,
+      user: invoice.clinicName,
+      time: formatDate(invoice.dueDate),
+      type: 'invoice',
+    });
+  });
+
+  dto.stockAlerts.forEach((alert) => {
+    items.push({
+      id: `stock-${alert.alertID}`,
+      action: `${alert.alertType} alert for ${alert.materialName}`,
+      user: `${alert.currentQty} / ${alert.minLevel}`,
+      time: formatDate(alert.createdAt),
+      type: 'inventory',
+    });
+  });
+
+  return items.slice(0, 8);
+}

@@ -7,6 +7,7 @@ namespace Application.DTOs
         public int ProductID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
+        public int? CategoryID { get; set; }
         public string? CategoryName { get; set; }
         public string? Material { get; set; }
         public decimal BasePrice { get; set; }

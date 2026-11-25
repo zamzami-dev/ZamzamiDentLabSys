@@ -7,18 +7,54 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { materials } from '@/data/mock';
 import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { Plus, Search, TestTube } from 'lucide-react';
+import { useAuth } from '@/auth/AuthContext';
+import { useAsyncData } from '@/hooks/useAsyncData';
+import { inventoryService } from '@/api/services';
+import { mapMaterial, MATERIAL_TYPE_NUM } from '@/api/mappers';
+import type { Material } from '@/types';
+import type { SupplierLookupDto } from '@/api/types';
+import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncState';
+import { getErrorMessage } from '@/api/client';
+
+const MATERIAL_TYPES = ['Metal', 'Ceramic', 'Resin', 'Zirconia', 'Wax', 'Impression', 'Consumable', 'Other'];
 
 export default function Materials() {
   const { t } = useTranslation();
   const { isRTL } = useLanguage();
-  const [search, setSearch] = useState('');
+  const { user } = useAuth();
+  const labId = user?.labID ?? 1;
 
-  const filtered = materials.filter((m) =>
-    search === '' || m.name.toLowerCase().includes(search.toLowerCase()) || m.type.toLowerCase().includes(search.toLowerCase())
+  const { data, loading, error, reload } = useAsyncData<Material[]>(
+    async () => (await inventoryService.materials(labId)).map(mapMaterial),
+    [labId],
+  );
+  const { data: suppliers } = useAsyncData<SupplierLookupDto[]>(
+    async () => await inventoryService.suppliers(labId),
+    [labId],
+  );
+
+  const materials = data ?? [];
+  const supplierOptions = (suppliers ?? []).map((s) => ({ value: String(s.supplierID), label: s.supplierName }));
+  const typeOptions = MATERIAL_TYPES.map((v) => ({ value: v, label: t(`materials.types.${v}`, v) }));
+
+  const [search, setSearch] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<Material | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Material | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const filtered = materials.filter(
+    (m) =>
+      search === '' ||
+      m.name.toLowerCase().includes(search.toLowerCase()) ||
+      m.type.toLowerCase().includes(search.toLowerCase()),
   );
 
   const statusColors = {
@@ -27,55 +63,180 @@ export default function Materials() {
     out_of_stock: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
   };
 
+  const fields: FieldDef[] = [
+    { name: 'materialName', label: t('materials.name'), type: 'text', required: true },
+    { name: 'materialType', label: t('materials.type'), type: 'select', options: typeOptions, required: true },
+    { name: 'supplierID', label: t('materials.supplier'), type: 'select', options: supplierOptions },
+    { name: 'unit', label: t('materials.unit'), type: 'text', required: true },
+    { name: 'minStockLevel', label: t('materials.minStock'), type: 'number' },
+    { name: 'reorderQty', label: t('materials.reorderQty'), type: 'number' },
+    { name: 'unitCost', label: t('materials.unitPrice'), type: 'number' },
+    { name: 'isActive', label: t('materials.status'), type: 'checkbox' },
+  ];
+
+  const openCreate = () => { setEditing(null); setFormError(null); setDialogOpen(true); };
+  const openEdit = (m: Material) => { setEditing(m); setFormError(null); setDialogOpen(true); };
+
+  const initialValues = editing
+    ? {
+        materialName: editing.name,
+        materialType: editing.type,
+        supplierID: editing.supplierId ? String(editing.supplierId) : '',
+        unit: editing.unit || 'pcs',
+        minStockLevel: editing.minStock,
+        reorderQty: editing.reorderQty,
+        unitCost: editing.unitPrice,
+        isActive: editing.isActive,
+      }
+    : {
+        materialName: '',
+        materialType: 'Other',
+        supplierID: '',
+        unit: 'pcs',
+        minStockLevel: 0,
+        reorderQty: 0,
+        unitCost: 0,
+        isActive: true,
+      };
+
+  const handleSubmit = async (values: Record<string, unknown>) => {
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      const payload = {
+        supplierID: values.supplierID ? Number(values.supplierID) : null,
+        materialName: String(values.materialName ?? ''),
+        materialType: MATERIAL_TYPE_NUM[String(values.materialType ?? 'Other')] ?? MATERIAL_TYPE_NUM.Other,
+        unit: String(values.unit ?? ''),
+        minStockLevel: Number(values.minStockLevel ?? 0),
+        reorderQty: Number(values.reorderQty ?? 0),
+        unitCost: Number(values.unitCost ?? 0),
+        isActive: Boolean(values.isActive),
+      };
+      if (editing) {
+        await inventoryService.updateMaterial(editing.id, payload);
+      } else {
+        await inventoryService.createMaterial(payload);
+      }
+      setDialogOpen(false);
+      await reload();
+    } catch (err) {
+      setFormError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await inventoryService.deleteMaterial(deleteTarget.id);
+      setDeleteTarget(null);
+      await reload();
+    } catch (err) {
+      setFormError(getErrorMessage(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
         <h1 className="text-2xl font-bold">{t('materials.title')}</h1>
-        <Button><Plus className="w-4 h-4 mr-2" />{t('materials.newMaterial')}</Button>
+        <Button onClick={openCreate}>
+          <Plus className="w-4 h-4 mr-2" />
+          {t('materials.newMaterial')}
+        </Button>
       </div>
-      <Card><CardContent className="p-4">
-        <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
-          <div className="relative flex-1 max-w-sm">
-            <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
-            <Input placeholder={t('common.search')} value={search} onChange={(e) => setSearch(e.target.value)} className={isRTL ? 'pr-10' : 'pl-10'} />
-          </div>
-        </div>
-      </CardContent></Card>
+
       <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.name')}</TableHead>
-                <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.type')}</TableHead>
-                <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.supplier')}</TableHead>
-                <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.unitPrice')}</TableHead>
-                <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.stockQuantity')}</TableHead>
-                <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.status')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filtered.map((m) => (
-                <TableRow key={m.id}>
-                  <TableCell>
-                    <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <TestTube className="w-4 h-4 text-primary" />
-                      </div>
-                      <span className="font-medium">{m.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{m.type}</TableCell>
-                  <TableCell>{m.supplier}</TableCell>
-                  <TableCell>${m.unitPrice}</TableCell>
-                  <TableCell>{m.stockQuantity} <span className="text-muted-foreground text-xs">/ {m.minStock} min</span></TableCell>
-                  <TableCell><Badge variant="outline" className={statusColors[m.status]}>{m.status.replace('_', ' ')}</Badge></TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <CardContent className="p-4">
+          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+            <div className="relative flex-1 max-w-sm">
+              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+              <Input
+                placeholder={t('common.search')}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className={isRTL ? 'pr-10' : 'pl-10'}
+              />
+            </div>
+          </div>
         </CardContent>
       </Card>
+
+      {loading && <LoadingState />}
+      {error && <ErrorState message={error} onRetry={reload} />}
+      {!loading && !error && filtered.length === 0 && <EmptyState />}
+
+      {!loading && !error && filtered.length > 0 && (
+        <Card>
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.name')}</TableHead>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.type')}</TableHead>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.supplier')}</TableHead>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.unitPrice')}</TableHead>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.stockQuantity')}</TableHead>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.status')}</TableHead>
+                  <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((m) => (
+                  <TableRow key={m.id}>
+                    <TableCell>
+                      <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <TestTube className="w-4 h-4 text-primary" />
+                        </div>
+                        <span className="font-medium">{m.name}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>{t(`materials.types.${m.type}`, m.type)}</TableCell>
+                    <TableCell>{m.supplier}</TableCell>
+                    <TableCell>${m.unitPrice}</TableCell>
+                    <TableCell>{m.stockQuantity} <span className="text-muted-foreground text-xs">/ {m.minStock} {t('materials.minShort')}</span></TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={statusColors[m.status]}>{t(`materials.statuses.${m.status}`, m.status.replace('_', ' '))}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                        <Button variant="ghost" size="sm" onClick={() => openEdit(m)}>{t('common.edit')}</Button>
+                        <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleteTarget(m)}>{t('common.delete')}</Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+
+      <EntityFormDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title={editing ? t('materials.editMaterial') : t('materials.newMaterial')}
+        fields={fields}
+        initialValues={initialValues}
+        onSubmit={handleSubmit}
+        submitting={submitting}
+        error={formError}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title={t('common.delete')}
+        description={t('common.deleteConfirm', { name: deleteTarget?.name ?? '' })}
+        loading={deleting}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

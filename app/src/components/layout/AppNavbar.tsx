@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useAuth } from '@/auth/AuthContext';
+import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -20,6 +22,7 @@ import {
   User,
   LogOut,
   Menu,
+  Settings,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -31,8 +34,10 @@ interface AppNavbarProps {
 export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
   const { t } = useTranslation();
   const { isRTL, toggleLanguage } = useLanguage();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [notifications] = useState(3);
+  const [notifications] = useState(0);
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -132,23 +137,28 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
                   <User className="w-4 h-4 text-primary-foreground" />
                 </div>
                 <span className="hidden sm:inline text-sm font-medium">
-                  Admin
+                  {user?.fullName || user?.username || 'User'}
                 </span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Admin User</DropdownMenuLabel>
+              <DropdownMenuLabel>{user?.fullName || user?.username || 'User'}</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate('/settings')}>
                 <User className="w-4 h-4 mr-2" />
                 {t('nav.profile')}
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => navigate('/settings')}>
                 <Settings className="w-4 h-4 mr-2" />
                 {t('nav.settings')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-destructive">
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={() => {
+                  logout();
+                }}
+              >
                 <LogOut className="w-4 h-4 mr-2" />
                 {t('nav.logout')}
               </DropdownMenuItem>
@@ -159,6 +169,3 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
     </header>
   );
 }
-
-// Add missing import
-import { Settings } from 'lucide-react';

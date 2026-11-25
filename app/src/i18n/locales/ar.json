@@ -107,6 +107,7 @@
     "phone": "الهاتف",
     "email": "البريد الإلكتروني",
     "clinic": "العيادة",
+    "status": "الحالة",
     "actions": "إجراءات"
   },
   "patients": {
@@ -121,7 +122,8 @@
     "address": "العنوان",
     "dentist": "طبيب الأسنان",
     "male": "ذكر",
-    "female": "أنثى"
+    "female": "أنثى",
+    "other": "أخرى"
   },
   "products": {
     "title": "المنتجات",
@@ -132,6 +134,8 @@
     "description": "الوصف",
     "basePrice": "السعر الأساسي",
     "status": "الحالة",
+    "active": "نشط",
+    "inactive": "غير نشط",
     "categories": {
       "crown": "التيجان والجسور",
       "denture": "أطقم الأسنان",
@@ -152,7 +156,25 @@
     "unitPrice": "سعر الوحدة",
     "stockQuantity": "الكمية في المخزون",
     "minStock": "الحد الأدنى",
-    "status": "الحالة"
+    "unit": "الوحدة",
+    "reorderQty": "كمية إعادة الطلب",
+    "status": "الحالة",
+    "minShort": "حد أدنى",
+    "statuses": {
+      "in_stock": "متوفر",
+      "low_stock": "منخفض",
+      "out_of_stock": "غير متوفر"
+    },
+    "types": {
+      "Metal": "معدن",
+      "Ceramic": "سيراميك",
+      "Resin": "راتنج",
+      "Zirconia": "زيركونيا",
+      "Wax": "شمع",
+      "Impression": "مواد الطبعات",
+      "Consumable": "مستهلكات",
+      "Other": "أخرى"
+    }
   },
   "inventory": {
     "title": "المخزون",
@@ -162,7 +184,14 @@
     "currentStock": "المخزون الحالي",
     "incoming": "وارد",
     "outgoing": "صادر",
-    "adjustment": "تسوية"
+    "adjustment": "تسوية",
+    "movements": {
+      "IN": "إدخال",
+      "OUT": "إخراج",
+      "RETURN": "إرجاع",
+      "SCRAP": "تالف",
+      "ADJUST": "تسوية"
+    }
   },
   "invoices": {
     "title": "الفواتير",
@@ -179,6 +208,7 @@
     "paid": "المدفوع",
     "balance": "الرصيد",
     "status": "الحالة",
+    "cannotDeletePaid": "لا يمكن حذف فاتورة تحتوي على دفعات مسجلة.",
     "statuses": {
       "draft": "مسودة",
       "sent": "مرسلة",
@@ -219,10 +249,55 @@
   "workStages": {
     "title": "مراحل العمل",
     "newStage": "مرحلة جديدة",
+    "editStage": "تعديل المرحلة",
     "stageName": "اسم المرحلة",
     "description": "الوصف",
     "order": "الترتيب",
     "color": "اللون"
+  },
+  "login": {
+    "tagline": "سجّل الدخول إلى مختبرك",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "labId": "معرّف المختبر",
+    "signIn": "تسجيل الدخول",
+    "signingIn": "جارٍ تسجيل الدخول...",
+    "validationError": "يرجى تعبئة جميع الحقول بمعرّف مختبر صالح."
+  },
+  "settings": {
+    "tabs": {
+      "general": "عام",
+      "language": "اللغة",
+      "notifications": "الإشعارات",
+      "security": "الأمان"
+    },
+    "labInfo": "معلومات المختبر",
+    "labName": "اسم المختبر",
+    "ownerName": "اسم المالك",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "address": "العنوان",
+    "city": "المدينة",
+    "country": "الدولة",
+    "saved": "تم الحفظ بنجاح.",
+    "notificationPrefs": "تفضيلات الإشعارات",
+    "notifNewCase": "حالة جديدة واردة",
+    "notifStatusChanged": "تغيّر حالة الحالة",
+    "notifPayment": "تم استلام دفعة",
+    "notifLowStock": "تنبيه انخفاض المخزون",
+    "notifOverdue": "حالة متأخرة",
+    "notifInvoiceDue": "فاتورة مستحقة",
+    "notifNotPersisted": "تفضيلات الإشعارات غير محفوظة في واجهة البرمجة الحالية.",
+    "changePassword": "تغيير كلمة المرور",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "passwordChanged": "تم تغيير كلمة المرور بنجاح.",
+    "fillAllFields": "يرجى تعبئة جميع حقول كلمة المرور.",
+    "passwordsMismatch": "كلمات المرور الجديدة غير متطابقة.",
+    "currentDirection": "الاتجاه الحالي: {{direction}}",
+    "rtl": "من اليمين إلى اليسار",
+    "ltr": "من اليسار إلى اليمين"
   },
   "common": {
     "save": "حفظ",
@@ -248,6 +323,34 @@
     "noData": "لا توجد بيانات",
     "error": "حدث خطأ",
     "success": "نجاح",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "quantity": "الكمية",
+    "notes": "ملاحظات",
+    "reference": "المرجع",
+    "material": "المادة",
+    "unitCost": "تكلفة الوحدة",
+    "invoice": "الفاتورة",
+    "other": "أخرى",
+    "taxNumber": "الرقم الضريبي",
+    "paymentTerms": "شروط الدفع",
+    "creditLimit": "حد الائتمان",
+    "licenseNumber": "رقم الترخيص",
+    "productCode": "رمز المنتج",
+    "turnaroundDays": "أيام التنفيذ",
+    "requiresShade": "يتطلب درجة لون",
+    "hourlyRate": "أجر الساعة",
+    "hiredAt": "تاريخ التعيين",
+    "defaultDuration": "المدة الافتراضية (دقيقة)",
+    "qcStage": "مرحلة فحص الجودة",
+    "movementType": "نوع الحركة",
+    "deleteConfirm": "هل تريد حذف {{name}}؟",
+    "pleaseWait": "يرجى الانتظار...",
+    "saving": "جارٍ الحفظ...",
+    "retry": "إعادة المحاولة",
+    "actions": "إجراءات",
+    "description": "الوصف",
+    "notifications": "الإشعارات",
     "warning": "تحذير",
     "info": "معلومات",
     "all": "الكل",

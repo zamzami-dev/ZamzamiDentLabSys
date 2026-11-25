@@ -7,6 +7,7 @@ namespace Application.DTOs
     public class MaterialDto
     {
         public int MaterialID { get; set; }
+        public int? SupplierID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public string MaterialType { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;

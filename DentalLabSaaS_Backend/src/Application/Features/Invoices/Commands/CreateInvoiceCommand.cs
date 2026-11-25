@@ -73,7 +73,8 @@ namespace Application.Features.Invoices.Commands
                     Description = line.Description,
                     Quantity = line.Quantity,
                     UnitPrice = line.UnitPrice,
-                    DiscountPct = line.DiscountPct
+                    DiscountPct = line.DiscountPct,
+                    LineTotal = line.Quantity * line.UnitPrice * (1 - line.DiscountPct / 100m)
                 });
             }
 

@@ -26,11 +26,25 @@ namespace Infrastructure.Repositories
                 .FirstOrDefaultAsync(c => c.LabID == labId && c.CaseNumber == caseNumber && !c.IsDeleted);
         }
 
+        public async Task<Case?> GetWithDetailsAsync(int caseId)
+        {
+            return await _dbSet
+                .Include(c => c.Clinic)
+                .Include(c => c.Dentist)
+                .Include(c => c.Patient)
+                .Include(c => c.CaseItems).ThenInclude(i => i.Product)
+                .Include(c => c.CaseItems).ThenInclude(i => i.Shade)
+                .Include(c => c.CaseSteps).ThenInclude(s => s.StageType)
+                .Include(c => c.CaseSteps).ThenInclude(s => s.Technician)
+                .FirstOrDefaultAsync(c => c.CaseID == caseId && !c.IsDeleted);
+        }
+
         public async Task<IEnumerable<Case>> GetByLabAsync(int labId, CaseStatus? status = null)
         {
             var query = _dbSet
                 .Include(c => c.Clinic)
                 .Include(c => c.Dentist)
+                .Include(c => c.Patient)
                 .Include(c => c.CaseItems).ThenInclude(i => i.Product)
                 .Where(c => c.LabID == labId && !c.IsDeleted);
 

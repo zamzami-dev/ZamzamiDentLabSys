@@ -61,7 +61,7 @@ namespace API.Controllers
         public async Task<ActionResult<bool>> UpdateStatus(int id, [FromBody] Application.DTOs.UpdateCaseStatusCommand command)
         {
             // Note: The command record creates a new instance with the route id
-            var result = await _mediator.Send(new Application.DTOs.UpdateCaseStatusCommand(id, command.Status, command.Remarks));
+            var result = await _mediator.Send(new Application.Features.Cases.Commands.UpdateCaseStatusCommand(id, command.Status, command.Remarks));
             return Ok(result);
         }
 

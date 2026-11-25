@@ -9,6 +9,7 @@ namespace Domain.Interfaces.Repositories
     public interface ICaseRepository : IRepository<Case>
     {
         Task<Case?> GetByCaseNumberAsync(int labId, string caseNumber);
+        Task<Case?> GetWithDetailsAsync(int caseId);
         Task<IEnumerable<Case>> GetByLabAsync(int labId, CaseStatus? status = null);
         Task<IEnumerable<Case>> GetByClinicAsync(int clinicId);
         Task<IEnumerable<Case>> GetOverdueCasesAsync(int labId);

@@ -1,4 +1,5 @@
 using Application.DTOs;
+using Application.Features.Inventory;
 using Application.Features.Inventory.Commands;
 using Application.Features.Inventory.Queries;
 using MediatR;
@@ -59,6 +60,37 @@ namespace API.Controllers
             var command = new RecordInventoryMovementCommand(data);
             var result = await _mediator.Send(command);
             return Ok(result);
+        }
+
+        [HttpGet("movements")]
+        [ProducesResponseType(typeof(List<InventoryMovementDto>), 200)]
+        public async Task<ActionResult<List<InventoryMovementDto>>> GetMovements(
+            [FromQuery] int labId,
+            [FromQuery] int? materialId = null)
+        {
+            return Ok(await _mediator.Send(new GetInventoryMovementsQuery(labId, materialId)));
+        }
+
+        [HttpGet("suppliers")]
+        [ProducesResponseType(typeof(List<SupplierLookupDto>), 200)]
+        public async Task<ActionResult<List<SupplierLookupDto>>> GetSuppliers([FromQuery] int labId)
+        {
+            return Ok(await _mediator.Send(new GetSuppliersListQuery(labId)));
+        }
+
+        [HttpPut("materials/{id}")]
+        [Authorize(Roles = "LabAdmin")]
+        public async Task<ActionResult<bool>> UpdateMaterial(int id, [FromBody] UpdateMaterialCommandData data)
+        {
+            data.MaterialID = id;
+            return Ok(await _mediator.Send(new UpdateMaterialCommand(data)));
+        }
+
+        [HttpDelete("materials/{id}")]
+        [Authorize(Roles = "LabAdmin")]
+        public async Task<ActionResult<bool>> DeleteMaterial(int id)
+        {
+            return Ok(await _mediator.Send(new DeleteMaterialCommand(id)));
         }
     }
 }

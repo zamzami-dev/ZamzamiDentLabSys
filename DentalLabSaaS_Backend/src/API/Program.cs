@@ -1,7 +1,10 @@
 using API.Middlewares;
 using Application;
 using Infrastructure;
+using Infrastructure.Persistence;
+using Infrastructure.Persistence.Seeds;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -104,6 +107,16 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Apply migrations and seed development-only demo data so the frontend can be
+// exercised against real endpoints. Production databases are never touched here.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await db.Database.MigrateAsync();
+    await DemoDataSeeder.SeedAsync(db);
+}
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())

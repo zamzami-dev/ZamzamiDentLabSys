@@ -41,6 +41,13 @@ namespace Application.Features.Reports.Queries
             var alerts = (await _unitOfWork.Repository<StockAlert>()
                 .FindAsync(a => a.LabID == request.LabID && !a.IsResolved)).ToList();
 
+            var clinicsCount = await _unitOfWork.Repository<Clinic>()
+                .CountAsync(c => c.LabID == request.LabID && !c.IsDeleted);
+            var dentistsCount = await _unitOfWork.Repository<Dentist>()
+                .CountAsync(d => d.LabID == request.LabID && !d.IsDeleted);
+            var patientsCount = await _unitOfWork.Repository<Patient>()
+                .CountAsync(p => p.LabID == request.LabID);
+
             return new DashboardReportDto
             {
                 TotalCases = cases.Count,
@@ -55,12 +62,27 @@ namespace Application.Features.Reports.Queries
                 OutstandingBalance = invoices.Sum(i => i.Balance),
                 TotalInventoryValue = materials.Sum(m => m.QtyOnHand * m.UnitCost),
                 LowStockCount = materials.Count(m => m.QtyOnHand < m.MinStockLevel),
+                TotalClinics = clinicsCount,
+                TotalDentists = dentistsCount,
+                TotalPatients = patientsCount,
+                PendingInvoices = invoices.Count(i => i.Balance > 0 && i.Status != InvoiceStatus.Cancelled),
+                CompletedCases = cases.Count(c => c.Status == CaseStatus.Delivered || c.Status == CaseStatus.Ready),
+                StatusBreakdown = cases
+                    .GroupBy(c => c.Status)
+                    .Select(g => new StatusCountDto { Status = g.Key.ToString(), Count = g.Count() })
+                    .OrderBy(s => s.Status)
+                    .ToList(),
                 RecentCases = cases.OrderByDescending(c => c.CreatedAt).Take(5)
                     .Select(c => new CaseListDto
                     {
                         CaseID = c.CaseID,
                         CaseNumber = c.CaseNumber,
                         ClinicName = c.Clinic?.ClinicName ?? "",
+                        DentistName = c.Dentist != null ? $"{c.Dentist.FirstName} {c.Dentist.LastName}".Trim() : "",
+                        PatientName = c.Patient != null
+                            ? $"{c.Patient.FirstName} {c.Patient.LastName}".Trim()
+                            : c.PatientNameFree,
+                        ProductName = c.CaseItems.Select(i => i.Product.ProductName).FirstOrDefault(),
                         Status = c.Status.ToString(),
                         Priority = c.Priority.ToString(),
                         DueDate = c.DueDate,

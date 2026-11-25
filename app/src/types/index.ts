@@ -38,6 +38,9 @@ export interface Clinic {
   email: string;
   address: string;
   city: string;
+  taxNumber: string;
+  paymentTerms: string;
+  creditLimit: number;
   status: 'active' | 'inactive';
   casesCount: number;
 }
@@ -48,6 +51,8 @@ export interface Dentist {
   specialty: string;
   phone: string;
   email: string;
+  licenseNumber: string;
+  isActive: boolean;
   clinicId: number;
   clinicName: string;
   casesCount: number;
@@ -58,9 +63,12 @@ export interface Patient {
   name: string;
   phone: string;
   email: string;
-  gender: 'male' | 'female';
+  gender: 'male' | 'female' | 'other';
+  dateOfBirth: string;
   age: number;
   address: string;
+  notes: string;
+  clinicId: number;
   dentistId: number;
   dentistName: string;
   casesCount: number;
@@ -68,10 +76,15 @@ export interface Patient {
 
 export interface Product {
   id: number;
+  productCode: string;
   name: string;
   category: string;
+  categoryId: number | null;
+  categoryName?: string;
   description: string;
   basePrice: number;
+  turnaroundDays: number;
+  requiresShade: boolean;
   status: 'active' | 'inactive';
 }
 
@@ -80,9 +93,13 @@ export interface Material {
   name: string;
   type: string;
   supplier: string;
+  supplierId: number | null;
+  unit: string;
   unitPrice: number;
   stockQuantity: number;
   minStock: number;
+  reorderQty: number;
+  isActive: boolean;
   status: 'in_stock' | 'low_stock' | 'out_of_stock';
 }
 
@@ -130,6 +147,8 @@ export interface Technician {
   specialty: string;
   phone: string;
   email: string;
+  hourlyRate: number;
+  hiredAt: string;
   status: 'active' | 'inactive';
   activeCases: number;
 }
@@ -140,6 +159,8 @@ export interface WorkStage {
   description: string;
   order: number;
   color: string;
+  defaultDuration: number;
+  isQcStage: boolean;
 }
 
 export interface DashboardStats {
