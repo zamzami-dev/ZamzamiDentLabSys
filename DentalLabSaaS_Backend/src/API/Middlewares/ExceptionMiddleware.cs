@@ -1,5 +1,6 @@
 using Application.Common.Exceptions;
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
 using System.Net;
 using System.Text.Json;
 
@@ -42,6 +43,18 @@ namespace API.Middlewares
                     response.Title = "Validation Error";
                     response.Detail = "One or more validation errors occurred";
                     response.Extensions["errors"] = validationEx.Errors;
+                    break;
+
+                // The MediatR validation pipeline throws FluentValidation's own
+                // exception type, so surface it with the same ProblemDetails shape.
+                case FluentValidation.ValidationException fluentValidationEx:
+                    context.Response.StatusCode = (int)HttpStatusCode.BadRequest;
+                    response.Status = (int)HttpStatusCode.BadRequest;
+                    response.Title = "Validation Error";
+                    response.Detail = "One or more validation errors occurred";
+                    response.Extensions["errors"] = fluentValidationEx.Errors
+                        .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
+                        .ToDictionary(group => group.Key, group => group.ToArray());
                     break;
 
                 case NotFoundException:

@@ -12,6 +12,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { labsService, authService } from '@/api/services';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
+import { validateField, type FieldDef } from '@/components/common/EntityFormDialog';
 import { getErrorMessage } from '@/api/client';
 import { Globe, Building2, Bell, Shield } from 'lucide-react';
 
@@ -37,6 +38,19 @@ export default function Settings() {
   const [labSaving, setLabSaving] = useState(false);
   const [labError, setLabError] = useState<string | null>(null);
   const [labSuccess, setLabSuccess] = useState(false);
+  const [labFieldErrors, setLabFieldErrors] = useState<Record<string, string>>({});
+
+  const labFields: FieldDef[] = [
+    { name: 'labName', label: t('settings.labName'), required: true, minLength: 2, maxLength: 150 },
+    { name: 'ownerName', label: t('settings.ownerName'), required: true, minLength: 2, maxLength: 150 },
+    { name: 'phone', label: t('settings.phone'), phone: true },
+    { name: 'email', label: t('settings.email'), email: true },
+    { name: 'address', label: t('settings.address'), maxLength: 250 },
+    { name: 'city', label: t('settings.city'), maxLength: 100 },
+    { name: 'country', label: t('settings.country'), maxLength: 100 },
+  ];
+
+  const labValue = (name: string) => labForm[name as keyof typeof labForm];
 
   useEffect(() => {
     if (lab) {
@@ -59,8 +73,21 @@ export default function Settings() {
   const [pwSaving, setPwSaving] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwSuccess, setPwSuccess] = useState(false);
+  const [pwFieldErrors, setPwFieldErrors] = useState<Record<string, string>>({});
 
   const handleLabSave = async () => {
+    const nextErrors: Record<string, string> = {};
+    for (const field of labFields) {
+      const message = validateField(field, labValue(field.name), labForm, t);
+      if (message) nextErrors[field.name] = message;
+    }
+    setLabFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      const first = labFields.find((field) => nextErrors[field.name]);
+      if (first) document.getElementById(`lab-${first.name}`)?.focus();
+      return;
+    }
+
     setLabSaving(true);
     setLabError(null);
     setLabSuccess(false);
@@ -78,14 +105,28 @@ export default function Settings() {
   const handlePasswordChange = async () => {
     setPwError(null);
     setPwSuccess(false);
-    if (!currentPassword || !newPassword) {
-      setPwError(t('settings.fillAllFields'));
+
+    const nextErrors: Record<string, string> = {};
+    if (!currentPassword) {
+      nextErrors.currentPassword = t('validation.required', { field: t('settings.currentPassword') });
+    }
+    if (!newPassword) {
+      nextErrors.newPassword = t('validation.required', { field: t('settings.newPassword') });
+    } else if (newPassword.length < 6) {
+      nextErrors.newPassword = t('validation.minLength', { field: t('settings.newPassword'), min: 6 });
+    }
+    if (!confirmPassword) {
+      nextErrors.confirmPassword = t('validation.required', { field: t('settings.confirmPassword') });
+    } else if (newPassword !== confirmPassword) {
+      nextErrors.confirmPassword = t('validation.passwordMismatch');
+    }
+    setPwFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      const first = ['currentPassword', 'newPassword', 'confirmPassword'].find((name) => nextErrors[name]);
+      if (first) document.getElementById(first)?.focus();
       return;
     }
-    if (newPassword !== confirmPassword) {
-      setPwError(t('settings.passwordsMismatch'));
-      return;
-    }
+
     setPwSaving(true);
     try {
       await authService.changePassword({
@@ -135,32 +176,95 @@ export default function Settings() {
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>{t('settings.labName')}</Label>
-                  <Input value={labForm.labName} onChange={(e) => setLabForm({ ...labForm, labName: e.target.value })} />
+                  <Label htmlFor="lab-labName">{t('settings.labName')}</Label>
+                  <Input
+                    id="lab-labName"
+                    value={labForm.labName}
+                    onChange={(e) => setLabForm({ ...labForm, labName: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.labName)}
+                    aria-describedby={labFieldErrors.labName ? 'lab-labName-error' : undefined}
+                  />
+                  {labFieldErrors.labName && (
+                    <p id="lab-labName-error" className="text-xs text-destructive">{labFieldErrors.labName}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('settings.ownerName')}</Label>
-                  <Input value={labForm.ownerName} onChange={(e) => setLabForm({ ...labForm, ownerName: e.target.value })} />
+                  <Label htmlFor="lab-ownerName">{t('settings.ownerName')}</Label>
+                  <Input
+                    id="lab-ownerName"
+                    value={labForm.ownerName}
+                    onChange={(e) => setLabForm({ ...labForm, ownerName: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.ownerName)}
+                    aria-describedby={labFieldErrors.ownerName ? 'lab-ownerName-error' : undefined}
+                  />
+                  {labFieldErrors.ownerName && (
+                    <p id="lab-ownerName-error" className="text-xs text-destructive">{labFieldErrors.ownerName}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('settings.phone')}</Label>
-                  <Input value={labForm.phone} onChange={(e) => setLabForm({ ...labForm, phone: e.target.value })} />
+                  <Label htmlFor="lab-phone">{t('settings.phone')}</Label>
+                  <Input
+                    id="lab-phone"
+                    value={labForm.phone}
+                    onChange={(e) => setLabForm({ ...labForm, phone: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.phone)}
+                    aria-describedby={labFieldErrors.phone ? 'lab-phone-error' : undefined}
+                  />
+                  {labFieldErrors.phone && (
+                    <p id="lab-phone-error" className="text-xs text-destructive">{labFieldErrors.phone}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('settings.email')}</Label>
-                  <Input value={labForm.email} onChange={(e) => setLabForm({ ...labForm, email: e.target.value })} />
+                  <Label htmlFor="lab-email">{t('settings.email')}</Label>
+                  <Input
+                    id="lab-email"
+                    value={labForm.email}
+                    onChange={(e) => setLabForm({ ...labForm, email: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.email)}
+                    aria-describedby={labFieldErrors.email ? 'lab-email-error' : undefined}
+                  />
+                  {labFieldErrors.email && (
+                    <p id="lab-email-error" className="text-xs text-destructive">{labFieldErrors.email}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('settings.address')}</Label>
-                  <Input value={labForm.address} onChange={(e) => setLabForm({ ...labForm, address: e.target.value })} />
+                  <Label htmlFor="lab-address">{t('settings.address')}</Label>
+                  <Input
+                    id="lab-address"
+                    value={labForm.address}
+                    onChange={(e) => setLabForm({ ...labForm, address: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.address)}
+                    aria-describedby={labFieldErrors.address ? 'lab-address-error' : undefined}
+                  />
+                  {labFieldErrors.address && (
+                    <p id="lab-address-error" className="text-xs text-destructive">{labFieldErrors.address}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('settings.city')}</Label>
-                  <Input value={labForm.city} onChange={(e) => setLabForm({ ...labForm, city: e.target.value })} />
+                  <Label htmlFor="lab-city">{t('settings.city')}</Label>
+                  <Input
+                    id="lab-city"
+                    value={labForm.city}
+                    onChange={(e) => setLabForm({ ...labForm, city: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.city)}
+                    aria-describedby={labFieldErrors.city ? 'lab-city-error' : undefined}
+                  />
+                  {labFieldErrors.city && (
+                    <p id="lab-city-error" className="text-xs text-destructive">{labFieldErrors.city}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
-                  <Label>{t('settings.country')}</Label>
-                  <Input value={labForm.country} onChange={(e) => setLabForm({ ...labForm, country: e.target.value })} />
+                  <Label htmlFor="lab-country">{t('settings.country')}</Label>
+                  <Input
+                    id="lab-country"
+                    value={labForm.country}
+                    onChange={(e) => setLabForm({ ...labForm, country: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.country)}
+                    aria-describedby={labFieldErrors.country ? 'lab-country-error' : undefined}
+                  />
+                  {labFieldErrors.country && (
+                    <p id="lab-country-error" className="text-xs text-destructive">{labFieldErrors.country}</p>
+                  )}
                 </div>
               </div>
               <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
@@ -240,16 +344,46 @@ export default function Settings() {
                 </div>
               )}
               <div className="space-y-2">
-                <Label>{t('settings.currentPassword')}</Label>
-                <Input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                <Label htmlFor="currentPassword">{t('settings.currentPassword')}</Label>
+                <Input
+                  id="currentPassword"
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  aria-invalid={Boolean(pwFieldErrors.currentPassword)}
+                  aria-describedby={pwFieldErrors.currentPassword ? 'currentPassword-error' : undefined}
+                />
+                {pwFieldErrors.currentPassword && (
+                  <p id="currentPassword-error" className="text-xs text-destructive">{pwFieldErrors.currentPassword}</p>
+                )}
               </div>
               <div className="space-y-2">
-                <Label>{t('settings.newPassword')}</Label>
-                <Input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                <Label htmlFor="newPassword">{t('settings.newPassword')}</Label>
+                <Input
+                  id="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  aria-invalid={Boolean(pwFieldErrors.newPassword)}
+                  aria-describedby={pwFieldErrors.newPassword ? 'newPassword-error' : undefined}
+                />
+                {pwFieldErrors.newPassword && (
+                  <p id="newPassword-error" className="text-xs text-destructive">{pwFieldErrors.newPassword}</p>
+                )}
               </div>
               <div className="space-y-2">
-                <Label>{t('settings.confirmPassword')}</Label>
-                <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+                <Label htmlFor="confirmPassword">{t('settings.confirmPassword')}</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  aria-invalid={Boolean(pwFieldErrors.confirmPassword)}
+                  aria-describedby={pwFieldErrors.confirmPassword ? 'confirmPassword-error' : undefined}
+                />
+                {pwFieldErrors.confirmPassword && (
+                  <p id="confirmPassword-error" className="text-xs text-destructive">{pwFieldErrors.confirmPassword}</p>
+                )}
               </div>
               <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
                 <Button onClick={handlePasswordChange} disabled={pwSaving}>

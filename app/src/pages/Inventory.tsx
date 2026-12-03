@@ -42,10 +42,10 @@ export default function Inventory() {
   const fields: FieldDef[] = [
     { name: 'materialID', label: t('common.material'), type: 'select', options: materialOptions, required: true },
     { name: 'movementType', label: t('common.movementType'), type: 'select', options: MOVEMENT_TYPES.map((v) => ({ value: v, label: t(`inventory.movements.${v}`, v) })), required: true },
-    { name: 'qty', label: t('common.quantity'), type: 'number', required: true },
-    { name: 'unitCost', label: t('common.unitCost'), type: 'number' },
-    { name: 'reference', label: t('common.reference'), type: 'text' },
-    { name: 'notes', label: t('common.notes'), type: 'textarea' },
+    { name: 'qty', label: t('common.quantity'), type: 'number', required: true, min: 0.01 },
+    { name: 'unitCost', label: t('common.unitCost'), type: 'number', min: 0 },
+    { name: 'reference', label: t('common.reference'), type: 'text', maxLength: 100 },
+    { name: 'notes', label: t('common.notes'), type: 'textarea', maxLength: 500 },
   ];
 
   const initialValues = {

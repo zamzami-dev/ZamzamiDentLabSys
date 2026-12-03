@@ -444,5 +444,23 @@
     "lightMode": "Light Mode",
     "accessDenied": "Access denied",
     "accessDeniedHint": "You do not have permission to view this page."
+  },
+  "validation": {
+    "required": "{{field}} is required.",
+    "email": "{{field}} must be a valid email address.",
+    "phone": "{{field}} must be a valid phone number.",
+    "number": "{{field}} must be a number.",
+    "min": "{{field}} must be at least {{min}}.",
+    "max": "{{field}} must be at most {{max}}.",
+    "minLength": "{{field}} must be at least {{min}} characters.",
+    "maxLength": "{{field}} must be at most {{max}} characters.",
+    "pattern": "{{field}} has an invalid format.",
+    "invalidDate": "{{field}} must be a valid date.",
+    "afterToday": "{{field}} must be after today.",
+    "pastDate": "{{field}} cannot be in the past.",
+    "futureDate": "{{field}} cannot be in the future.",
+    "passwordMismatch": "Passwords do not match.",
+    "invalidCredentials": "Invalid username or password.",
+    "invalidLab": "Please enter a valid lab ID."
   }
 }

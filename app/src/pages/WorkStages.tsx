@@ -36,9 +36,9 @@ export default function WorkStages() {
   const [deleting, setDeleting] = useState(false);
 
   const fields: FieldDef[] = [
-    { name: 'stageName', label: t('workStages.stageName'), type: 'text', required: true },
-    { name: 'defaultDuration', label: t('common.defaultDuration'), type: 'number' },
-    { name: 'sortOrder', label: t('workStages.order'), type: 'number', required: true },
+    { name: 'stageName', label: t('workStages.stageName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'defaultDuration', label: t('common.defaultDuration'), type: 'number', min: 0, max: 32767 },
+    { name: 'sortOrder', label: t('workStages.order'), type: 'number', required: true, min: 1, max: 255 },
     { name: 'isQCStage', label: t('common.qcStage'), type: 'checkbox' },
   ];
 

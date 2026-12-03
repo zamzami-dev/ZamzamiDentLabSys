@@ -47,19 +47,19 @@ export default function Clinics() {
   );
 
   const fields: FieldDef[] = [
-    { name: 'clinicName', label: t('clinics.name'), type: 'text', required: true },
-    { name: 'contactPerson', label: t('clinics.contact'), type: 'text' },
-    { name: 'phone', label: t('clinics.phone'), type: 'text' },
-    { name: 'email', label: t('clinics.email'), type: 'text' },
-    { name: 'address', label: t('clinics.address'), type: 'text' },
-    { name: 'taxNumber', label: t('common.taxNumber'), type: 'text' },
+    { name: 'clinicName', label: t('clinics.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+    { name: 'contactPerson', label: t('clinics.contact'), type: 'text', maxLength: 150 },
+    { name: 'phone', label: t('clinics.phone'), type: 'text', phone: true },
+    { name: 'email', label: t('clinics.email'), type: 'text', email: true },
+    { name: 'address', label: t('clinics.address'), type: 'text', maxLength: 250 },
+    { name: 'taxNumber', label: t('common.taxNumber'), type: 'text', maxLength: 50 },
     {
       name: 'paymentTerms',
       label: t('common.paymentTerms'),
       type: 'select',
       options: PAYMENT_TERMS.map((value) => ({ value, label: value })),
     },
-    { name: 'creditLimit', label: t('common.creditLimit'), type: 'number' },
+    { name: 'creditLimit', label: t('common.creditLimit'), type: 'number', min: 0 },
     { name: 'isActive', label: t('clinics.status'), type: 'checkbox' },
   ];
 

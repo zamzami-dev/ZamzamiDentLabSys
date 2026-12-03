@@ -82,10 +82,10 @@ export default function Payments() {
 
   const fields: FieldDef[] = [
     { name: 'invoiceID', label: t('common.invoice'), type: 'select', options: invoiceOptions, required: true },
-    { name: 'amount', label: t('payments.amount'), type: 'number', required: true },
+    { name: 'amount', label: t('payments.amount'), type: 'number', required: true, min: 0.01 },
     { name: 'method', label: t('payments.paymentMethod'), type: 'select', options: methodOptions, required: true },
-    { name: 'reference', label: t('payments.reference'), type: 'text' },
-    { name: 'notes', label: t('payments.notes'), type: 'textarea' },
+    { name: 'reference', label: t('payments.reference'), type: 'text', maxLength: 100 },
+    { name: 'notes', label: t('payments.notes'), type: 'textarea', maxLength: 500 },
   ];
 
   const initialValues = {

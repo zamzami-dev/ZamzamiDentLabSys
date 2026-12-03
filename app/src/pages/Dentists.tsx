@@ -52,12 +52,12 @@ export default function Dentists() {
   );
 
   const fields: FieldDef[] = [
-    { name: 'firstName', label: t('common.firstName'), type: 'text', required: true },
-    { name: 'lastName', label: t('common.lastName'), type: 'text', required: true },
-    { name: 'specialty', label: t('dentists.specialty'), type: 'text' },
-    { name: 'phone', label: t('dentists.phone'), type: 'text' },
-    { name: 'email', label: t('dentists.email'), type: 'text' },
-    { name: 'licenseNumber', label: t('common.licenseNumber'), type: 'text' },
+    { name: 'firstName', label: t('common.firstName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'lastName', label: t('common.lastName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'specialty', label: t('dentists.specialty'), type: 'text', maxLength: 100 },
+    { name: 'phone', label: t('dentists.phone'), type: 'text', phone: true },
+    { name: 'email', label: t('dentists.email'), type: 'text', email: true },
+    { name: 'licenseNumber', label: t('common.licenseNumber'), type: 'text', maxLength: 50 },
     { name: 'clinicId', label: t('dentists.clinic'), type: 'select', options: clinicOptions },
     { name: 'isActive', label: t('dentists.status'), type: 'checkbox' },
   ];

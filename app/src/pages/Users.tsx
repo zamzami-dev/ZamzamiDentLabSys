@@ -65,17 +65,17 @@ export default function Users() {
 
   const fields: FieldDef[] = editing
     ? [
-        { name: 'fullName', label: t('users.fullName'), type: 'text', required: true },
-        { name: 'email', label: t('users.email'), type: 'text' },
+        { name: 'fullName', label: t('users.fullName'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+        { name: 'email', label: t('users.email'), type: 'text', email: true },
         { name: 'roleId', label: t('users.role'), type: 'select', required: true, options: roleOptions },
-        { name: 'newPassword', label: t('users.newPassword'), type: 'password', placeholder: t('users.newPasswordHint') },
+        { name: 'newPassword', label: t('users.newPassword'), type: 'password', placeholder: t('users.newPasswordHint'), minLength: 6, maxLength: 100 },
         { name: 'isActive', label: t('users.active'), type: 'checkbox' },
       ]
     : [
-        { name: 'username', label: t('users.username'), type: 'text', required: true },
-        { name: 'password', label: t('users.password'), type: 'password', required: true },
-        { name: 'fullName', label: t('users.fullName'), type: 'text', required: true },
-        { name: 'email', label: t('users.email'), type: 'text' },
+        { name: 'username', label: t('users.username'), type: 'text', required: true, minLength: 3, maxLength: 50 },
+        { name: 'password', label: t('users.password'), type: 'password', required: true, minLength: 6, maxLength: 100 },
+        { name: 'fullName', label: t('users.fullName'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+        { name: 'email', label: t('users.email'), type: 'text', email: true },
         { name: 'roleId', label: t('users.role'), type: 'select', required: true, options: roleOptions },
         { name: 'isActive', label: t('users.active'), type: 'checkbox' },
       ];

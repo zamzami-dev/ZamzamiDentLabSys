@@ -444,5 +444,23 @@
     "lightMode": "الوضع الفاتح",
     "accessDenied": "تم رفض الوصول",
     "accessDeniedHint": "ليس لديك صلاحية لعرض هذه الصفحة."
+  },
+  "validation": {
+    "required": "حقل {{field}} مطلوب.",
+    "email": "يجب أن يكون {{field}} بريداً إلكترونياً صالحاً.",
+    "phone": "يجب أن يكون {{field}} رقم هاتف صالحاً.",
+    "number": "يجب أن يكون {{field}} رقماً.",
+    "min": "يجب ألا تقل قيمة {{field}} عن {{min}}.",
+    "max": "يجب ألا تزيد قيمة {{field}} عن {{max}}.",
+    "minLength": "يجب ألا يقل {{field}} عن {{min}} أحرف.",
+    "maxLength": "يجب ألا يزيد {{field}} عن {{max}} حرفاً.",
+    "pattern": "صيغة {{field}} غير صحيحة.",
+    "invalidDate": "يجب أن يكون {{field}} تاريخاً صالحاً.",
+    "afterToday": "يجب أن يكون {{field}} بعد تاريخ اليوم.",
+    "pastDate": "لا يمكن أن يكون {{field}} في الماضي.",
+    "futureDate": "لا يمكن أن يكون {{field}} في المستقبل.",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+    "invalidCredentials": "اسم المستخدم أو كلمة المرور غير صحيحة.",
+    "invalidLab": "يرجى إدخال رقم مخبر صالح."
   }
 }

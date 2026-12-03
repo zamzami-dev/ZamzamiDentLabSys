@@ -46,13 +46,13 @@ export default function Technicians() {
   );
 
   const fields: FieldDef[] = [
-    { name: 'firstName', label: t('common.firstName'), type: 'text', required: true },
-    { name: 'lastName', label: t('common.lastName'), type: 'text', required: true },
-    { name: 'specialization', label: t('technicians.specialty'), type: 'text' },
-    { name: 'hourlyRate', label: t('common.hourlyRate'), type: 'number' },
-    { name: 'phone', label: t('technicians.phone'), type: 'text' },
-    { name: 'email', label: t('technicians.email'), type: 'text' },
-    { name: 'hiredAt', label: t('common.hiredAt'), type: 'date' },
+    { name: 'firstName', label: t('common.firstName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'lastName', label: t('common.lastName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'specialization', label: t('technicians.specialty'), type: 'text', maxLength: 100 },
+    { name: 'hourlyRate', label: t('common.hourlyRate'), type: 'number', min: 0 },
+    { name: 'phone', label: t('technicians.phone'), type: 'text', phone: true },
+    { name: 'email', label: t('technicians.email'), type: 'text', email: true },
+    { name: 'hiredAt', label: t('common.hiredAt'), type: 'date', dateNotFuture: true },
     { name: 'isActive', label: t('technicians.status'), type: 'checkbox' },
   ];
 

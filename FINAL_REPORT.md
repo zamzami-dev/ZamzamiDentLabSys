@@ -186,6 +186,29 @@ Localization:
 - Browser checks: fresh login; `/users` lists users and shows a real `lastLogin` date after login; `/roles` cards + edit dialog (54 checkboxes, 16 groups); `/permissions` matrix (68 rows, 6 role columns) with **0 console errors**.
 - UI round-trip: role create → edit → user create → user edit → user delete → role delete all succeeded. This exposed and fixed a bug where unchecking "Full access" left the `*` permission in the payload (the dialog now removes `*` when the toggle is cleared, and the backend collapses any set containing `*` to just `*`).
 
+## Fourth pass — frontend & backend validation
+
+### Frontend
+- `app/src/components/common/EntityFormDialog.tsx` — added a reusable validation engine:
+  - per-field rules: `required`, `min`, `max`, `minLength`, `maxLength`, `email`, `phone`, `pattern`/`patternMessage`, `dateNotPast`, `dateNotFuture`, `dateAfterToday`, and a custom `validate` callback;
+  - validation runs on submit, on blur (once touched) and on change after the first error; the first invalid field receives focus;
+  - localized field errors rendered under each input, with `aria-invalid`/`aria-describedby`; forms use `noValidate` so the browser does not pre-empt the localized messages.
+- Field rules applied across Clinics, Dentists, Patients, Products, Materials, Technicians, Work Stages, Inventory movements, Invoices, Payments, Cases and Users (names, emails, phones, lengths, non-negative amounts, positive quantities, due dates strictly after today, dates of birth/hire dates not in the future).
+- `Roles.tsx` — role name is validated (required, 2–100 chars) with inline error; `Settings.tsx` — lab profile fields (required name/owner, email, phone, lengths) and the password-change form (required fields, minimum 6 chars, confirmation match) now show field-level errors; `Login.tsx` — username/password required and lab id must be a positive number, with inline errors.
+- `en.json` / `ar.json` — new `validation.*` keys (`required`, `email`, `phone`, `number`, `min`, `max`, `minLength`, `maxLength`, `pattern`, `invalidDate`, `afterToday`, `pastDate`, `futureDate`, `passwordMismatch`, `invalidLab`).
+
+### Backend
+- Added FluentValidation validators under `Application/Validators/` for: clinics (create/update), dentists, patients, technicians, products, materials, work stages, inventory movements, payments, lab settings, users (create/update), roles (create/update), change password, and case status updates.
+- Rules cover required/trimmed text, minimum/maximum lengths, valid email, non-negative money/stock values, positive quantities, valid enum values, future-only due dates and non-future birth/hire dates.
+- `API/Middlewares/ExceptionMiddleware.cs` — now maps FluentValidation's `ValidationException` (thrown by the MediatR pipeline) to a `400 ProblemDetails` response with an `errors` dictionary, matching the existing custom validation exception shape. This also fixes the pre-existing case where validation failures surfaced as `500`.
+
+### Build / test results (fourth pass)
+- Backend: `dotnet build` succeeds with **0 errors**.
+- Frontend: `npm run build` succeeds with **0 errors**.
+- API negative tests (15 requests): empty/invalid payloads for clinics, dentists, patients, technicians, products, materials, work stages, inventory movements, payments, lab settings, users, roles, change-password, invalid case status and invalid email/negative credit limit all return **400** with an `errors` field.
+- API positive tests: clinic create → update → delete, product create → delete, work stage create → delete and role create → delete all still succeed.
+- Browser checks: empty login submit shows the Arabic required-field messages; the new-clinic dialog blocks an empty name and shows email/phone format errors; **0 console errors**.
+
 ## Incomplete work
 - Cases search text is still filtered client-side over the first 100 rows; the status filter is server-side. Full server-side search/debounce can be added later.
 - Inventory transactions view is not a separate page; movements can be recorded via the "Adjust Stock" dialog and are not listed in the UI.

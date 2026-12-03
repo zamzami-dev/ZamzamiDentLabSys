@@ -55,12 +55,12 @@ export default function Products() {
   );
 
   const fields: FieldDef[] = [
-    { name: 'productCode', label: t('common.productCode'), type: 'text', required: true },
-    { name: 'productName', label: t('products.name'), type: 'text', required: true },
+    { name: 'productCode', label: t('common.productCode'), type: 'text', required: true, minLength: 1, maxLength: 50 },
+    { name: 'productName', label: t('products.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
     { name: 'categoryID', label: t('products.category'), type: 'select', options: categoryOptions },
-    { name: 'material', label: t('common.material'), type: 'text' },
-    { name: 'basePrice', label: t('products.basePrice'), type: 'number', required: true },
-    { name: 'turnaroundDays', label: t('common.turnaroundDays'), type: 'number' },
+    { name: 'material', label: t('common.material'), type: 'text', maxLength: 100 },
+    { name: 'basePrice', label: t('products.basePrice'), type: 'number', required: true, min: 0 },
+    { name: 'turnaroundDays', label: t('common.turnaroundDays'), type: 'number', min: 0, max: 255 },
     { name: 'requiresShade', label: t('common.requiresShade'), type: 'checkbox' },
     { name: 'isActive', label: t('products.status'), type: 'checkbox' },
   ];

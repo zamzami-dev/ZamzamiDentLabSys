@@ -64,13 +64,13 @@ export default function Materials() {
   };
 
   const fields: FieldDef[] = [
-    { name: 'materialName', label: t('materials.name'), type: 'text', required: true },
+    { name: 'materialName', label: t('materials.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
     { name: 'materialType', label: t('materials.type'), type: 'select', options: typeOptions, required: true },
     { name: 'supplierID', label: t('materials.supplier'), type: 'select', options: supplierOptions },
-    { name: 'unit', label: t('materials.unit'), type: 'text', required: true },
-    { name: 'minStockLevel', label: t('materials.minStock'), type: 'number' },
-    { name: 'reorderQty', label: t('materials.reorderQty'), type: 'number' },
-    { name: 'unitCost', label: t('materials.unitPrice'), type: 'number' },
+    { name: 'unit', label: t('materials.unit'), type: 'text', required: true, maxLength: 50 },
+    { name: 'minStockLevel', label: t('materials.minStock'), type: 'number', min: 0 },
+    { name: 'reorderQty', label: t('materials.reorderQty'), type: 'number', min: 0 },
+    { name: 'unitCost', label: t('materials.unitPrice'), type: 'number', min: 0 },
     { name: 'isActive', label: t('materials.status'), type: 'checkbox' },
   ];
 

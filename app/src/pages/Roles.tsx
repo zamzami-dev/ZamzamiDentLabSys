@@ -58,6 +58,7 @@ function RoleDialog({
   const [isActive, setIsActive] = useState(initialIsActive);
   const [selected, setSelected] = useState<Set<string>>(new Set(initialPermissions));
   const [fullAccess, setFullAccess] = useState(initialPermissions.includes('*'));
+  const [nameError, setNameError] = useState<string | null>(null);
   const wasOpen = useRef(false);
 
   useEffect(() => {
@@ -66,9 +67,18 @@ function RoleDialog({
       setIsActive(initialIsActive);
       setSelected(new Set(initialPermissions));
       setFullAccess(initialPermissions.includes('*'));
+      setNameError(null);
     }
     wasOpen.current = open;
   }, [open, initialName, initialIsActive, initialPermissions]);
+
+  const validateName = (value: string): string | null => {
+    const trimmed = value.trim();
+    if (!trimmed) return t('validation.required', { field: t('roles.name') });
+    if (trimmed.length < 2) return t('validation.minLength', { field: t('roles.name'), min: 2 });
+    if (trimmed.length > 100) return t('validation.maxLength', { field: t('roles.name'), max: 100 });
+    return null;
+  };
 
   const togglePermission = (key: string) => {
     setSelected((prev) => {
@@ -94,6 +104,12 @@ function RoleDialog({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const message = validateName(name);
+    setNameError(message);
+    if (message) {
+      document.getElementById('roleName')?.focus();
+      return;
+    }
     onSubmit({
       name: name.trim(),
       isActive,
@@ -124,10 +140,19 @@ function RoleDialog({
               <Input
                 id="roleName"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  if (nameError) setNameError(validateName(e.target.value));
+                }}
+                onBlur={() => setNameError(validateName(name))}
                 disabled={submitting}
                 required
+                aria-invalid={Boolean(nameError)}
+                aria-describedby={nameError ? 'roleName-error' : undefined}
               />
+              {nameError && (
+                <p id="roleName-error" className="text-xs text-destructive">{nameError}</p>
+              )}
             </div>
             <div className="space-y-2">
               <Label>{t('roles.status')}</Label>

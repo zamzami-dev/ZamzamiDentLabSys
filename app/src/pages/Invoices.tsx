@@ -68,12 +68,12 @@ export default function Invoices() {
 
   const fields: FieldDef[] = [
     { name: 'clinicID', label: t('invoices.clinic'), type: 'select', options: clinicOptions, required: true },
-    { name: 'dueDate', label: t('invoices.dueDate'), type: 'date', required: true },
-    { name: 'taxAmount', label: t('invoices.tax'), type: 'number' },
-    { name: 'discountAmount', label: t('invoices.discount'), type: 'number' },
-    { name: 'description', label: t('common.description'), type: 'text', required: true },
-    { name: 'quantity', label: t('common.quantity'), type: 'number', required: true },
-    { name: 'unitPrice', label: t('materials.unitPrice'), type: 'number', required: true },
+    { name: 'dueDate', label: t('invoices.dueDate'), type: 'date', required: true, dateAfterToday: true },
+    { name: 'taxAmount', label: t('invoices.tax'), type: 'number', min: 0 },
+    { name: 'discountAmount', label: t('invoices.discount'), type: 'number', min: 0 },
+    { name: 'description', label: t('common.description'), type: 'text', required: true, maxLength: 250 },
+    { name: 'quantity', label: t('common.quantity'), type: 'number', required: true, min: 0.01 },
+    { name: 'unitPrice', label: t('materials.unitPrice'), type: 'number', required: true, min: 0 },
   ];
 
   const initialValues = {

@@ -52,17 +52,17 @@ export default function Patients() {
   );
 
   const fields: FieldDef[] = [
-    { name: 'firstName', label: t('patients.name').replace(' Name', '') || 'First Name', type: 'text', required: true },
-    { name: 'lastName', label: t('common.lastName'), type: 'text', required: true },
+    { name: 'firstName', label: t('patients.name').replace(' Name', '') || 'First Name', type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'lastName', label: t('common.lastName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
     { name: 'clinicId', label: t('clinics.title'), type: 'select', options: clinicOptions },
     { name: 'gender', label: t('patients.gender'), type: 'select', options: [
       { value: 'male', label: t('patients.male') },
       { value: 'female', label: t('patients.female') },
       { value: 'other', label: t('common.other') },
     ] },
-    { name: 'dateOfBirth', label: t('patients.age') + ' (DOB)', type: 'date' },
-    { name: 'phone', label: t('patients.phone'), type: 'text' },
-    { name: 'notes', label: t('cases.notes'), type: 'textarea' },
+    { name: 'dateOfBirth', label: t('patients.age') + ' (DOB)', type: 'date', dateNotFuture: true },
+    { name: 'phone', label: t('patients.phone'), type: 'text', phone: true },
+    { name: 'notes', label: t('cases.notes'), type: 'textarea', maxLength: 1000 },
   ];
 
   const openCreate = () => { setEditing(null); setFormError(null); setDialogOpen(true); };

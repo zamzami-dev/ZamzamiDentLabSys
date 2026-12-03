@@ -143,7 +143,7 @@ export default function Cases() {
     { name: 'dentistID', label: t('cases.dentist'), type: 'select', options: dentistOptions, required: true },
     { name: 'patientID', label: t('cases.patient'), type: 'select', options: patientOptions },
     { name: 'productID', label: t('cases.product'), type: 'select', options: productOptions, required: true },
-    { name: 'dueDate', label: t('cases.dueDate'), type: 'date', required: true },
+    { name: 'dueDate', label: t('cases.dueDate'), type: 'date', required: true, dateAfterToday: true },
     {
       name: 'priority',
       label: t('cases.priority'),
@@ -155,11 +155,11 @@ export default function Cases() {
         { value: 'urgent', label: t('cases.priorities.urgent') },
       ],
     },
-    { name: 'toothNumbers', label: t('cases.teeth'), type: 'text' },
-    { name: 'shadeNote', label: t('cases.shade'), type: 'text' },
-    { name: 'quantity', label: t('common.quantity'), type: 'number' },
-    { name: 'unitPrice', label: t('materials.unitPrice'), type: 'number' },
-    { name: 'clinicalNotes', label: t('cases.notes'), type: 'textarea' },
+    { name: 'toothNumbers', label: t('cases.teeth'), type: 'text', required: true, maxLength: 100 },
+    { name: 'shadeNote', label: t('cases.shade'), type: 'text', maxLength: 100 },
+    { name: 'quantity', label: t('common.quantity'), type: 'number', required: true, min: 0.01 },
+    { name: 'unitPrice', label: t('materials.unitPrice'), type: 'number', min: 0 },
+    { name: 'clinicalNotes', label: t('cases.notes'), type: 'textarea', maxLength: 1000 },
   ];
 
   const initialValues = {

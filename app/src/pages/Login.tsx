@@ -19,19 +19,37 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [labId, setLabId] = useState('1');
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validate = () => {
+    const next: Record<string, string> = {};
+    if (!username.trim()) {
+      next.username = t('validation.required', { field: t('login.username') });
+    }
+    if (!password) {
+      next.password = t('validation.required', { field: t('login.password') });
+    }
+    const labIdNumber = Number(labId);
+    if (!labId.trim() || !Number.isFinite(labIdNumber) || labIdNumber <= 0) {
+      next.labId = t('validation.invalidLab');
+    }
+    return next;
+  };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
 
-    const labIdNumber = Number(labId);
-    if (!username.trim() || !password || !Number.isFinite(labIdNumber) || labIdNumber <= 0) {
-      setError(t('login.validationError'));
+    const nextErrors = validate();
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      const first = ['username', 'password', 'labId'].find((name) => nextErrors[name]);
+      if (first) document.getElementById(first)?.focus();
       return;
     }
 
     try {
-      await login(username.trim(), password, labIdNumber);
+      await login(username.trim(), password, Number(labId));
       const redirectTo = location.state?.from?.pathname || '/';
       navigate(redirectTo, { replace: true });
     } catch (err) {
@@ -50,7 +68,7 @@ export default function Login() {
           <p className="text-sm text-muted-foreground mt-1">{t('login.tagline')}</p>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             {error && (
               <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive whitespace-pre-wrap">
                 {error}
@@ -62,10 +80,18 @@ export default function Login() {
               <Input
                 id="username"
                 value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  if (fieldErrors.username) setFieldErrors((prev) => ({ ...prev, username: '' }));
+                }}
                 autoComplete="username"
                 disabled={loading}
+                aria-invalid={Boolean(fieldErrors.username)}
+                aria-describedby={fieldErrors.username ? 'username-error' : undefined}
               />
+              {fieldErrors.username && (
+                <p id="username-error" className="text-xs text-destructive">{fieldErrors.username}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -74,10 +100,18 @@ export default function Login() {
                 id="password"
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: '' }));
+                }}
                 autoComplete="current-password"
                 disabled={loading}
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'password-error' : undefined}
               />
+              {fieldErrors.password && (
+                <p id="password-error" className="text-xs text-destructive">{fieldErrors.password}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -86,9 +120,17 @@ export default function Login() {
                 id="labId"
                 type="number"
                 value={labId}
-                onChange={(e) => setLabId(e.target.value)}
+                onChange={(e) => {
+                  setLabId(e.target.value);
+                  if (fieldErrors.labId) setFieldErrors((prev) => ({ ...prev, labId: '' }));
+                }}
                 disabled={loading}
+                aria-invalid={Boolean(fieldErrors.labId)}
+                aria-describedby={fieldErrors.labId ? 'labId-error' : undefined}
               />
+              {fieldErrors.labId && (
+                <p id="labId-error" className="text-xs text-destructive">{fieldErrors.labId}</p>
+              )}
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
