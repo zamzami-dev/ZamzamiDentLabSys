@@ -1,5 +1,7 @@
+using Application.Common.Security;
 using Domain.Entities;
 using Domain.Enums;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Seeds
@@ -16,7 +18,11 @@ namespace Infrastructure.Persistence.Seeds
         public static async Task SeedAsync(ApplicationDbContext context)
         {
             if (await context.Labs.AnyAsync())
+            {
+                // Existing databases still need the permission claims for their roles.
+                await EnsureRolePermissionsAsync(context);
                 return; // Never seed an already-used database.
+            }
 
             var now = DateTime.UtcNow;
             var today = DateTime.Today;
@@ -48,6 +54,8 @@ namespace Infrastructure.Persistence.Seeds
             };
             context.Labs.Add(lab);
             await context.SaveChangesAsync(); // Roles use identity ids; read them back before creating users.
+
+            await EnsureRolePermissionsAsync(context);
 
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(AdminPassword);
             var users = new[]
@@ -305,6 +313,61 @@ namespace Infrastructure.Persistence.Seeds
                     .SumAsync(v => v.AmountPaid < v.SubTotal + v.TaxAmount - v.DiscountAmount
                         ? v.SubTotal + v.TaxAmount - v.DiscountAmount - v.AmountPaid
                         : 0);
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Adds the default permission claims to every built-in role that has none yet.
+        /// Existing customisations are never overwritten.
+        /// </summary>
+        public static async Task EnsureRolePermissionsAsync(ApplicationDbContext context)
+        {
+            var roles = await context.Roles.Where(r => !r.IsDeleted).ToListAsync();
+            if (roles.Count == 0) return;
+
+            var rolesWithClaims = (await context.RoleClaims
+                    .Where(c => c.ClaimType == PermissionCatalog.ClaimType)
+                    .Select(c => c.RoleId)
+                    .Distinct()
+                    .ToListAsync())
+                .ToHashSet();
+
+            var allPermissions = PermissionCatalog.AllKeys.ToArray();
+            var defaults = new Dictionary<string, string[]>
+            {
+                ["SysAdmin"] = new[] { PermissionCatalog.FullAccess },
+                ["LabAdmin"] = allPermissions,
+                ["Receptionist"] = new[]
+                {
+                    "dashboard.view", "cases.view", "cases.create", "cases.update",
+                    "clinics.view", "dentists.view", "patients.view", "patients.create", "patients.update",
+                    "invoices.view", "invoices.create", "payments.view", "payments.create", "reports.view"
+                },
+                ["Technician"] = new[]
+                {
+                    "dashboard.view", "cases.view", "cases.update",
+                    "materials.view", "inventory.view", "workStages.view"
+                },
+                ["ClinicPortal"] = new[] { "dashboard.view", "cases.view", "invoices.view", "payments.view" },
+                ["DentistPortal"] = new[] { "dashboard.view", "cases.view" }
+            };
+
+            foreach (var role in roles)
+            {
+                if (rolesWithClaims.Contains(role.Id)) continue;
+                if (!defaults.TryGetValue(role.Name ?? string.Empty, out var permissions)) continue;
+
+                foreach (var permission in permissions.Distinct())
+                {
+                    context.RoleClaims.Add(new IdentityRoleClaim<int>
+                    {
+                        RoleId = role.Id,
+                        ClaimType = PermissionCatalog.ClaimType,
+                        ClaimValue = permission
+                    });
+                }
+            }
 
             await context.SaveChangesAsync();
         }

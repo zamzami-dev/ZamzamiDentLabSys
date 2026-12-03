@@ -48,7 +48,9 @@ every module (see "Build / test results").
 - Login at `/login` posts to `/Auth/login`; stores token + user in `localStorage`.
 - `AppNavbar` shows the logged-in user's full name and wires logout.
 - 401 responses clear the session and redirect to `/login` (refresh endpoint is a 501 stub, so no refresh is attempted).
-- 403 responses are surfaced as a readable error message by the page (`getErrorMessage`); no role-based menu hiding is implemented.
+- 403 responses are surfaced as a readable error message by the page (`getErrorMessage`).
+- The JWT now carries the role name plus one `permission` claim per role permission (and `*` for full access); `AuthContext` stores the user with `roleName` and `permissions`.
+- Admin-only navigation (`Users`, `Roles`, `Permissions`) is hidden in the sidebar for non-admins and additionally guarded by `AdminRoute`, so a direct URL shows an access-denied panel instead of the page.
 
 ## Endpoints used
 - `Auth/login`, `Auth/change-password`
@@ -64,6 +66,9 @@ every module (see "Build / test results").
 - `WorkStages`, `WorkStages/{id}` (PUT/DELETE)
 - `Reports/dashboard/{labId}`, `Reports/revenue/{labId}`
 - `Labs/current` (GET/PUT)
+- `Users` (GET with `search`, POST), `Users/{id}` (PUT/DELETE)
+- `Roles` (GET/POST), `Roles/{id}` (PUT/DELETE)
+- `Permissions` (GET permission catalog)
 
 ## Missing / not implemented endpoints
 - Notifications: no backend endpoint; the navbar notification badge shows 0 and the dropdown shows "No data found".
@@ -132,8 +137,57 @@ Localization:
   - Reports: dashboard + monthly revenue.
 - List projections verified: materials now return real `minStockLevel`/`reorderQty`/`unitCost`/`supplierID`; products return `categoryID` + `categoryName`; dentists/technicians return status, license, hourly rate and hire date.
 
+## Third pass — user, role & permission management
+
+### Backend
+- `Application/Common/Security/PermissionCatalog.cs` (new) — single source of truth for permissions (`module.action`, 16 modules / 52 keys) plus the `*` full-access wildcard. `Normalize` drops unknown keys and collapses a set containing `*` to just `*`.
+- `Application/DTOs/UserManagementDto.cs` (new) — `UserListDto`, `RoleDto`, `PermissionDto`, `PermissionGroupDto`.
+- `Application/Features/Users/UserFeatures.cs` (new) — list (lab-scoped, optional search), create, update (optional password reset) and soft delete, with guards:
+  - usernames unique per lab; role must exist and be active;
+  - a `LabAdmin` cannot assign the `SysAdmin` role;
+  - users cannot deactivate/delete their own account;
+  - the last active administrator cannot be demoted or deleted.
+- `Application/Features/Roles/RoleFeatures.cs` (new) — role list with user counts + permissions, permission catalog, create/update/delete. Built-in roles cannot be renamed or deleted; a role assigned to users cannot be deleted; `SysAdmin` is always forced to `["*"]`.
+- `API/Controllers/{Users,Roles,Permissions}Controller.cs` (new) — `LabAdmin,SysAdmin` only, each action additionally guarded by `[Permission("...")]`.
+- `Domain/Interfaces/Repositories/IUserRepository.cs` + `Infrastructure/Repositories/UserRepository.cs` — added `GetByLabAsync`, `GetByIdWithRoleAsync`, and role-permission helpers that read/write `AspNetRoleClaims` with `ClaimType = "permission"` (no schema migration).
+- `LoginCommand` — returns `RoleName`, the real permission list, and updates `LastLogin`; rejects inactive users/roles.
+- `JwtService` — emits the DB role name and one `permission` claim per permission (including `*`); `CurrentUserService` honours `*`.
+- `DemoDataSeeder.EnsureRolePermissionsAsync` — idempotently seeds default permission claims for existing databases without overwriting customised roles (SysAdmin `*`, LabAdmin all, Receptionist 14, Technician 6, ClinicPortal 4, DentistPortal 2).
+- `AuthDto.UserDto` — added `RoleName`.
+
+### Frontend
+- `app/src/pages/Users.tsx` (new) — searchable lab user table with create/edit dialogs (username, password, full name, email, role, active), optional password reset on edit, self-delete protection, confirm dialog, success/error banners.
+- `app/src/pages/Roles.tsx` (new) — role cards (built-in badge, user count, permission count) and a create/edit dialog with a full permission matrix grouped by module plus a "Full access" wildcard toggle.
+- `app/src/pages/Permissions.tsx` (new) — read-only roles × permissions matrix (16 groups, 52 permissions, 6 role columns, `*` shown as full access).
+- `app/src/auth/access.ts` (new) — `isAdmin` (role name with a role-id fallback) and `hasPermission` helpers.
+- `app/src/auth/AdminRoute.tsx` (new) — blocks direct access to the admin pages for non-admins.
+- `AppSidebar` hides the admin links for non-admins; `App.tsx` registers `/users`, `/roles`, `/permissions` under `AdminRoute`.
+- `app/src/api/{types,services}.ts` — user/role/permission DTOs and `usersService`, `rolesService`, `permissionsService`.
+- `EntityFormDialog` — added a `password` field type and a localized empty-select placeholder.
+- `en.json` / `ar.json` — ~70 new keys for the three screens, permission modules/actions and the access-denied panel.
+
+### Endpoints added
+- `GET /api/Users?search=`, `POST /api/Users`, `PUT /api/Users/{id}`, `DELETE /api/Users/{id}`
+- `GET /api/Roles`, `POST /api/Roles`, `PUT /api/Roles/{id}`, `DELETE /api/Roles/{id}`
+- `GET /api/Permissions`
+
+### Design notes
+- Permissions reuse Identity's existing `AspNetRoleClaims` table (`ClaimType = "permission"`), so no migration was needed.
+- Roles are global (no `LabID`); users are scoped to the current user's lab from the JWT.
+- Dev login remains `admin` / `Admin@123` / lab `1`; the login form starts empty.
+- Sessions issued before this feature lack `permission` claims and receive 403 on the new controllers; a fresh login is required.
+
+### Build / test results (third pass)
+- Backend: `dotnet build` succeeds with **0 errors**.
+- Frontend: `npm run build` succeeds with **0 errors**.
+- Live API smoke test: login returns `roleName=LabAdmin` with 52 permissions; Users = 3, Roles = 6, permission catalog = 16 groups / 52 permissions.
+- API CRUD round-trip: role create → user create → search → login as the new user (role + permissions verified) → user update + password reset → role rename + permission update → user delete → role delete; state restored to 3 users / 6 roles.
+- Negative tests: self-delete → 400, built-in role delete → 400, LabAdmin assigning SysAdmin → 403.
+- Browser checks: fresh login; `/users` lists users and shows a real `lastLogin` date after login; `/roles` cards + edit dialog (54 checkboxes, 16 groups); `/permissions` matrix (68 rows, 6 role columns) with **0 console errors**.
+- UI round-trip: role create → edit → user create → user edit → user delete → role delete all succeeded. This exposed and fixed a bug where unchecking "Full access" left the `*` permission in the payload (the dialog now removes `*` when the toggle is cleared, and the backend collapses any set containing `*` to just `*`).
+
 ## Incomplete work
 - Cases search text is still filtered client-side over the first 100 rows; the status filter is server-side. Full server-side search/debounce can be added later.
 - Inventory transactions view is not a separate page; movements can be recorded via the "Adjust Stock" dialog and are not listed in the UI.
 - Notification preferences switches are not persisted (no endpoint).
-- No role-based UI gating; unauthorized actions return 403 from the API and are shown as errors.
+- Permission claims are enforced on the new admin controllers, but the rest of the API still relies on role checks; broader per-endpoint `[Permission]` gating and permission-based UI hiding for non-admin modules can be extended later.

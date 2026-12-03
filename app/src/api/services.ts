@@ -5,6 +5,7 @@ import type {
   ClinicDto,
   ClinicPayload,
   CreateCasePayload,
+  CreateUserPayload,
   DashboardReportDto,
   DentistDto,
   DentistPayload,
@@ -24,14 +25,19 @@ import type {
   PatientPayload,
   PaymentListDto,
   PaymentPayload,
+  PermissionGroupDto,
   ProductCategoryDto,
   ProductDto,
   ProductPayload,
   RevenueReportDto,
+  RoleDto,
+  RolePayload,
   StockAlertDto,
   SupplierLookupDto,
   TechnicianDto,
   TechnicianPayload,
+  UpdateUserPayload,
+  UserListDto,
   WorkStageDto,
   WorkStagePayload,
 } from './types';
@@ -146,4 +152,22 @@ export const reportsService = {
 export const labsService = {
   current: () => data(api.get<LabSettingsDto>('/Labs/current')),
   updateCurrent: (payload: LabSettingsPayload) => data(api.put<boolean>('/Labs/current', payload)),
+};
+
+export const usersService = {
+  list: (search?: string) => data(api.get<UserListDto[]>('/Users', { params: { search } })),
+  create: (payload: CreateUserPayload) => data(api.post<number>('/Users', payload)),
+  update: (id: number, payload: UpdateUserPayload) => data(api.put<boolean>(`/Users/${id}`, payload)),
+  delete: (id: number) => data(api.delete<boolean>(`/Users/${id}`)),
+};
+
+export const rolesService = {
+  list: () => data(api.get<RoleDto[]>('/Roles')),
+  create: (payload: RolePayload) => data(api.post<number>('/Roles', payload)),
+  update: (id: number, payload: RolePayload) => data(api.put<boolean>(`/Roles/${id}`, payload)),
+  delete: (id: number) => data(api.delete<boolean>(`/Roles/${id}`)),
+};
+
+export const permissionsService = {
+  catalog: () => data(api.get<PermissionGroupDto[]>('/Permissions')),
 };

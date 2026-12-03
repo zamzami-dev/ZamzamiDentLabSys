@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/auth/ProtectedRoute';
+import { AdminRoute } from '@/auth/AdminRoute';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Cases from '@/pages/Cases';
@@ -14,6 +15,9 @@ import Invoices from '@/pages/Invoices';
 import Payments from '@/pages/Payments';
 import Technicians from '@/pages/Technicians';
 import WorkStages from '@/pages/WorkStages';
+import Users from '@/pages/Users';
+import Roles from '@/pages/Roles';
+import Permissions from '@/pages/Permissions';
 import Settings from '@/pages/Settings';
 
 export default function App() {
@@ -34,6 +38,11 @@ export default function App() {
           <Route path="/payments" element={<Payments />} />
           <Route path="/technicians" element={<Technicians />} />
           <Route path="/work-stages" element={<WorkStages />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/users" element={<Users />} />
+            <Route path="/roles" element={<Roles />} />
+            <Route path="/permissions" element={<Permissions />} />
+          </Route>
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>

@@ -22,6 +22,7 @@ export interface UserDto {
   fullName: string;
   email: string;
   roleId: number;
+  roleName: string;
   labID: number;
   labName: string;
   permissions: string[];
@@ -452,4 +453,68 @@ export interface LabSettingsPayload {
   address?: string | null;
   country?: string | null;
   city?: string | null;
+}
+
+// ---- User management / roles / permissions ----
+
+export interface UserListDto {
+  userID: number;
+  username: string;
+  fullName: string;
+  email: string;
+  roleId: number;
+  roleName: string;
+  labID: number;
+  labName: string;
+  isActive: boolean;
+  lastLogin?: string | null;
+  createdAt: string;
+  linkedEntityID?: number | null;
+  linkedEntityType?: string | null;
+}
+
+export interface CreateUserPayload {
+  username: string;
+  password: string;
+  fullName: string;
+  email?: string | null;
+  roleId: number;
+  isActive: boolean;
+  linkedEntityID?: number | null;
+  linkedEntityType?: string | null;
+}
+
+export interface UpdateUserPayload {
+  fullName: string;
+  email?: string | null;
+  roleId: number;
+  isActive: boolean;
+  newPassword?: string | null;
+  linkedEntityID?: number | null;
+  linkedEntityType?: string | null;
+}
+
+export interface RoleDto {
+  roleID: number;
+  name: string;
+  isActive: boolean;
+  userCount: number;
+  permissions: string[];
+}
+
+export interface RolePayload {
+  name: string;
+  isActive: boolean;
+  permissions: string[];
+}
+
+export interface PermissionDto {
+  module: string;
+  action: string;
+  key: string;
+}
+
+export interface PermissionGroupDto {
+  module: string;
+  permissions: PermissionDto[];
 }

@@ -1,3 +1,4 @@
+using Application.Common.Security;
 using Domain.Interfaces.Services;
 using Microsoft.AspNetCore.Http;
 using System.Linq;
@@ -22,8 +23,13 @@ namespace Infrastructure.Identity
 
         public Task<bool> HasPermissionAsync(string permission)
         {
-            var permissions = _httpContextAccessor.HttpContext?.User?.FindAll("Permission").Select(c => c.Value).ToList();
-            return Task.FromResult(permissions?.Contains(permission) ?? false);
+            var claims = _httpContextAccessor.HttpContext?.User?.FindAll(PermissionCatalog.ClaimType);
+            if (claims == null)
+                return Task.FromResult(false);
+
+            var permissions = claims.Select(c => c.Value).ToList();
+            return Task.FromResult(
+                permissions.Contains(PermissionCatalog.FullAccess) || permissions.Contains(permission));
         }
 
         private int? GetClaimValue(string claimType)

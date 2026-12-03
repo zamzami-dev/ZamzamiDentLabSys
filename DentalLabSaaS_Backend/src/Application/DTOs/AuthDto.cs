@@ -25,6 +25,7 @@ namespace Application.DTOs
         public string FullName { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public int RoleId { get; set; } 
+        public string RoleName { get; set; } = string.Empty;
         public int LabID { get; set; }
         public string LabName { get; set; } = string.Empty;
         public List<string> Permissions { get; set; } = new();

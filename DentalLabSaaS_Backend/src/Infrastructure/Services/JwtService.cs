@@ -1,10 +1,13 @@
+using Application.Common.Security;
 using Application.Features.Auth.Commands;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
+using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -20,27 +23,37 @@ namespace Infrastructure.Services
             _configuration = configuration;
         }
 
-        public string GenerateToken(User user)
+        public string GenerateToken(User user, IEnumerable<string> permissions)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            // Emit the user's real role so [Authorize(Roles = ...)] works correctly.
-            var roleName = Enum.IsDefined(typeof(UserRole), user.RoleId)
-                ? ((UserRole)user.RoleId).ToString()
-                : UserRole.Technician.ToString();
+            // Prefer the role row loaded from the database so custom roles work too.
+            var roleName = user.Role?.Name;
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                roleName = Enum.IsDefined(typeof(UserRole), user.RoleId)
+                    ? ((UserRole)user.RoleId).ToString()
+                    : UserRole.Technician.ToString();
+            }
 
-            var claims = new[]
+            var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.UserName),
+                new Claim(ClaimTypes.Name, user.UserName ?? string.Empty),
                 new Claim(ClaimTypes.Email, user.Email ?? ""),
-                new Claim(ClaimTypes.Role, roleName),
+                new Claim(ClaimTypes.Role, roleName!),
                 new Claim("RoleId", user.RoleId.ToString()),
                 new Claim("LabId", user.LabID.ToString()),
                 new Claim("FullName", user.FullName),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
+
+            foreach (var permission in permissions.Distinct())
+            {
+                if (!string.IsNullOrWhiteSpace(permission))
+                    claims.Add(new Claim(PermissionCatalog.ClaimType, permission));
+            }
 
             var token = new JwtSecurityToken(
                 issuer: _configuration["Jwt:Issuer"],

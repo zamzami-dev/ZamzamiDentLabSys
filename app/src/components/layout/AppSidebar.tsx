@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useAuth } from '@/auth/AuthContext';
+import { isAdmin } from '@/auth/access';
 import {
   LayoutDashboard,
   Briefcase,
@@ -19,6 +21,9 @@ import {
   ChevronLeft,
   ChevronRight,
   FlaskConical,
+  UserCog,
+  ShieldCheck,
+  KeyRound,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -39,13 +44,18 @@ const navItems = [
   { path: '/payments', icon: CreditCard, labelKey: 'nav.payments' },
   { path: '/technicians', icon: Wrench, labelKey: 'nav.technicians' },
   { path: '/work-stages', icon: GitBranch, labelKey: 'nav.workStages' },
+  { path: '/users', icon: UserCog, labelKey: 'nav.users', adminOnly: true },
+  { path: '/roles', icon: ShieldCheck, labelKey: 'nav.roles', adminOnly: true },
+  { path: '/permissions', icon: KeyRound, labelKey: 'nav.permissions', adminOnly: true },
   { path: '/settings', icon: Settings, labelKey: 'nav.settings' },
 ];
 
 export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const { t } = useTranslation();
   const { isRTL } = useLanguage();
+  const { user } = useAuth();
   const location = useLocation();
+  const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin(user));
 
   return (
     <aside
@@ -88,7 +98,7 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
 
       {/* Navigation */}
       <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
-        {navItems.map((item) => {
+        {visibleItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
 
