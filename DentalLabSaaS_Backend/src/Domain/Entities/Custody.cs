@@ -17,8 +17,8 @@ namespace Domain.Entities
         public decimal Amount { get; set; }
         public string? Purpose { get; set; }
         public CustodyStatus Status { get; set; } = CustodyStatus.Active;
-        public decimal CashAccountID { get; set; }
-        public decimal? CashTransactionID { get; set; }
+        public int CashAccountID { get; set; }
+        public int? CashTransactionID { get; set; }
         public string? Notes { get; set; }
         public DateTime CustodyDate { get; set; } = DateTime.UtcNow;
         public bool IsDeleted { get; set; }

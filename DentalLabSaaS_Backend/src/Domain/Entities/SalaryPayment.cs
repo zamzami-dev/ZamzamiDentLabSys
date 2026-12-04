@@ -22,8 +22,8 @@ namespace Domain.Entities
         public decimal NetAmount { get; set; }
         public SalaryPaymentStatus Status { get; set; } = SalaryPaymentStatus.Pending;
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
-        public decimal CashAccountID { get; set; }
-        public decimal? CashTransactionID { get; set; }
+        public int CashAccountID { get; set; }
+        public int? CashTransactionID { get; set; }
         public string? Notes { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }

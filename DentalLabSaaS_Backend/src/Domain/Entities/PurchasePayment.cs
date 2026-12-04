@@ -16,8 +16,8 @@ namespace Domain.Entities
         public decimal Amount { get; set; }
         public int Method { get; set; } // PaymentMethod enum
         public string? Reference { get; set; }
-        public decimal CashAccountID { get; set; }
-        public decimal? CashTransactionID { get; set; }
+        public int CashAccountID { get; set; }
+        public int? CashTransactionID { get; set; }
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }

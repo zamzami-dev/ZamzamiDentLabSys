@@ -22,7 +22,7 @@ namespace Application.Features.Salaries.Commands
         public decimal Deductions { get; set; }
         public decimal NetAmount { get; set; }
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
-        public decimal CashAccountID { get; set; }
+        public int CashAccountID { get; set; }
         public string? Notes { get; set; }
     }
 

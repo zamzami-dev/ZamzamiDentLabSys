@@ -17,7 +17,7 @@ namespace Application.Features.Expenses.Commands
         public int ExpenseCategoryID { get; set; }
         public int? SupplierID { get; set; }
         public int LabID { get; set; }
-        public decimal CashAccountID { get; set; }
+        public int CashAccountID { get; set; }
         public string? Notes { get; set; }
         public DateTime ExpenseDate { get; set; } = DateTime.UtcNow;
     }
