@@ -11,6 +11,7 @@ import Dentists from '@/pages/Dentists';
 import Patients from '@/pages/Patients';
 import Products from '@/pages/Products';
 import Materials from '@/pages/Materials';
+import Suppliers from '@/pages/Suppliers';
 import Inventory from '@/pages/Inventory';
 import Invoices from '@/pages/Invoices';
 import Payments from '@/pages/Payments';
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/patients" element={<Patients />} />
           <Route path="/products" element={<Products />} />
           <Route path="/materials" element={<Materials />} />
+          <Route path="/suppliers" element={<Suppliers />} />
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/payments" element={<Payments />} />

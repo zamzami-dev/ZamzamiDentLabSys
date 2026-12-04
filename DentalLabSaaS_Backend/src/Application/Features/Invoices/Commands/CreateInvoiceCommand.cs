@@ -1,3 +1,4 @@
+using Application.Common.Invoicing;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
@@ -80,6 +81,9 @@ namespace Application.Features.Invoices.Commands
 
             invoice.SubTotal = invoice.InvoiceLines.Sum(l => l.LineTotal);
             await _unitOfWork.Invoices.AddAsync(invoice);
+            await _unitOfWork.SaveChangesAsync();
+
+            await ClinicBalanceCalculator.RecalculateAsync(_unitOfWork, invoice.ClinicID);
             await _unitOfWork.SaveChangesAsync();
 
             return invoice.InvoiceID;

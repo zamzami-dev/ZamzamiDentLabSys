@@ -22,6 +22,8 @@ namespace Infrastructure.Persistence.Seeds
                 // Existing databases still need the permission claims, lookups and portal users.
                 await EnsureRolePermissionsAsync(context);
                 await EnsureShadesAsync(context);
+                await EnsureUnitsAsync(context);
+                await EnsureClinicBalancesAsync(context);
                 await EnsurePortalUsersAsync(context);
                 return; // Never seed an already-used database.
             }
@@ -107,16 +109,19 @@ namespace Infrastructure.Persistence.Seeds
             };
             context.ProductCategories.AddRange(categories);
 
+            var units = DefaultUnits(lab);
+            context.Units.AddRange(units);
+
             var products = new[]
             {
-                NewProduct(lab, categories[0], "CRN-ZIR", "Zirconia Crown", "Zirconia", 850, 4),
-                NewProduct(lab, categories[0], "CRN-PFM", "PFM Crown", "Metal-Ceramic", 550, 5),
-                NewProduct(lab, categories[0], "CRN-E-max", "E-max Crown", "Lithium Disilicate", 750, 4),
-                NewProduct(lab, categories[1], "BRD-3U", "3-Unit Bridge", "Zirconia", 2100, 7),
-                NewProduct(lab, categories[2], "DEN-FULL", "Full Denture", "Acrylic", 1200, 8),
-                NewProduct(lab, categories[2], "DEN-PART", "Partial Denture", "Acrylic/Metal", 1500, 8),
-                NewProduct(lab, categories[3], "IMP-ABT", "Implant Abutment", "Titanium", 950, 6),
-                NewProduct(lab, categories[4], "ORT-ALN", "Clear Aligner", "Thermoplastic", 1800, 10)
+                NewProduct(lab, categories[0], units[0], "CRN-ZIR", "Zirconia Crown", "Zirconia", 850, 4),
+                NewProduct(lab, categories[0], units[0], "CRN-PFM", "PFM Crown", "Metal-Ceramic", 550, 5),
+                NewProduct(lab, categories[0], units[0], "CRN-E-max", "E-max Crown", "Lithium Disilicate", 750, 4),
+                NewProduct(lab, categories[1], units[0], "BRD-3U", "3-Unit Bridge", "Zirconia", 2100, 7),
+                NewProduct(lab, categories[2], units[0], "DEN-FULL", "Full Denture", "Acrylic", 1200, 8),
+                NewProduct(lab, categories[2], units[0], "DEN-PART", "Partial Denture", "Acrylic/Metal", 1500, 8),
+                NewProduct(lab, categories[3], units[0], "IMP-ABT", "Implant Abutment", "Titanium", 950, 6),
+                NewProduct(lab, categories[4], units[0], "ORT-ALN", "Clear Aligner", "Thermoplastic", 1800, 10)
             };
             context.Products.AddRange(products);
 
@@ -129,12 +134,12 @@ namespace Infrastructure.Persistence.Seeds
 
             var materials = new[]
             {
-                NewMaterial(lab, suppliers[0], "Zirconia Blank 98mm", MaterialType.Zirconia, "pcs", 18, 10, 5, 420, today.AddDays(-12)),
-                NewMaterial(lab, suppliers[1], "E-max Press Ingot", MaterialType.Ceramic, "pcs", 24, 8, 5, 180, today.AddDays(-20)),
-                NewMaterial(lab, suppliers[0], "Acrylic Resin Powder", MaterialType.Resin, "kg", 6, 8, 4, 95, today.AddDays(-30)),
-                NewMaterial(lab, suppliers[0], "Impression Material", MaterialType.Impression, "box", 15, 5, 3, 120, today.AddDays(-5)),
-                NewMaterial(lab, suppliers[1], "Casting Alloy", MaterialType.Metal, "g", 450, 100, 100, 2.5m, today.AddDays(-16)),
-                NewMaterial(lab, suppliers[0], "Wax Blocks", MaterialType.Wax, "box", 2, 6, 4, 45, today.AddDays(-40))
+                NewMaterial(lab, suppliers[0], "Zirconia Blank 98mm", MaterialType.Zirconia, units[0], 18, 10, 5, 420, today.AddDays(-12)),
+                NewMaterial(lab, suppliers[1], "E-max Press Ingot", MaterialType.Ceramic, units[0], 24, 8, 5, 180, today.AddDays(-20)),
+                NewMaterial(lab, suppliers[0], "Acrylic Resin Powder", MaterialType.Resin, units[1], 6, 8, 4, 95, today.AddDays(-30)),
+                NewMaterial(lab, suppliers[0], "Impression Material", MaterialType.Impression, units[5], 15, 5, 3, 120, today.AddDays(-5)),
+                NewMaterial(lab, suppliers[1], "Casting Alloy", MaterialType.Metal, units[2], 450, 100, 100, 2.5m, today.AddDays(-16)),
+                NewMaterial(lab, suppliers[0], "Wax Blocks", MaterialType.Wax, units[5], 2, 6, 4, 45, today.AddDays(-40))
             };
             context.Materials.AddRange(materials);
 
@@ -670,10 +675,11 @@ namespace Infrastructure.Persistence.Seeds
             Phone = phone
         };
 
-        private static Product NewProduct(Lab lab, ProductCategory category, string code, string name, string material, decimal price, byte days) => new()
+        private static Product NewProduct(Lab lab, ProductCategory category, MeasurementUnit unit, string code, string name, string material, decimal price, byte days) => new()
         {
             Lab = lab,
             Category = category,
+            UnitEntity = unit,
             ProductCode = code,
             ProductName = name,
             Material = material,
@@ -683,14 +689,15 @@ namespace Infrastructure.Persistence.Seeds
             IsActive = true
         };
 
-        private static Material NewMaterial(Lab lab, Supplier supplier, string name, MaterialType type, string unit,
+        private static Material NewMaterial(Lab lab, Supplier supplier, string name, MaterialType type, MeasurementUnit unit,
             decimal qty, decimal min, decimal reorder, decimal cost, DateTime restocked) => new()
         {
             Lab = lab,
             Supplier = supplier,
+            UnitEntity = unit,
             MaterialName = name,
             MaterialType = type,
-            Unit = unit,
+            Unit = unit.Name,
             QtyOnHand = qty,
             MinStockLevel = min,
             ReorderQty = reorder,
@@ -698,5 +705,69 @@ namespace Infrastructure.Persistence.Seeds
             LastRestockedAt = restocked,
             IsActive = true
         };
+
+        private static MeasurementUnit[] DefaultUnits(Lab lab) => new[]
+        {
+            new MeasurementUnit { Lab = lab, Name = "Piece", Symbol = "pcs", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Kilogram", Symbol = "kg", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Gram", Symbol = "g", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Milliliter", Symbol = "ml", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Liter", Symbol = "L", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Box", Symbol = "box", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Pack", Symbol = "pack", IsActive = true },
+            new MeasurementUnit { Lab = lab, Name = "Meter", Symbol = "m", IsActive = true }
+        };
+
+        /// <summary>
+        /// Ensures every lab has the default units and backfills Material.UnitID for legacy
+        /// rows whose free-text unit matches a unit name or symbol.
+        /// </summary>
+        public static async Task EnsureUnitsAsync(ApplicationDbContext context)
+        {
+            var labs = await context.Labs.Where(l => !l.IsDeleted).ToListAsync();
+            foreach (var lab in labs)
+            {
+                if (await context.Units.AnyAsync(u => u.LabID == lab.LabID)) continue;
+                context.Units.AddRange(DefaultUnits(lab));
+            }
+
+            await context.SaveChangesAsync();
+
+            var units = await context.Units.ToListAsync();
+            var materials = await context.Materials
+                .Where(m => m.UnitID == null && !m.IsDeleted)
+                .ToListAsync();
+
+            foreach (var material in materials)
+            {
+                var unit = units.FirstOrDefault(u =>
+                    u.LabID == material.LabID
+                    && (string.Equals(u.Name, material.Unit, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(u.Symbol, material.Unit, StringComparison.OrdinalIgnoreCase)));
+                if (unit == null) continue;
+
+                material.UnitID = unit.UnitID;
+                if (string.IsNullOrWhiteSpace(material.Unit))
+                    material.Unit = unit.Name;
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>Recomputes Clinic.BalanceDue from the clinic's non-cancelled invoices.</summary>
+        public static async Task EnsureClinicBalancesAsync(ApplicationDbContext context)
+        {
+            var clinics = await context.Clinics.Where(c => !c.IsDeleted).ToListAsync();
+            var invoices = await context.Invoices
+                .Where(i => !i.IsDeleted && i.Status != InvoiceStatus.Cancelled)
+                .ToListAsync();
+
+            foreach (var clinic in clinics)
+                clinic.BalanceDue = invoices
+                    .Where(i => i.ClinicID == clinic.ClinicID)
+                    .Sum(i => i.Balance);
+
+            await context.SaveChangesAsync();
+        }
     }
 }

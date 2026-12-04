@@ -13,8 +13,9 @@ namespace Application.Validators
                 .MinimumLength(2).WithMessage("Material name must be at least 2 characters.")
                 .MaximumLength(150);
             RuleFor(x => x.Data.Unit)
-                .NotEmpty().WithMessage("Unit is required.")
+                .NotEmpty().When(x => !x.Data.UnitID.HasValue).WithMessage("Unit is required.")
                 .MaximumLength(50);
+            RuleFor(x => x.Data.UnitID).GreaterThan(0).When(x => x.Data.UnitID.HasValue);
             RuleFor(x => x.Data.MinStockLevel).GreaterThanOrEqualTo(0).WithMessage("Minimum stock level cannot be negative.");
             RuleFor(x => x.Data.ReorderQty).GreaterThanOrEqualTo(0).WithMessage("Reorder quantity cannot be negative.");
             RuleFor(x => x.Data.UnitCost).GreaterThanOrEqualTo(0).WithMessage("Unit cost cannot be negative.");
@@ -32,8 +33,9 @@ namespace Application.Validators
                 .MinimumLength(2).WithMessage("Material name must be at least 2 characters.")
                 .MaximumLength(150);
             RuleFor(x => x.Data.Unit)
-                .NotEmpty().WithMessage("Unit is required.")
+                .NotEmpty().When(x => !x.Data.UnitID.HasValue).WithMessage("Unit is required.")
                 .MaximumLength(50);
+            RuleFor(x => x.Data.UnitID).GreaterThan(0).When(x => x.Data.UnitID.HasValue);
             RuleFor(x => x.Data.MinStockLevel).GreaterThanOrEqualTo(0).WithMessage("Minimum stock level cannot be negative.");
             RuleFor(x => x.Data.ReorderQty).GreaterThanOrEqualTo(0).WithMessage("Reorder quantity cannot be negative.");
             RuleFor(x => x.Data.UnitCost).GreaterThanOrEqualTo(0).WithMessage("Unit cost cannot be negative.");

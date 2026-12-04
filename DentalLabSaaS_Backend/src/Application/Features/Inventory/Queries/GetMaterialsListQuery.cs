@@ -29,6 +29,8 @@ namespace Application.Features.Inventory.Queries
             {
                 MaterialID = m.MaterialID,
                 SupplierID = m.SupplierID,
+                UnitID = m.UnitID,
+                UnitName = m.UnitEntity != null ? m.UnitEntity.Name : m.Unit,
                 MaterialName = m.MaterialName,
                 MaterialType = m.MaterialType.ToString(),
                 Unit = m.Unit,

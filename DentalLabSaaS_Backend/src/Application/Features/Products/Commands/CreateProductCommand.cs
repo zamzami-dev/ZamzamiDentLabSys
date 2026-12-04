@@ -13,6 +13,7 @@ namespace Application.Features.Products.Commands
     public class CreateProductCommandData
     {
         public int? CategoryID { get; set; }
+        public int? UnitID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
         public string? Material { get; set; }
@@ -41,6 +42,7 @@ namespace Application.Features.Products.Commands
             {
                 LabID = labId,
                 CategoryID = data.CategoryID,
+                UnitID = data.UnitID,
                 ProductCode = data.ProductCode,
                 ProductName = data.ProductName,
                 Material = data.Material,

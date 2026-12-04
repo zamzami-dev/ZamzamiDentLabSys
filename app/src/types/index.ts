@@ -84,11 +84,14 @@ export interface Product {
   category: string;
   categoryId: number | null;
   categoryName?: string;
+  unitId: number | null;
+  unitName?: string;
   description: string;
   basePrice: number;
   turnaroundDays: number;
   requiresShade: boolean;
   status: 'active' | 'inactive';
+  materialCost?: number;
 }
 
 export interface Material {
@@ -97,6 +100,7 @@ export interface Material {
   type: string;
   supplier: string;
   supplierId: number | null;
+  unitId: number | null;
   unit: string;
   unitPrice: number;
   stockQuantity: number;

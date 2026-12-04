@@ -8,6 +8,8 @@ namespace Application.DTOs
     {
         public int MaterialID { get; set; }
         public int? SupplierID { get; set; }
+        public int? UnitID { get; set; }
+        public string? UnitName { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public string MaterialType { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;
@@ -24,6 +26,7 @@ namespace Application.DTOs
     public class CreateMaterialCommand
     {
         public int? SupplierID { get; set; }
+        public int? UnitID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public MaterialType MaterialType { get; set; } = MaterialType.Other;
         public string Unit { get; set; } = string.Empty;
@@ -35,13 +38,18 @@ namespace Application.DTOs
     public class InventoryMovementDto
     {
         public int MovementID { get; set; }
+        public int MaterialID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public string MovementType { get; set; } = string.Empty;
         public decimal Qty { get; set; }
+        public decimal UnitCost { get; set; }
         public decimal TotalCost { get; set; }
         public DateTime MovementDate { get; set; }
+        public int? CaseID { get; set; }
+        public int? PurchaseID { get; set; }
         public string? Reference { get; set; }
         public string? Notes { get; set; }
+        public string SourceType { get; set; } = "Manual";
     }
 
     public class CreateInventoryMovementCommand

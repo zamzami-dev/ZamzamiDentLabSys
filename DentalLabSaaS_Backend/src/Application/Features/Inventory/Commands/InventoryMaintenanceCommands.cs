@@ -1,5 +1,6 @@
 using Application.Common.Exceptions;
 using Application.DTOs;
+using Application.Features.Cases.Queries;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
@@ -19,6 +20,7 @@ namespace Application.Features.Inventory
     {
         public int MaterialID { get; set; }
         public int? SupplierID { get; set; }
+        public int? UnitID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public MaterialType MaterialType { get; set; } = MaterialType.Other;
         public string Unit { get; set; } = string.Empty;
@@ -44,13 +46,23 @@ namespace Application.Features.Inventory
             if (material == null || material.IsDeleted)
                 throw new NotFoundException(nameof(Material), data.MaterialID);
 
-            if (string.IsNullOrWhiteSpace(data.MaterialName) || string.IsNullOrWhiteSpace(data.Unit))
+            var unitName = data.Unit?.Trim() ?? string.Empty;
+            if (data.UnitID.HasValue)
+            {
+                var unit = await _unitOfWork.Repository<MeasurementUnit>().GetByIdAsync(data.UnitID.Value);
+                if (unit == null || (unit.LabID.HasValue && unit.LabID != material.LabID))
+                    throw new NotFoundException(nameof(MeasurementUnit), data.UnitID.Value);
+                unitName = unit.Name;
+            }
+
+            if (string.IsNullOrWhiteSpace(data.MaterialName) || string.IsNullOrWhiteSpace(unitName))
                 throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("MaterialName", "Material name and unit are required.") });
 
             material.SupplierID = data.SupplierID;
+            material.UnitID = data.UnitID;
             material.MaterialName = data.MaterialName.Trim();
             material.MaterialType = data.MaterialType;
-            material.Unit = data.Unit.Trim();
+            material.Unit = unitName;
             material.MinStockLevel = data.MinStockLevel;
             material.ReorderQty = data.ReorderQty;
             material.UnitCost = data.UnitCost;
@@ -87,10 +99,18 @@ namespace Application.Features.Inventory
         }
     }
 
-    public record GetInventoryMovementsQuery(int LabID, int? MaterialID = null)
-        : IRequest<List<InventoryMovementDto>>;
+    public record GetInventoryMovementsQuery(
+        int LabID,
+        int? MaterialID = null,
+        MovementType? MovementType = null,
+        DateTime? From = null,
+        DateTime? To = null,
+        string? SearchTerm = null,
+        int Page = 1,
+        int PageSize = 50)
+        : IRequest<PaginatedList<InventoryMovementDto>>;
 
-    public class GetInventoryMovementsQueryHandler : IRequestHandler<GetInventoryMovementsQuery, List<InventoryMovementDto>>
+    public class GetInventoryMovementsQueryHandler : IRequestHandler<GetInventoryMovementsQuery, PaginatedList<InventoryMovementDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -99,30 +119,59 @@ namespace Application.Features.Inventory
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<List<InventoryMovementDto>> Handle(GetInventoryMovementsQuery request, CancellationToken cancellationToken)
+        public async Task<PaginatedList<InventoryMovementDto>> Handle(GetInventoryMovementsQuery request, CancellationToken cancellationToken)
         {
             var movements = (await _unitOfWork.Repository<InventoryMovement>()
-                .FindAsync(m => m.LabID == request.LabID)).ToList();
+                .FindAsync(m => m.LabID == request.LabID)).AsQueryable();
 
             if (request.MaterialID.HasValue)
-                movements = movements.Where(m => m.MaterialID == request.MaterialID.Value).ToList();
+                movements = movements.Where(m => m.MaterialID == request.MaterialID.Value);
+            if (request.MovementType.HasValue)
+                movements = movements.Where(m => m.MovementType == request.MovementType.Value);
+            if (request.From.HasValue)
+                movements = movements.Where(m => m.MovementDate >= request.From.Value.Date);
+            if (request.To.HasValue)
+                movements = movements.Where(m => m.MovementDate < request.To.Value.Date.AddDays(1));
 
             var materials = (await _unitOfWork.Materials.GetByLabAsync(request.LabID))
                 .ToDictionary(m => m.MaterialID, m => m.MaterialName);
 
-            return movements
+            var items = movements
+                .AsEnumerable()
                 .OrderByDescending(m => m.MovementDate)
                 .Select(m => new InventoryMovementDto
                 {
                     MovementID = m.MovementID,
+                    MaterialID = m.MaterialID,
                     MaterialName = materials.TryGetValue(m.MaterialID, out var name) ? name : string.Empty,
                     MovementType = m.MovementType.ToString(),
                     Qty = m.Qty,
+                    UnitCost = m.UnitCost,
                     TotalCost = m.TotalCost,
                     MovementDate = m.MovementDate,
+                    CaseID = m.CaseID,
+                    PurchaseID = m.PurchaseID,
                     Reference = m.Reference,
-                    Notes = m.Notes
-                }).ToList();
+                    Notes = m.Notes,
+                    SourceType = m.PurchaseID.HasValue ? "Purchase" : m.CaseID.HasValue ? "Case" : "Manual"
+                })
+                .ToList();
+
+            if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+            {
+                var term = request.SearchTerm.Trim().ToLower();
+                items = items.Where(m =>
+                    m.MaterialName.ToLower().Contains(term)
+                    || (m.Reference != null && m.Reference.ToLower().Contains(term))
+                    || (m.Notes != null && m.Notes.ToLower().Contains(term))).ToList();
+            }
+
+            var page = Math.Max(1, request.Page);
+            var pageSize = Math.Clamp(request.PageSize, 1, 200);
+            var total = items.Count;
+            var paged = items.Skip((page - 1) * pageSize).Take(pageSize).ToList();
+
+            return new PaginatedList<InventoryMovementDto>(paged, total, page, pageSize);
         }
     }
 

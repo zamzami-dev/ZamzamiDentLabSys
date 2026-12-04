@@ -20,6 +20,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.HasIndex(e => new { e.LabID, e.QtyOnHand, e.MinStockLevel });
             builder.HasOne(e => e.Lab).WithMany(l => l.Materials).HasForeignKey(e => e.LabID);
             builder.HasOne(e => e.Supplier).WithMany(s => s.Materials).HasForeignKey(e => e.SupplierID);
+            builder.HasOne(e => e.UnitEntity).WithMany(u => u.Materials).HasForeignKey(e => e.UnitID).OnDelete(DeleteBehavior.SetNull);
             builder.HasQueryFilter(e => !e.IsDeleted);
         }
     }

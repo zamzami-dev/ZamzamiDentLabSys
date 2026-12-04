@@ -984,6 +984,9 @@ namespace Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasDefaultValue(0m);
 
+                    b.Property<int?>("UnitID")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -991,9 +994,52 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("SupplierID");
 
+                    b.HasIndex("UnitID");
+
                     b.HasIndex("LabID", "QtyOnHand", "MinStockLevel");
 
                     b.ToTable("Materials", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.MeasurementUnit", b =>
+                {
+                    b.Property<int>("UnitID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UnitID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<int?>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Symbol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UnitID");
+
+                    b.HasIndex("LabID", "Name")
+                        .IsUnique()
+                        .HasFilter("[LabID] IS NOT NULL");
+
+                    b.ToTable("Units", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Notification", b =>
@@ -1195,6 +1241,9 @@ namespace Infrastructure.Migrations
                     b.Property<byte>("TurnaroundDays")
                         .HasColumnType("tinyint");
 
+                    b.Property<int?>("UnitID")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -1203,6 +1252,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CategoryID");
 
                     b.HasIndex("LabID");
+
+                    b.HasIndex("UnitID");
 
                     b.ToTable("Products");
                 });
@@ -2231,9 +2282,26 @@ namespace Infrastructure.Migrations
                         .WithMany("Materials")
                         .HasForeignKey("SupplierID");
 
+                    b.HasOne("Domain.Entities.MeasurementUnit", "UnitEntity")
+                        .WithMany("Materials")
+                        .HasForeignKey("UnitID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Lab");
 
                     b.Navigation("Supplier");
+
+                    b.Navigation("UnitEntity");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MeasurementUnit", b =>
+                {
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Lab");
                 });
 
             modelBuilder.Entity("Domain.Entities.Notification", b =>
@@ -2301,9 +2369,16 @@ namespace Infrastructure.Migrations
                         .WithMany("Products")
                         .HasForeignKey("LabID");
 
+                    b.HasOne("Domain.Entities.MeasurementUnit", "UnitEntity")
+                        .WithMany("Products")
+                        .HasForeignKey("UnitID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Category");
 
                     b.Navigation("Lab");
+
+                    b.Navigation("UnitEntity");
                 });
 
             modelBuilder.Entity("Domain.Entities.ProductCategory", b =>
@@ -2611,6 +2686,13 @@ namespace Infrastructure.Migrations
                     b.Navigation("ProductMaterials");
 
                     b.Navigation("PurchaseItems");
+                });
+
+            modelBuilder.Entity("Domain.Entities.MeasurementUnit", b =>
+                {
+                    b.Navigation("Materials");
+
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("Domain.Entities.Patient", b =>

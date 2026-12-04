@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Invoicing;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
@@ -58,6 +59,9 @@ namespace Application.Features.Invoices.Commands
             else if (invoice.AmountPaid > 0)
                 invoice.Status = InvoiceStatus.PartiallyPaid;
 
+            await _unitOfWork.SaveChangesAsync();
+
+            await ClinicBalanceCalculator.RecalculateAsync(_unitOfWork, invoice.ClinicID);
             await _unitOfWork.SaveChangesAsync();
 
             // Send notification

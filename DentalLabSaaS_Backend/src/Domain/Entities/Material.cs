@@ -18,6 +18,7 @@ namespace Domain.Entities
         public int? SupplierID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public MaterialType MaterialType { get; set; } = MaterialType.Other;
+        public int? UnitID { get; set; }
         public string Unit { get; set; } = string.Empty;
         public decimal QtyOnHand { get; set; } = 0;
         public decimal MinStockLevel { get; set; } = 0;
@@ -31,6 +32,7 @@ namespace Domain.Entities
         // Navigation Properties
         public Lab Lab { get; set; } = null!;
         public Supplier? Supplier { get; set; }
+        public MeasurementUnit? UnitEntity { get; set; }
         public ICollection<InventoryMovement> InventoryMovements { get; set; } = new List<InventoryMovement>();
         public ICollection<ProductMaterial> ProductMaterials { get; set; } = new List<ProductMaterial>();
         public ICollection<PurchaseItem> PurchaseItems { get; set; } = new List<PurchaseItem>();

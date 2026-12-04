@@ -29,6 +29,7 @@ namespace Infrastructure.Persistence
         public DbSet<Patient> Patients { get; set; } = null!;
         public DbSet<Product> Products { get; set; } = null!;
         public DbSet<ProductCategory> ProductCategories { get; set; } = null!;
+        public DbSet<MeasurementUnit> Units { get; set; } = null!;
         public DbSet<Case> Cases { get; set; } = null!;
         public DbSet<CaseItem> CaseItems { get; set; } = null!;
         public DbSet<CaseRequest> CaseRequests { get; set; } = null!;

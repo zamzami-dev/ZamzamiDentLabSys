@@ -12,6 +12,7 @@
     "patients": "Patients",
     "products": "Products",
     "materials": "Materials",
+    "suppliers": "Suppliers",
     "inventory": "Inventory",
     "invoices": "Invoices",
     "payments": "Payments",
@@ -221,6 +222,25 @@
     "status": "Status",
     "active": "Active",
     "inactive": "Inactive",
+    "tabs": {
+      "products": "Products",
+      "categories": "Categories",
+      "units": "Units"
+    },
+    "newCategory": "New Category",
+    "editCategory": "Edit Category",
+    "categoryName": "Category Name",
+    "productCount": "Products",
+    "unit": "Unit",
+    "materialCost": "Material Cost",
+    "bom": {
+      "manage": "Materials",
+      "title": "Bill of Materials",
+      "qtyPerUnit": "Qty / Unit",
+      "lineCost": "Line Cost",
+      "total": "Total Material Cost",
+      "empty": "No materials linked to this product yet."
+    },
     "categories": {
       "crown": "Crown & Bridge",
       "denture": "Denture",
@@ -230,6 +250,26 @@
       "veneer": "Veneer",
       "other": "Other"
     }
+  },
+  "units": {
+    "newUnit": "New Unit",
+    "editUnit": "Edit Unit",
+    "name": "Unit Name",
+    "symbol": "Symbol",
+    "usage": "Usage"
+  },
+  "suppliers": {
+    "title": "Suppliers",
+    "newSupplier": "New Supplier",
+    "editSupplier": "Edit Supplier",
+    "name": "Supplier Name",
+    "contactPerson": "Contact Person",
+    "phone": "Phone",
+    "email": "Email",
+    "address": "Address",
+    "materialCount": "Materials",
+    "balance": "Balance",
+    "status": "Status"
   },
   "materials": {
     "title": "Materials",
@@ -270,6 +310,27 @@
     "incoming": "Incoming",
     "outgoing": "Outgoing",
     "adjustment": "Adjustment",
+    "tabs": {
+      "stock": "Current Stock",
+      "movements": "Stock Movements",
+      "alerts": "Alerts"
+    },
+    "stockValue": "Stock Value",
+    "onHand": "On Hand",
+    "minLevel": "Min Level",
+    "fromDate": "From Date",
+    "toDate": "To Date",
+    "searchMovements": "Search movements...",
+    "noMovements": "No stock movements found.",
+    "totalCost": "Total Cost",
+    "source": "Source",
+    "sourceTypes": {
+      "Manual": "Manual",
+      "Purchase": "Purchase",
+      "Case": "Case"
+    },
+    "pageInfo": "Page {{page}} of {{total}} ({{count}} movements)",
+    "noAlerts": "No stock alerts. All materials are above their minimum levels.",
     "movements": {
       "IN": "Stock In",
       "OUT": "Stock Out",
@@ -400,7 +461,9 @@
       "dentists": "Dentists",
       "patients": "Patients",
       "products": "Products",
+      "units": "Units",
       "materials": "Materials",
+      "suppliers": "Suppliers",
       "inventory": "Inventory",
       "invoices": "Invoices",
       "payments": "Payments",
@@ -468,6 +531,12 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "edit": "Edit",
+    "add": "Add",
+    "apply": "Apply",
+    "reset": "Reset",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
     "view": "View",
     "create": "Create",
     "update": "Update",

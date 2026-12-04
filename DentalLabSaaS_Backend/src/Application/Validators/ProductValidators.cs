@@ -18,6 +18,7 @@ namespace Application.Validators
             RuleFor(x => x.Data.BasePrice).GreaterThanOrEqualTo(0).WithMessage("Base price cannot be negative.");
             RuleFor(x => x.Data.TurnaroundDays).InclusiveBetween((byte)0, (byte)255);
             RuleFor(x => x.Data.CategoryID).GreaterThan(0).When(x => x.Data.CategoryID.HasValue);
+            RuleFor(x => x.Data.UnitID).GreaterThan(0).When(x => x.Data.UnitID.HasValue);
         }
     }
 
@@ -37,6 +38,7 @@ namespace Application.Validators
             RuleFor(x => x.Data.BasePrice).GreaterThanOrEqualTo(0).WithMessage("Base price cannot be negative.");
             RuleFor(x => x.Data.TurnaroundDays).InclusiveBetween((byte)0, (byte)255);
             RuleFor(x => x.Data.CategoryID).GreaterThan(0).When(x => x.Data.CategoryID.HasValue);
+            RuleFor(x => x.Data.UnitID).GreaterThan(0).When(x => x.Data.UnitID.HasValue);
         }
     }
 }

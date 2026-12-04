@@ -16,6 +16,7 @@ namespace Infrastructure.Repositories
         {
             return await _dbSet
                 .Include(m => m.Supplier)
+                .Include(m => m.UnitEntity)
                 .Where(m => m.LabID == labId && m.QtyOnHand <= m.MinStockLevel && !m.IsDeleted)
                 .OrderBy(m => m.QtyOnHand)
                 .ToListAsync();
@@ -25,6 +26,7 @@ namespace Infrastructure.Repositories
         {
             return await _dbSet
                 .Include(m => m.Supplier)
+                .Include(m => m.UnitEntity)
                 .Where(m => m.LabID == labId && !m.IsDeleted)
                 .OrderBy(m => m.MaterialName)
                 .ToListAsync();

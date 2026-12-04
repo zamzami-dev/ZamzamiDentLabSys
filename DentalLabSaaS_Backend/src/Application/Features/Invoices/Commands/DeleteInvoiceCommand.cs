@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Invoicing;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
@@ -37,6 +38,9 @@ namespace Application.Features.Invoices.Commands
 
             invoice.IsDeleted = true;
             invoice.DeletedAt = _dateTime.Now;
+            await _unitOfWork.SaveChangesAsync();
+
+            await ClinicBalanceCalculator.RecalculateAsync(_unitOfWork, invoice.ClinicID);
             await _unitOfWork.SaveChangesAsync();
             return true;
         }

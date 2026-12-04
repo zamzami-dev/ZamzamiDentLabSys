@@ -13,6 +13,7 @@ namespace Application.Features.Inventory.Commands
     public class CreateMaterialCommandData
     {
         public int? SupplierID { get; set; }
+        public int? UnitID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
         public Domain.Enums.MaterialType MaterialType { get; set; } = Domain.Enums.MaterialType.Other;
         public string Unit { get; set; } = string.Empty;
@@ -37,13 +38,23 @@ namespace Application.Features.Inventory.Commands
             var labId = _currentUser.LabId ?? throw new Application.Common.Exceptions.ForbiddenAccessException();
             var data = request.Data;
 
+            var unitName = data.Unit?.Trim() ?? string.Empty;
+            if (data.UnitID.HasValue)
+            {
+                var unit = await _unitOfWork.Repository<MeasurementUnit>().GetByIdAsync(data.UnitID.Value);
+                if (unit == null || (unit.LabID.HasValue && unit.LabID != labId))
+                    throw new Application.Common.Exceptions.NotFoundException(nameof(MeasurementUnit), data.UnitID.Value);
+                unitName = unit.Name;
+            }
+
             var material = new Material
             {
                 LabID = labId,
                 SupplierID = data.SupplierID,
+                UnitID = data.UnitID,
                 MaterialName = data.MaterialName,
                 MaterialType = data.MaterialType,
-                Unit = data.Unit,
+                Unit = unitName,
                 MinStockLevel = data.MinStockLevel,
                 ReorderQty = data.ReorderQty,
                 UnitCost = data.UnitCost

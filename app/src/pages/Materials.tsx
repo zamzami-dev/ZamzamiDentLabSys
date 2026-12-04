@@ -12,10 +12,10 @@ import { cn } from '@/lib/utils';
 import { Plus, Search, TestTube } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { inventoryService } from '@/api/services';
+import { inventoryService, unitsService } from '@/api/services';
 import { mapMaterial, MATERIAL_TYPE_NUM } from '@/api/mappers';
 import type { Material } from '@/types';
-import type { SupplierLookupDto } from '@/api/types';
+import type { SupplierLookupDto, UnitDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncState';
@@ -37,10 +37,18 @@ export default function Materials() {
     async () => await inventoryService.suppliers(labId),
     [labId],
   );
+  const { data: units } = useAsyncData<UnitDto[]>(
+    async () => await unitsService.list(labId, true),
+    [labId],
+  );
 
   const materials = data ?? [];
   const supplierOptions = (suppliers ?? []).map((s) => ({ value: String(s.supplierID), label: s.supplierName }));
   const typeOptions = MATERIAL_TYPES.map((v) => ({ value: v, label: t(`materials.types.${v}`, v) }));
+  const unitOptions = (units ?? []).map((u) => ({
+    value: String(u.unitID),
+    label: u.symbol ? `${u.name} (${u.symbol})` : u.name,
+  }));
 
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -67,7 +75,7 @@ export default function Materials() {
     { name: 'materialName', label: t('materials.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
     { name: 'materialType', label: t('materials.type'), type: 'select', options: typeOptions, required: true },
     { name: 'supplierID', label: t('materials.supplier'), type: 'select', options: supplierOptions },
-    { name: 'unit', label: t('materials.unit'), type: 'text', required: true, maxLength: 50 },
+    { name: 'unitID', label: t('materials.unit'), type: 'select', options: unitOptions, required: true },
     { name: 'minStockLevel', label: t('materials.minStock'), type: 'number', min: 0 },
     { name: 'reorderQty', label: t('materials.reorderQty'), type: 'number', min: 0 },
     { name: 'unitCost', label: t('materials.unitPrice'), type: 'number', min: 0 },
@@ -82,7 +90,7 @@ export default function Materials() {
         materialName: editing.name,
         materialType: editing.type,
         supplierID: editing.supplierId ? String(editing.supplierId) : '',
-        unit: editing.unit || 'pcs',
+        unitID: editing.unitId ? String(editing.unitId) : '',
         minStockLevel: editing.minStock,
         reorderQty: editing.reorderQty,
         unitCost: editing.unitPrice,
@@ -92,7 +100,7 @@ export default function Materials() {
         materialName: '',
         materialType: 'Other',
         supplierID: '',
-        unit: 'pcs',
+        unitID: '',
         minStockLevel: 0,
         reorderQty: 0,
         unitCost: 0,
@@ -103,11 +111,13 @@ export default function Materials() {
     setSubmitting(true);
     setFormError(null);
     try {
+      const selectedUnit = (units ?? []).find((u) => String(u.unitID) === String(values.unitID));
       const payload = {
         supplierID: values.supplierID ? Number(values.supplierID) : null,
+        unitID: values.unitID ? Number(values.unitID) : null,
         materialName: String(values.materialName ?? ''),
         materialType: MATERIAL_TYPE_NUM[String(values.materialType ?? 'Other')] ?? MATERIAL_TYPE_NUM.Other,
-        unit: String(values.unit ?? ''),
+        unit: selectedUnit?.name ?? '',
         minStockLevel: Number(values.minStockLevel ?? 0),
         reorderQty: Number(values.reorderQty ?? 0),
         unitCost: Number(values.unitCost ?? 0),

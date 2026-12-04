@@ -33,17 +33,24 @@ import type {
   PaymentPayload,
   PermissionGroupDto,
   ProductCategoryDto,
+  ProductCategoryPayload,
   ProductDto,
+  ProductMaterialDto,
+  ProductMaterialPayload,
   ProductPayload,
   RevenueReportDto,
   RoleDto,
   RolePayload,
   ShadeDto,
   StockAlertDto,
+  SupplierDto,
   SupplierLookupDto,
+  SupplierPayload,
   TechnicianDto,
   TechnicianPayload,
   UpdateCaseStepPayload,
+  UnitDto,
+  UnitPayload,
   UpdateUserPayload,
   UserListDto,
   WorkStageDto,
@@ -136,13 +143,42 @@ export const techniciansService = {
 };
 
 export const productsService = {
-  list: (labId: number, search?: string) =>
-    data(api.get<ProductDto[]>('/Products', { params: { labId, search } })),
+  list: (labId: number, search?: string, categoryId?: number) =>
+    data(api.get<ProductDto[]>('/Products', { params: { labId, search, categoryId } })),
   categories: (labId: number) =>
     data(api.get<ProductCategoryDto[]>('/Products/categories', { params: { labId } })),
+  createCategory: (payload: ProductCategoryPayload) =>
+    data(api.post<number>('/Products/categories', payload)),
+  updateCategory: (id: number, payload: ProductCategoryPayload) =>
+    data(api.put<boolean>(`/Products/categories/${id}`, payload)),
+  deleteCategory: (id: number) => data(api.delete<boolean>(`/Products/categories/${id}`)),
+  bom: (productId: number) => data(api.get<ProductMaterialDto[]>(`/Products/${productId}/materials`)),
+  addBomLine: (productId: number, payload: ProductMaterialPayload) =>
+    data(api.post<number>(`/Products/${productId}/materials`, payload)),
+  updateBomLine: (productId: number, lineId: number, payload: ProductMaterialPayload) =>
+    data(api.put<boolean>(`/Products/${productId}/materials/${lineId}`, payload)),
+  deleteBomLine: (productId: number, lineId: number) =>
+    data(api.delete<boolean>(`/Products/${productId}/materials/${lineId}`)),
   create: (payload: ProductPayload) => data(api.post<number>('/Products', payload)),
   update: (id: number, payload: ProductPayload) => data(api.put<boolean>(`/Products/${id}`, payload)),
   delete: (id: number) => data(api.delete<boolean>(`/Products/${id}`)),
+};
+
+export const unitsService = {
+  list: (labId: number, activeOnly = false) =>
+    data(api.get<UnitDto[]>('/Units', { params: { labId, activeOnly } })),
+  create: (payload: UnitPayload) => data(api.post<number>('/Units', payload)),
+  update: (id: number, payload: UnitPayload) => data(api.put<boolean>(`/Units/${id}`, payload)),
+  delete: (id: number) => data(api.delete<boolean>(`/Units/${id}`)),
+};
+
+export const suppliersService = {
+  list: (labId: number, search?: string, activeOnly = false) =>
+    data(api.get<SupplierDto[]>('/Suppliers', { params: { labId, search, activeOnly } })),
+  getById: (id: number) => data(api.get<SupplierDto>(`/Suppliers/${id}`)),
+  create: (payload: SupplierPayload) => data(api.post<number>('/Suppliers', payload)),
+  update: (id: number, payload: SupplierPayload) => data(api.put<boolean>(`/Suppliers/${id}`, payload)),
+  delete: (id: number) => data(api.delete<boolean>(`/Suppliers/${id}`)),
 };
 
 export const inventoryService = {
@@ -150,8 +186,23 @@ export const inventoryService = {
     data(api.get<MaterialDto[]>('/Inventory/materials', { params: { labId, lowStockOnly } })),
   alerts: (labId: number) =>
     data(api.get<StockAlertDto[]>('/Inventory/alerts', { params: { labId } })),
-  movements: (labId: number, materialId?: number) =>
-    data(api.get<InventoryMovementDto[]>('/Inventory/movements', { params: { labId, materialId } })),
+  movements: (
+    labId: number,
+    params: {
+      materialId?: number;
+      movementType?: number;
+      from?: string;
+      to?: string;
+      search?: string;
+      page?: number;
+      pageSize?: number;
+    } = {},
+  ) =>
+    data(
+      api.get<PaginatedList<InventoryMovementDto>>('/Inventory/movements', {
+        params: { labId, ...params },
+      }),
+    ),
   suppliers: (labId: number) =>
     data(api.get<SupplierLookupDto[]>('/Inventory/suppliers', { params: { labId } })),
   createMaterial: (payload: MaterialPayload) =>

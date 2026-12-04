@@ -15,6 +15,7 @@ namespace Domain.Entities
         public int ProductID { get; set; }
         public int? LabID { get; set; }
         public int? CategoryID { get; set; }
+        public int? UnitID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
         public string? Material { get; set; }
@@ -28,6 +29,7 @@ namespace Domain.Entities
         // Navigation Properties
         public Lab? Lab { get; set; } = null!;
         public ProductCategory? Category { get; set; }
+        public MeasurementUnit? UnitEntity { get; set; }
         public ICollection<CaseItem> CaseItems { get; set; } = new List<CaseItem>();
         public ICollection<ProductMaterial> ProductMaterials { get; set; } = new List<ProductMaterial>();
         public ICollection<WarrantyPolicy> WarrantyPolicies { get; set; } = new List<WarrantyPolicy>();

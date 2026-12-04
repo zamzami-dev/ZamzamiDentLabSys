@@ -277,11 +277,14 @@ export function mapProduct(dto: ProductDto): Product {
     category: CATEGORY_MAP[dto.categoryName ?? ''] ?? 'other',
     categoryId: dto.categoryID ?? null,
     categoryName: dto.categoryName ?? '',
+    unitId: dto.unitID ?? null,
+    unitName: dto.unitName ?? '',
     description: dto.material ?? '',
     basePrice: dto.basePrice,
     turnaroundDays: dto.turnaroundDays,
     requiresShade: dto.requiresShade,
     status: dto.isActive ? 'active' : 'inactive',
+    materialCost: dto.materialCost ?? 0,
   };
 }
 
@@ -292,7 +295,8 @@ export function mapMaterial(dto: MaterialDto): Material {
     type: dto.materialType,
     supplier: dto.supplierName ?? '',
     supplierId: dto.supplierID ?? null,
-    unit: dto.unit,
+    unitId: dto.unitID ?? null,
+    unit: dto.unitName || dto.unit,
     unitPrice: dto.unitCost,
     stockQuantity: dto.qtyOnHand,
     minStock: dto.minStockLevel,

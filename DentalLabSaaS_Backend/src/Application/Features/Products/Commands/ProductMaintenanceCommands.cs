@@ -17,6 +17,7 @@ namespace Application.Features.Products.Commands
     {
         public int ProductID { get; set; }
         public int? CategoryID { get; set; }
+        public int? UnitID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
         public string? Material { get; set; }
@@ -46,6 +47,7 @@ namespace Application.Features.Products.Commands
                 throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("ProductName", "Product code and name are required.") });
 
             product.CategoryID = data.CategoryID;
+            product.UnitID = data.UnitID;
             product.ProductCode = data.ProductCode.Trim();
             product.ProductName = data.ProductName.Trim();
             product.Material = data.Material;

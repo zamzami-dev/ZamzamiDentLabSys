@@ -12,6 +12,7 @@
     "patients": "المرضى",
     "products": "المنتجات",
     "materials": "المواد",
+    "suppliers": "الموردون",
     "inventory": "المخزون",
     "invoices": "الفواتير",
     "payments": "المدفوعات",
@@ -221,6 +222,25 @@
     "status": "الحالة",
     "active": "نشط",
     "inactive": "غير نشط",
+    "tabs": {
+      "products": "المنتجات",
+      "categories": "التصنيفات",
+      "units": "الوحدات"
+    },
+    "newCategory": "تصنيف جديد",
+    "editCategory": "تعديل التصنيف",
+    "categoryName": "اسم التصنيف",
+    "productCount": "عدد المنتجات",
+    "unit": "الوحدة",
+    "materialCost": "تكلفة المواد",
+    "bom": {
+      "manage": "المواد",
+      "title": "قائمة المواد",
+      "qtyPerUnit": "الكمية لكل وحدة",
+      "lineCost": "تكلفة السطر",
+      "total": "إجمالي تكلفة المواد",
+      "empty": "لا توجد مواد مرتبطة بهذا المنتج بعد."
+    },
     "categories": {
       "crown": "التيجان والجسور",
       "denture": "أطقم الأسنان",
@@ -230,6 +250,26 @@
       "veneer": "القشور",
       "other": "أخرى"
     }
+  },
+  "units": {
+    "newUnit": "وحدة جديدة",
+    "editUnit": "تعديل الوحدة",
+    "name": "اسم الوحدة",
+    "symbol": "الرمز",
+    "usage": "الاستخدام"
+  },
+  "suppliers": {
+    "title": "الموردون",
+    "newSupplier": "مورد جديد",
+    "editSupplier": "تعديل المورد",
+    "name": "اسم المورد",
+    "contactPerson": "الشخص المسؤول",
+    "phone": "الهاتف",
+    "email": "البريد الإلكتروني",
+    "address": "العنوان",
+    "materialCount": "المواد",
+    "balance": "الرصيد",
+    "status": "الحالة"
   },
   "materials": {
     "title": "المواد",
@@ -270,6 +310,27 @@
     "incoming": "وارد",
     "outgoing": "صادر",
     "adjustment": "تسوية",
+    "tabs": {
+      "stock": "المخزون الحالي",
+      "movements": "حركات المخزون",
+      "alerts": "التنبيهات"
+    },
+    "stockValue": "قيمة المخزون",
+    "onHand": "الكمية المتاحة",
+    "minLevel": "الحد الأدنى",
+    "fromDate": "من تاريخ",
+    "toDate": "إلى تاريخ",
+    "searchMovements": "بحث في الحركات...",
+    "noMovements": "لا توجد حركات مخزون.",
+    "totalCost": "التكلفة الإجمالية",
+    "source": "المصدر",
+    "sourceTypes": {
+      "Manual": "يدوي",
+      "Purchase": "شراء",
+      "Case": "حالة"
+    },
+    "pageInfo": "صفحة {{page}} من {{total}} ({{count}} حركة)",
+    "noAlerts": "لا توجد تنبيهات مخزون. جميع المواد أعلى من الحد الأدنى.",
     "movements": {
       "IN": "إدخال",
       "OUT": "إخراج",
@@ -400,7 +461,9 @@
       "dentists": "أطباء الأسنان",
       "patients": "المرضى",
       "products": "المنتجات",
+      "units": "الوحدات",
       "materials": "المواد",
+      "suppliers": "الموردون",
       "inventory": "المخزون",
       "invoices": "الفواتير",
       "payments": "المدفوعات",
@@ -468,6 +531,12 @@
     "cancel": "إلغاء",
     "delete": "حذف",
     "edit": "تعديل",
+    "add": "إضافة",
+    "apply": "تطبيق",
+    "reset": "إعادة تعيين",
+    "status": "الحالة",
+    "active": "نشط",
+    "inactive": "غير نشط",
     "view": "عرض",
     "create": "إنشاء",
     "update": "تحديث",

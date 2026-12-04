@@ -202,11 +202,14 @@ export interface ProductDto {
   productName: string;
   categoryID?: number | null;
   categoryName?: string | null;
+  unitID?: number | null;
+  unitName?: string | null;
   material?: string | null;
   basePrice: number;
   turnaroundDays: number;
   requiresShade: boolean;
   isActive: boolean;
+  materialCost?: number;
 }
 
 export interface ProductCategoryDto {
@@ -216,8 +219,14 @@ export interface ProductCategoryDto {
   productCount: number;
 }
 
+export interface ProductCategoryPayload {
+  categoryName: string;
+  description?: string | null;
+}
+
 export interface ProductPayload {
   categoryID?: number | null;
+  unitID?: number | null;
   productCode: string;
   productName: string;
   material?: string | null;
@@ -227,9 +236,64 @@ export interface ProductPayload {
   isActive?: boolean;
 }
 
+export interface UnitDto {
+  unitID: number;
+  name: string;
+  symbol: string;
+  isActive: boolean;
+  usageCount: number;
+}
+
+export interface UnitPayload {
+  name: string;
+  symbol?: string;
+  isActive?: boolean;
+}
+
+export interface SupplierDto {
+  supplierID: number;
+  supplierName: string;
+  contactPerson?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  isActive: boolean;
+  materialCount: number;
+  balance: number;
+}
+
+export interface SupplierPayload {
+  supplierName: string;
+  contactPerson?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  address?: string | null;
+  isActive?: boolean;
+}
+
+export interface ProductMaterialDto {
+  id: number;
+  productID: number;
+  materialID?: number | null;
+  materialName?: string | null;
+  unit?: string | null;
+  unitCost: number;
+  qtyPerUnit: number;
+  lineCost: number;
+  notes?: string | null;
+}
+
+export interface ProductMaterialPayload {
+  materialID: number;
+  qtyPerUnit: number;
+  notes?: string | null;
+}
+
 export interface MaterialDto {
   materialID: number;
   supplierID?: number | null;
+  unitID?: number | null;
+  unitName?: string | null;
   materialName: string;
   materialType: string;
   unit: string;
@@ -250,6 +314,7 @@ export interface SupplierLookupDto {
 
 export interface MaterialPayload {
   supplierID?: number | null;
+  unitID?: number | null;
   materialName: string;
   materialType: number;
   unit: string;
@@ -272,13 +337,18 @@ export interface MovementPayload {
 
 export interface InventoryMovementDto {
   movementID: number;
+  materialID: number;
   materialName: string;
   movementType: string;
   qty: number;
+  unitCost: number;
   totalCost: number;
   movementDate: string;
+  caseID?: number | null;
+  purchaseID?: number | null;
   reference?: string | null;
   notes?: string | null;
+  sourceType: string;
 }
 
 export interface StockAlertDto {
