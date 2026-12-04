@@ -8,6 +8,7 @@ namespace Domain.Interfaces.Repositories
         ILabRepository Labs { get; }
         IUserRepository Users { get; }
         ICaseRepository Cases { get; }
+        ICaseRequestRepository CaseRequests { get; }
         IClinicRepository Clinics { get; }
         IInvoiceRepository Invoices { get; }
         IMaterialRepository Materials { get; }

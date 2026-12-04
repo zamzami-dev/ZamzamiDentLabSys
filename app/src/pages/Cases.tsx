@@ -24,10 +24,11 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { casesService, clinicsService, dentistsService, patientsService, productsService } from '@/api/services';
-import { mapCase, mapCaseListItem, mapClinic, mapDentist, mapPatient, mapProduct } from '@/api/mappers';
+import { casesService, clinicsService, dentistsService, patientsService, productsService, techniciansService } from '@/api/services';
+import { mapCase, mapCaseListItem, mapClinic, mapDentist, mapPatient, mapProduct, mapTechnician } from '@/api/mappers';
 import { CASE_STATUS_NUM, PRIORITY_NUM } from '@/api/mappers';
-import type { Case, CaseStatus, Clinic, Dentist, Patient, Product } from '@/types';
+import { hasPermission } from '@/auth/access';
+import type { Case, CaseStatus, CaseStep, Clinic, Dentist, Patient, Product, Technician } from '@/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
@@ -43,6 +44,7 @@ import {
   QrCode,
   PackageCheck,
   XCircle,
+  Save,
 } from 'lucide-react';
 
 const statusConfig: Record<CaseStatus, { color: string; icon: typeof CheckCircle }> = {
@@ -98,12 +100,18 @@ export default function Cases() {
     async () => (await productsService.list(labId)).map(mapProduct),
     [labId],
   );
+  const { data: techniciansData } = useAsyncData<Technician[]>(
+    async () => (await techniciansService.list(labId)).map(mapTechnician),
+    [labId],
+  );
 
   const cases = data ?? [];
   const clinics = clinicsData ?? [];
   const dentists = dentistsData ?? [];
   const patients = patientsData ?? [];
   const products = productsData ?? [];
+  const technicians = techniciansData ?? [];
+  const canUpdateCases = hasPermission(user, 'cases.update');
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -223,6 +231,15 @@ export default function Cases() {
   const openDetails = async (caseItem: Case) => {
     try {
       const full = await casesService.getById(caseItem.id);
+      setDetailsCase(mapCase(full));
+    } catch (err) {
+      setFormError(getErrorMessage(err));
+    }
+  };
+
+  const refreshDetails = async (id: number) => {
+    try {
+      const full = await casesService.getById(id);
       setDetailsCase(mapCase(full));
     } catch (err) {
       setFormError(getErrorMessage(err));
@@ -360,7 +377,19 @@ export default function Cases() {
                                     <DialogHeader>
                                       <DialogTitle>{t('cases.caseDetails')} - {c.caseNumber}</DialogTitle>
                                     </DialogHeader>
-                                    {detailsCase && detailsCase.id === c.id && <CaseDetails caseData={detailsCase} />}
+                                    {detailsCase && detailsCase.id === c.id && (
+                                      <CaseDetails
+                                        caseData={detailsCase}
+                                        technicians={technicians}
+                                        canUpdate={canUpdateCases}
+                                        onUpdated={() => {
+                                          // Step changes can auto-update the case status, so refresh both
+                                          // the open details and the list row behind the dialog.
+                                          refreshDetails(detailsCase.id);
+                                          reload();
+                                        }}
+                                      />
+                                    )}
                                   </DialogContent>
                                 </Dialog>
                                 <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(c)}>
@@ -403,9 +432,18 @@ export default function Cases() {
   );
 }
 
-function CaseDetails({ caseData }: { caseData: Case }) {
+function CaseDetails({
+  caseData,
+  technicians,
+  canUpdate,
+  onUpdated,
+}: {
+  caseData: Case;
+  technicians: Technician[];
+  canUpdate: boolean;
+  onUpdated: () => void;
+}) {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
@@ -454,39 +492,168 @@ function CaseDetails({ caseData }: { caseData: Case }) {
         <h3 className="font-medium mb-3">{t('cases.steps')}</h3>
         <div className="space-y-3">
           {caseData.steps.map((step, index) => (
-            <div
-              key={step.id}
-              className={cn(
-                'flex items-center gap-3 p-3 rounded-lg border',
-                step.status === 'completed' && 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
-                step.status === 'in_progress' && 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
-                step.status === 'pending' && 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700',
-                isRTL && 'flex-row-reverse text-right',
-              )}
-            >
-              <div
-                className={cn(
-                  'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-medium',
-                  step.status === 'completed' && 'bg-green-500 text-white',
-                  step.status === 'in_progress' && 'bg-amber-500 text-white',
-                  step.status === 'pending' && 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400',
-                )}
-              >
-                {step.status === 'completed' ? <CheckCircle className="w-4 h-4" /> : index + 1}
-              </div>
-              <div className="flex-1">
-                <p className="font-medium text-sm">{step.name}</p>
-                {step.technician && <p className="text-xs text-muted-foreground">{step.technician}</p>}
-              </div>
-              {step.startedAt && (
-                <div className="text-xs text-muted-foreground">
-                  {step.completedAt ? `${step.startedAt} → ${step.completedAt}` : step.startedAt}
-                </div>
-              )}
-            </div>
+            <StepRow
+              key={`${step.id}-${step.status}-${String(step.qcPassed)}`}
+              caseId={caseData.id}
+              step={step}
+              index={index}
+              technicians={technicians}
+              canUpdate={canUpdate}
+              onUpdated={onUpdated}
+            />
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+const STEP_STATUS_NUM: Record<string, number> = {
+  pending: 1,
+  in_progress: 2,
+  completed: 3,
+  skipped: 4,
+};
+
+function StepRow({
+  caseId,
+  step,
+  index,
+  technicians,
+  canUpdate,
+  onUpdated,
+}: {
+  caseId: number;
+  step: CaseStep;
+  index: number;
+  technicians: Technician[];
+  canUpdate: boolean;
+  onUpdated: () => void;
+}) {
+  const { t } = useTranslation();
+  const { isRTL } = useLanguage();
+  const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed' | 'skipped'>(
+    step.status === 'completed' ? 'completed' : step.status,
+  );
+  const [technicianId, setTechnicianId] = useState(
+    technicians.find((technician) => technician.name === step.technician)?.id
+      ? String(technicians.find((technician) => technician.name === step.technician)?.id)
+      : '',
+  );
+  const [qc, setQc] = useState(step.qcPassed === true ? 'pass' : step.qcPassed === false ? 'fail' : '');
+  const [remarks, setRemarks] = useState(step.remarks ?? '');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await casesService.updateStep(caseId, step.id, {
+        status: STEP_STATUS_NUM[status] ?? 1,
+        technicianID: technicianId ? Number(technicianId) : null,
+        remarks: remarks.trim() || null,
+        qcPassed: step.isQcStage ? (qc === '' ? null : qc === 'pass') : null,
+      });
+      onUpdated();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div
+      className={cn(
+        'rounded-lg border p-3 space-y-2',
+        step.status === 'completed' && 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
+        step.status === 'in_progress' && 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
+        step.status === 'pending' && 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700',
+        isRTL && 'text-right',
+      )}
+    >
+      <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
+        <div
+          className={cn(
+            'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-medium',
+            step.status === 'completed' && 'bg-green-500 text-white',
+            step.status === 'in_progress' && 'bg-amber-500 text-white',
+            step.status === 'pending' && 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400',
+          )}
+        >
+          {step.status === 'completed' ? <CheckCircle className="w-4 h-4" /> : index + 1}
+        </div>
+        <div className="flex-1">
+          <p className="font-medium text-sm">{step.name}</p>
+          {step.technician && <p className="text-xs text-muted-foreground">{step.technician}</p>}
+        </div>
+        {step.startedAt && (
+          <div className="text-xs text-muted-foreground">
+            {step.completedAt ? `${step.startedAt} → ${step.completedAt}` : step.startedAt}
+          </div>
+        )}
+      </div>
+
+      {canUpdate && (
+        <div className={cn('grid grid-cols-1 md:grid-cols-4 gap-2', isRTL && 'text-right')}>
+          <select
+            className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as typeof status)}
+          >
+            <option value="pending">{t('cases.stepStatuses.pending')}</option>
+            <option value="in_progress">{t('cases.stepStatuses.in_progress')}</option>
+            <option value="completed">{t('cases.stepStatuses.completed')}</option>
+            <option value="skipped">{t('cases.stepStatuses.skipped')}</option>
+          </select>
+          <select
+            className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+            value={technicianId}
+            onChange={(event) => setTechnicianId(event.target.value)}
+          >
+            <option value="">{t('cases.technician')}</option>
+            {technicians.map((technician) => (
+              <option key={technician.id} value={technician.id}>
+                {technician.name}
+              </option>
+            ))}
+          </select>
+          {step.isQcStage ? (
+            <select
+              className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+              value={qc}
+              onChange={(event) => setQc(event.target.value)}
+            >
+              <option value="">{t('cases.qcResult')}</option>
+              <option value="pass">{t('cases.qcPass')}</option>
+              <option value="fail">{t('cases.qcFail')}</option>
+            </select>
+          ) : (
+            <Input
+              className="h-8 text-xs"
+              value={remarks}
+              onChange={(event) => setRemarks(event.target.value)}
+              placeholder={t('cases.remarks')}
+            />
+          )}
+          <Button size="sm" variant="outline" onClick={() => void save()} disabled={saving}>
+            <Save className="w-3 h-3 mr-1" />
+            {saving ? t('common.saving') : t('common.save')}
+          </Button>
+        </div>
+      )}
+
+      {step.isQcStage && canUpdate && (
+        <Input
+          className="h-8 text-xs"
+          value={remarks}
+          onChange={(event) => setRemarks(event.target.value)}
+          placeholder={t('cases.remarks')}
+        />
+      )}
+
+      {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

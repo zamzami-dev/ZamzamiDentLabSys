@@ -28,6 +28,8 @@ namespace Application.DTOs
         public string RoleName { get; set; } = string.Empty;
         public int LabID { get; set; }
         public string LabName { get; set; } = string.Empty;
+        public int? LinkedEntityID { get; set; }
+        public string? LinkedEntityType { get; set; }
         public List<string> Permissions { get; set; } = new();
     }
 

@@ -201,6 +201,9 @@ function mapCaseStep(dto: CaseStepDto): CaseStep {
     technician: dto.technicianName ?? '',
     startedAt: formatDate(dto.startedAt),
     completedAt: formatDate(dto.completedAt),
+    isQcStage: dto.isQCStage,
+    qcPassed: dto.qcPassed ?? null,
+    remarks: dto.remarks ?? '',
   };
 }
 

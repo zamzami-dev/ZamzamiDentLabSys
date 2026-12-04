@@ -18,6 +18,8 @@ namespace Infrastructure.Identity
 
         public int? UserId => GetClaimValue(ClaimTypes.NameIdentifier);
         public int? LabId => GetClaimValue("LabId");
+        public int? LinkedEntityId => GetClaimValue("LinkedEntityID");
+        public string? LinkedEntityType => _httpContextAccessor.HttpContext?.User?.FindFirst("LinkedEntityType")?.Value;
         public string? UserName => _httpContextAccessor.HttpContext?.User?.Identity?.Name;
         public bool IsAuthenticated => _httpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated ?? false;
 

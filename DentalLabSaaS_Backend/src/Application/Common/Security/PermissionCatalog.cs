@@ -23,6 +23,7 @@ namespace Application.Common.Security
         private static readonly Dictionary<string, string[]> ModuleActions = new()
         {
             ["dashboard"] = new[] { "view" },
+            ["requests"] = new[] { "view", "create", "update", "review" },
             ["cases"] = new[] { "view", "create", "update", "delete" },
             ["clinics"] = new[] { "view", "create", "update", "delete" },
             ["dentists"] = new[] { "view", "create", "update", "delete" },

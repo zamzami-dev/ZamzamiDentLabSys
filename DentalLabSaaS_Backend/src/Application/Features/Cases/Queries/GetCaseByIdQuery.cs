@@ -3,6 +3,7 @@ using Application.DTOs;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
 using MediatR;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,10 +14,14 @@ namespace Application.Features.Cases.Queries
     public class GetCaseByIdQueryHandler : IRequestHandler<GetCaseByIdQuery, CaseDto>
     {
         private readonly ICaseRepository _caseRepository;
+        private readonly ICaseRequestRepository _caseRequestRepository;
 
-        public GetCaseByIdQueryHandler(ICaseRepository caseRepository)
+        public GetCaseByIdQueryHandler(
+            ICaseRepository caseRepository,
+            ICaseRequestRepository caseRequestRepository)
         {
             _caseRepository = caseRepository;
+            _caseRequestRepository = caseRequestRepository;
         }
 
         public async Task<CaseDto> Handle(GetCaseByIdQuery request, CancellationToken cancellationToken)
@@ -24,6 +29,9 @@ namespace Application.Features.Cases.Queries
             var caseEntity = await _caseRepository.GetWithDetailsAsync(request.CaseID);
             if (caseEntity == null || caseEntity.IsDeleted)
                 throw new NotFoundException(nameof(Case), request.CaseID);
+
+            var sourceRequest = (await _caseRequestRepository.FindAsync(r => r.CaseID == caseEntity.CaseID))
+                .FirstOrDefault();
 
             return new CaseDto
             {
@@ -43,6 +51,8 @@ namespace Application.Features.Cases.Queries
                 TotalPrice = caseEntity.TotalPrice,
                 TotalCost = caseEntity.TotalCost,
                 ProfitMargin = caseEntity.ProfitMargin,
+                CaseRequestID = sourceRequest?.CaseRequestID,
+                RequestNumber = sourceRequest?.RequestNumber,
                 Items = caseEntity.CaseItems.Select(i => new CaseItemDto
                 {
                     ItemID = i.ItemID,
@@ -63,7 +73,9 @@ namespace Application.Features.Cases.Queries
                     CompletedAt = s.CompletedAt,
                     DurationMinutes = s.DurationMinutes,
                     LaborCost = s.LaborCost,
-                    QCPassed = s.QCPassed
+                    QCPassed = s.QCPassed,
+                    IsQCStage = s.StageType?.IsQCStage ?? false,
+                    Remarks = s.Remarks
                 }).ToList()
             };
         }

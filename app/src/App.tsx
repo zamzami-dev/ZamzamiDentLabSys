@@ -5,6 +5,7 @@ import { AdminRoute } from '@/auth/AdminRoute';
 import Login from '@/pages/Login';
 import Dashboard from '@/pages/Dashboard';
 import Cases from '@/pages/Cases';
+import Requests from '@/pages/Requests';
 import Clinics from '@/pages/Clinics';
 import Dentists from '@/pages/Dentists';
 import Patients from '@/pages/Patients';
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/cases" element={<Cases />} />
+          <Route path="/requests" element={<Requests />} />
           <Route path="/clinics" element={<Clinics />} />
           <Route path="/dentists" element={<Dentists />} />
           <Route path="/patients" element={<Patients />} />

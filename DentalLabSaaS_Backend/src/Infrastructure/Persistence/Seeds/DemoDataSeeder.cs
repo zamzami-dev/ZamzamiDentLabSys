@@ -19,8 +19,10 @@ namespace Infrastructure.Persistence.Seeds
         {
             if (await context.Labs.AnyAsync())
             {
-                // Existing databases still need the permission claims for their roles.
+                // Existing databases still need the permission claims, lookups and portal users.
                 await EnsureRolePermissionsAsync(context);
+                await EnsureShadesAsync(context);
+                await EnsurePortalUsersAsync(context);
                 return; // Never seed an already-used database.
             }
 
@@ -315,22 +317,188 @@ namespace Infrastructure.Persistence.Seeds
                         : 0);
 
             await context.SaveChangesAsync();
+
+            // Lookups and portal accounts are also created for older databases by the
+            // early-return path above; here we ensure they exist before demo requests.
+            await EnsureShadesAsync(context);
+            await EnsurePortalUsersAsync(context);
+            await SeedCaseRequestsAsync(context, lab, clinics, dentists, patients, products, cases, users);
+        }
+
+        /// <summary>Creates a small set of demo requests covering every request status.</summary>
+        private static async Task SeedCaseRequestsAsync(
+            ApplicationDbContext context,
+            Lab lab,
+            Clinic[] clinics,
+            Dentist[] dentists,
+            Patient[] patients,
+            Product[] products,
+            List<Case> cases,
+            User[] staffUsers)
+        {
+            if (await context.CaseRequests.AnyAsync()) return;
+
+            var shades = await context.ShadeGuides.OrderBy(s => s.ShadeID).ToListAsync();
+            if (shades.Count == 0) return;
+
+            var dentistUser = await context.Users.FirstOrDefaultAsync(u => u.UserName == "dentist");
+            var clinicUser = await context.Users.FirstOrDefaultAsync(u => u.UserName == "clinic");
+            var admin = staffUsers[0];
+            var today = DateTime.Today;
+            var year = today.Year;
+
+            var requests = new List<CaseRequest>
+            {
+                new()
+                {
+                    Lab = lab,
+                    RequestNumber = $"REQ-{lab.LabID:D3}-{year}-00001",
+                    Clinic = clinics[0],
+                    Dentist = dentists[0],
+                    Patient = patients[0],
+                    RequestedByUser = dentistUser ?? admin,
+                    SubmittedAt = DateTime.Now.AddDays(-2),
+                    DueDate = today.AddDays(5),
+                    Priority = Priority.High,
+                    ImpressionType = "Digital Scan",
+                    ClinicalNotes = "Patient prefers a natural shade. Please match the adjacent teeth.",
+                    SpecialInstructions = "Deliver before the weekend if possible.",
+                    Status = CaseRequestStatus.Submitted,
+                    Items =
+                    {
+                        new CaseRequestItem
+                        {
+                            Product = products[0],
+                            ToothNumbers = "16",
+                            Shade = shades.First(s => s.ShadeCode == "A2"),
+                            ShadeNote = "A2",
+                            Quantity = 1,
+                            UnitPrice = products[0].BasePrice,
+                            SortOrder = 1
+                        },
+                        new CaseRequestItem
+                        {
+                            Product = products[1],
+                            ToothNumbers = "24,25",
+                            Shade = shades.First(s => s.ShadeCode == "A3"),
+                            ShadeNote = "A3",
+                            Quantity = 1,
+                            UnitPrice = products[1].BasePrice,
+                            SortOrder = 2
+                        }
+                    }
+                },
+                new()
+                {
+                    Lab = lab,
+                    RequestNumber = $"REQ-{lab.LabID:D3}-{year}-00002",
+                    Clinic = clinics[1],
+                    Dentist = dentists[1],
+                    Patient = patients[2],
+                    RequestedByUser = clinicUser ?? admin,
+                    SubmittedAt = DateTime.Now.AddDays(-1),
+                    DueDate = today.AddDays(3),
+                    Priority = Priority.Urgent,
+                    ImpressionType = "Alginate",
+                    ClinicalNotes = "Three-unit bridge, please verify bite registration.",
+                    Status = CaseRequestStatus.Submitted,
+                    Items =
+                    {
+                        new CaseRequestItem
+                        {
+                            Product = products[3],
+                            ToothNumbers = "14,15,16",
+                            Shade = shades.First(s => s.ShadeCode == "A3.5"),
+                            ShadeNote = "A3.5",
+                            Quantity = 1,
+                            UnitPrice = products[3].BasePrice,
+                            SortOrder = 1
+                        }
+                    }
+                },
+                new()
+                {
+                    Lab = lab,
+                    RequestNumber = $"REQ-{lab.LabID:D3}-{year}-00003",
+                    Clinic = clinics[2],
+                    Dentist = dentists[2],
+                    Patient = patients[4],
+                    RequestedByUser = clinicUser ?? admin,
+                    SubmittedAt = DateTime.Now.AddDays(-6),
+                    DueDate = today.AddDays(-1),
+                    Priority = Priority.Normal,
+                    ImpressionType = "Silicone",
+                    Status = CaseRequestStatus.Rejected,
+                    RejectionReason = "The impression is incomplete and the shade photo is missing. Please resubmit.",
+                    ReviewedByUser = admin,
+                    ReviewedAt = DateTime.Now.AddDays(-5),
+                    Items =
+                    {
+                        new CaseRequestItem
+                        {
+                            Product = products[4],
+                            ToothNumbers = "all",
+                            Shade = shades.First(s => s.ShadeCode == "B2"),
+                            ShadeNote = "B2",
+                            Quantity = 1,
+                            UnitPrice = products[4].BasePrice,
+                            SortOrder = 1
+                        }
+                    }
+                },
+                new()
+                {
+                    Lab = lab,
+                    RequestNumber = $"REQ-{lab.LabID:D3}-{year}-00004",
+                    Clinic = clinics[0],
+                    Dentist = dentists[0],
+                    Patient = patients[1],
+                    RequestedByUser = dentistUser ?? admin,
+                    SubmittedAt = DateTime.Now.AddDays(-10),
+                    DueDate = today.AddDays(2),
+                    Priority = Priority.Normal,
+                    ImpressionType = "Digital Scan",
+                    Status = CaseRequestStatus.Accepted,
+                    ReviewedByUser = admin,
+                    ReviewedAt = DateTime.Now.AddDays(-9),
+                    CaseID = cases[0].CaseID,
+                    Items =
+                    {
+                        new CaseRequestItem
+                        {
+                            Product = products[0],
+                            ToothNumbers = "11",
+                            Shade = shades.First(s => s.ShadeCode == "A1"),
+                            ShadeNote = "A1",
+                            Quantity = 1,
+                            UnitPrice = products[0].BasePrice,
+                            SortOrder = 1
+                        }
+                    }
+                }
+            };
+
+            context.CaseRequests.AddRange(requests);
+            await context.SaveChangesAsync();
         }
 
         /// <summary>
-        /// Adds the default permission claims to every built-in role that has none yet.
-        /// Existing customisations are never overwritten.
+        /// Adds the default permission claims to every built-in role. Missing permissions are
+        /// merged in, so databases created by older versions receive the new module claims.
+        /// Existing customisations are never removed.
         /// </summary>
         public static async Task EnsureRolePermissionsAsync(ApplicationDbContext context)
         {
             var roles = await context.Roles.Where(r => !r.IsDeleted).ToListAsync();
             if (roles.Count == 0) return;
 
-            var rolesWithClaims = (await context.RoleClaims
-                    .Where(c => c.ClaimType == PermissionCatalog.ClaimType)
-                    .Select(c => c.RoleId)
-                    .Distinct()
-                    .ToListAsync())
+            var existingClaims = await context.RoleClaims
+                .Where(c => c.ClaimType == PermissionCatalog.ClaimType)
+                .Select(c => new { c.RoleId, c.ClaimValue })
+                .ToListAsync();
+
+            var existing = existingClaims
+                .Select(c => (c.RoleId, c.ClaimValue))
                 .ToHashSet();
 
             var allPermissions = PermissionCatalog.AllKeys.ToArray();
@@ -341,25 +509,35 @@ namespace Infrastructure.Persistence.Seeds
                 ["Receptionist"] = new[]
                 {
                     "dashboard.view", "cases.view", "cases.create", "cases.update",
+                    "requests.view", "requests.create", "requests.update", "requests.review",
                     "clinics.view", "dentists.view", "patients.view", "patients.create", "patients.update",
                     "invoices.view", "invoices.create", "payments.view", "payments.create", "reports.view"
                 },
                 ["Technician"] = new[]
                 {
-                    "dashboard.view", "cases.view", "cases.update",
+                    "dashboard.view", "cases.view", "cases.update", "requests.view",
                     "materials.view", "inventory.view", "workStages.view"
                 },
-                ["ClinicPortal"] = new[] { "dashboard.view", "cases.view", "invoices.view", "payments.view" },
-                ["DentistPortal"] = new[] { "dashboard.view", "cases.view" }
+                ["ClinicPortal"] = new[]
+                {
+                    "dashboard.view", "cases.view", "invoices.view", "payments.view",
+                    "requests.view", "requests.create", "requests.update"
+                },
+                ["DentistPortal"] = new[]
+                {
+                    "dashboard.view", "cases.view",
+                    "requests.view", "requests.create", "requests.update"
+                }
             };
 
             foreach (var role in roles)
             {
-                if (rolesWithClaims.Contains(role.Id)) continue;
                 if (!defaults.TryGetValue(role.Name ?? string.Empty, out var permissions)) continue;
 
                 foreach (var permission in permissions.Distinct())
                 {
+                    if (existing.Contains((role.Id, permission))) continue;
+
                     context.RoleClaims.Add(new IdentityRoleClaim<int>
                     {
                         RoleId = role.Id,
@@ -367,6 +545,88 @@ namespace Infrastructure.Persistence.Seeds
                         ClaimValue = permission
                     });
                 }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>Seeds the standard shade guides used by the request form.</summary>
+        public static async Task EnsureShadesAsync(ApplicationDbContext context)
+        {
+            if (await context.ShadeGuides.AnyAsync()) return;
+
+            var shades = new (string System, string Code, string? Description)[]
+            {
+                ("VITA Classical", "A1", "Reddish-brownish"),
+                ("VITA Classical", "A2", "Reddish-brownish"),
+                ("VITA Classical", "A3", "Reddish-brownish"),
+                ("VITA Classical", "A3.5", "Reddish-brownish"),
+                ("VITA Classical", "A4", "Reddish-brownish"),
+                ("VITA Classical", "B1", "Reddish-yellowish"),
+                ("VITA Classical", "B2", "Reddish-yellowish"),
+                ("VITA Classical", "B3", "Reddish-yellowish"),
+                ("VITA Classical", "B4", "Reddish-yellowish"),
+                ("VITA Classical", "C1", "Greyish"),
+                ("VITA Classical", "C2", "Greyish"),
+                ("VITA Classical", "C3", "Greyish"),
+                ("VITA Classical", "C4", "Greyish"),
+                ("VITA Classical", "D2", "Reddish-greyish"),
+                ("VITA Classical", "D3", "Reddish-greyish"),
+                ("VITA Classical", "D4", "Reddish-greyish"),
+                ("VITA 3D-Master", "1M1", "Bleach"),
+                ("VITA 3D-Master", "2M1", "Natural"),
+                ("VITA 3D-Master", "2M2", "Natural"),
+                ("VITA 3D-Master", "3M1", "Natural"),
+                ("VITA 3D-Master", "3M2", "Natural"),
+                ("VITA 3D-Master", "4M1", "Natural")
+            };
+
+            context.ShadeGuides.AddRange(shades.Select(s => new ShadeGuide
+            {
+                System = s.System,
+                ShadeCode = s.Code,
+                Description = s.Description
+            }));
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>Creates demo dentist/clinic portal users for an existing database.</summary>
+        public static async Task EnsurePortalUsersAsync(ApplicationDbContext context)
+        {
+            var lab = await context.Labs.OrderBy(l => l.LabID).FirstOrDefaultAsync();
+            if (lab == null) return;
+
+            var dentistRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == UserRole.DentistPortal.ToString());
+            var clinicRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == UserRole.ClinicPortal.ToString());
+            if (dentistRole == null || clinicRole == null) return;
+
+            var dentist = await context.Dentists
+                .Where(d => d.LabID == lab.LabID && !d.IsDeleted)
+                .OrderBy(d => d.DentistID)
+                .FirstOrDefaultAsync();
+            var clinic = await context.Clinics
+                .Where(c => c.LabID == lab.LabID && !c.IsDeleted)
+                .OrderBy(c => c.ClinicID)
+                .FirstOrDefaultAsync();
+
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword(AdminPassword);
+            var now = DateTime.UtcNow;
+
+            if (dentist != null && !await context.Users.AnyAsync(u => u.UserName == "dentist"))
+            {
+                var user = NewUser(lab, dentistRole, "dentist", "Dr. Sarah Ali", "dentist@zamzamidental.example", passwordHash, now);
+                user.LinkedEntityID = dentist.DentistID;
+                user.LinkedEntityType = "Dentist";
+                context.Users.Add(user);
+            }
+
+            if (clinic != null && !await context.Users.AnyAsync(u => u.UserName == "clinic"))
+            {
+                var user = NewUser(lab, clinicRole, "clinic", "Al Noor Dental Clinic", "clinic@zamzamidental.example", passwordHash, now);
+                user.LinkedEntityID = clinic.ClinicID;
+                user.LinkedEntityType = "Clinic";
+                context.Users.Add(user);
             }
 
             await context.SaveChangesAsync();

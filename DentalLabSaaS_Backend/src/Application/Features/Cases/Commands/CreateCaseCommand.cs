@@ -48,8 +48,8 @@ namespace Application.Features.Cases.Commands
 
             // Generate case number
             var year = _dateTime.Now.Year;
-            var count = await _unitOfWork.Cases.CountAsync(c => c.LabID == labId && c.ReceivedDate.Year == year) + 1;
-            var caseNumber = $"LAB{labId:D3}-{year}-{count:D5}";
+            var sequence = await _unitOfWork.Cases.GetNextCaseSequenceAsync(labId, year);
+            var caseNumber = $"LAB{labId:D3}-{year}-{sequence:D5}";
 
             var caseEntity = new Case
             {
@@ -88,6 +88,19 @@ namespace Application.Features.Cases.Commands
             }
 
             caseEntity.TotalPrice = caseEntity.CaseItems.Sum(i => i.LineTotal);
+
+            // Start every new case with the lab's configured production stages.
+            var stages = (await _unitOfWork.Repository<WorkStageType>().FindAsync(s => s.LabID == labId))
+                .OrderBy(s => s.SortOrder)
+                .ToList();
+            foreach (var stage in stages)
+            {
+                caseEntity.CaseSteps.Add(new CaseStep
+                {
+                    StageTypeID = stage.StageTypeID,
+                    Status = StepStatus.Pending
+                });
+            }
 
             await _unitOfWork.Cases.AddAsync(caseEntity);
             await _unitOfWork.SaveChangesAsync();

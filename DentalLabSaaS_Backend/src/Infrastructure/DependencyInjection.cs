@@ -29,6 +29,7 @@ namespace Infrastructure
             services.AddScoped<ILabRepository, LabRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<ICaseRepository, CaseRepository>();
+            services.AddScoped<ICaseRequestRepository, CaseRequestRepository>();
             services.AddScoped<IClinicRepository, ClinicRepository>();
             services.AddScoped<IInvoiceRepository, InvoiceRepository>();
             services.AddScoped<IMaterialRepository, MaterialRepository>();

@@ -6,6 +6,8 @@ namespace Domain.Interfaces.Services
     {
         int? UserId { get; }
         int? LabId { get; }
+        int? LinkedEntityId { get; }
+        string? LinkedEntityType { get; }
         string? UserName { get; }
         bool IsAuthenticated { get; }
         Task<bool> HasPermissionAsync(string permission);

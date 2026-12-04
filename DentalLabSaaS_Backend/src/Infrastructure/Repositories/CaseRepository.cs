@@ -14,6 +14,23 @@ namespace Infrastructure.Repositories
     {
         public CaseRepository(ApplicationDbContext context) : base(context) { }
 
+        public async Task<int> GetNextCaseSequenceAsync(int labId, int year)
+        {
+            // Soft-deleted rows still occupy their unique CaseNumber, so ignore the
+            // global soft-delete filter and continue from the highest existing suffix.
+            var prefix = $"LAB{labId:D3}-{year}-";
+            var numbers = await _dbSet
+                .IgnoreQueryFilters()
+                .Where(c => c.LabID == labId && c.CaseNumber.StartsWith(prefix))
+                .Select(c => c.CaseNumber)
+                .ToListAsync();
+
+            return numbers
+                .Select(number => int.TryParse(number.Substring(prefix.Length), out var sequence) ? sequence : 0)
+                .DefaultIfEmpty(0)
+                .Max() + 1;
+        }
+
         public async Task<Case?> GetByCaseNumberAsync(int labId, string caseNumber)
         {
             return await _dbSet

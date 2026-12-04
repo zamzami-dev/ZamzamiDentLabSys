@@ -20,6 +20,8 @@ namespace Application.DTOs
         public decimal TotalPrice { get; set; }
         public decimal TotalCost { get; set; }
         public decimal ProfitMargin { get; set; }
+        public int? CaseRequestID { get; set; }
+        public string? RequestNumber { get; set; }
         public List<CaseItemDto> Items { get; set; } = new();
         public List<CaseStepDto> Steps { get; set; } = new();
     }
@@ -46,6 +48,8 @@ namespace Application.DTOs
         public int? DurationMinutes { get; set; }
         public decimal LaborCost { get; set; }
         public bool? QCPassed { get; set; }
+        public bool IsQCStage { get; set; }
+        public string? Remarks { get; set; }
     }
 
     public class CreateCaseCommand

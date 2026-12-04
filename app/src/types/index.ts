@@ -23,6 +23,9 @@ export interface CaseStep {
   technician: string;
   startedAt?: string;
   completedAt?: string;
+  isQcStage?: boolean;
+  qcPassed?: boolean | null;
+  remarks?: string;
 }
 
 export type CaseStatus = 'received' | 'inProgress' | 'onHold' | 'qc' | 'completed' | 'delivered' | 'cancelled';

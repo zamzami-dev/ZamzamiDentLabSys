@@ -31,6 +31,9 @@ namespace Infrastructure.Persistence
         public DbSet<ProductCategory> ProductCategories { get; set; } = null!;
         public DbSet<Case> Cases { get; set; } = null!;
         public DbSet<CaseItem> CaseItems { get; set; } = null!;
+        public DbSet<CaseRequest> CaseRequests { get; set; } = null!;
+        public DbSet<CaseRequestItem> CaseRequestItems { get; set; } = null!;
+        public DbSet<CaseRequestAttachment> CaseRequestAttachments { get; set; } = null!;
         public DbSet<Technician> Technicians { get; set; } = null!;
         public DbSet<CaseStep> CaseSteps { get; set; } = null!;
         public DbSet<WorkStageType> WorkStageTypes { get; set; } = null!;

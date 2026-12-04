@@ -2,6 +2,11 @@ import api from './client';
 import type {
   CaseDto,
   CaseListDto,
+  CaseRequestAcceptResultDto,
+  CaseRequestAttachmentDto,
+  CaseRequestDto,
+  CaseRequestListDto,
+  CaseRequestPayload,
   ClinicDto,
   ClinicPayload,
   CreateCasePayload,
@@ -16,6 +21,7 @@ import type {
   LabSettingsPayload,
   LoginRequest,
   LoginResponse,
+  LookupItemDto,
   MaterialDto,
   MaterialPayload,
   MovementPayload,
@@ -32,10 +38,12 @@ import type {
   RevenueReportDto,
   RoleDto,
   RolePayload,
+  ShadeDto,
   StockAlertDto,
   SupplierLookupDto,
   TechnicianDto,
   TechnicianPayload,
+  UpdateCaseStepPayload,
   UpdateUserPayload,
   UserListDto,
   WorkStageDto,
@@ -59,7 +67,39 @@ export const casesService = {
   create: (payload: CreateCasePayload) => data(api.post<number>('/Cases', payload)),
   updateStatus: (id: number, status: number, remarks?: string) =>
     data(api.put<boolean>(`/Cases/${id}/status`, { status, remarks })),
+  updateStep: (caseId: number, stepId: number, payload: UpdateCaseStepPayload) =>
+    data(api.put<boolean>(`/Cases/${caseId}/steps/${stepId}`, payload)),
   delete: (id: number) => data(api.delete<boolean>(`/Cases/${id}`)),
+};
+
+export const caseRequestsService = {
+  list: (params: { status?: number; search?: string; page?: number; pageSize?: number } = {}) =>
+    data(api.get<PaginatedList<CaseRequestListDto>>('/CaseRequests', { params })),
+  getById: (id: number) => data(api.get<CaseRequestDto>(`/CaseRequests/${id}`)),
+  create: (payload: CaseRequestPayload) => data(api.post<number>('/CaseRequests', payload)),
+  update: (id: number, payload: CaseRequestPayload) =>
+    data(api.put<boolean>(`/CaseRequests/${id}`, payload)),
+  accept: (id: number) => data(api.post<CaseRequestAcceptResultDto>(`/CaseRequests/${id}/accept`)),
+  reject: (id: number, reason: string) =>
+    data(api.post<boolean>(`/CaseRequests/${id}/reject`, { reason })),
+  cancel: (id: number) => data(api.post<boolean>(`/CaseRequests/${id}/cancel`)),
+  uploadAttachment: (id: number, file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return data(
+      api.post<CaseRequestAttachmentDto>(`/CaseRequests/${id}/attachments`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }),
+    );
+  },
+  deleteAttachment: (id: number, attachmentId: number) =>
+    data(api.delete<boolean>(`/CaseRequests/${id}/attachments/${attachmentId}`)),
+};
+
+export const lookupsService = {
+  shades: () => data(api.get<ShadeDto[]>('/lookups/shades')),
+  priorities: () => data(api.get<LookupItemDto[]>('/lookups/priorities')),
+  impressionTypes: () => data(api.get<string[]>('/lookups/impression-types')),
 };
 
 export const clinicsService = {

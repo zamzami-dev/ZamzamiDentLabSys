@@ -49,6 +49,11 @@ namespace Infrastructure.Services
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
             };
 
+            if (user.LinkedEntityID.HasValue)
+                claims.Add(new Claim("LinkedEntityID", user.LinkedEntityID.Value.ToString()));
+            if (!string.IsNullOrWhiteSpace(user.LinkedEntityType))
+                claims.Add(new Claim("LinkedEntityType", user.LinkedEntityType));
+
             foreach (var permission in permissions.Distinct())
             {
                 if (!string.IsNullOrWhiteSpace(permission))

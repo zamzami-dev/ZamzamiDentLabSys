@@ -15,6 +15,7 @@ namespace Infrastructure.Repositories
         public ILabRepository Labs { get; }
         public IUserRepository Users { get; }
         public ICaseRepository Cases { get; }
+        public ICaseRequestRepository CaseRequests { get; }
         public IClinicRepository Clinics { get; }
         public IInvoiceRepository Invoices { get; }
         public IMaterialRepository Materials { get; }
@@ -26,6 +27,7 @@ namespace Infrastructure.Repositories
             Labs = new LabRepository(context);
             Users = new UserRepository(context);
             Cases = new CaseRepository(context);
+            CaseRequests = new CaseRequestRepository(context);
             Clinics = new ClinicRepository(context);
             Invoices = new InvoiceRepository(context);
             Materials = new MaterialRepository(context);

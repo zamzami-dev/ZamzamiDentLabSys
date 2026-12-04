@@ -7,6 +7,7 @@ import { isAdmin } from '@/auth/access';
 import {
   LayoutDashboard,
   Briefcase,
+  ClipboardList,
   Building2,
   Stethoscope,
   Users,
@@ -34,6 +35,7 @@ interface AppSidebarProps {
 const navItems = [
   { path: '/', icon: LayoutDashboard, labelKey: 'nav.dashboard' },
   { path: '/cases', icon: Briefcase, labelKey: 'nav.cases' },
+  { path: '/requests', icon: ClipboardList, labelKey: 'nav.requests' },
   { path: '/clinics', icon: Building2, labelKey: 'nav.clinics' },
   { path: '/dentists', icon: Stethoscope, labelKey: 'nav.dentists' },
   { path: '/patients', icon: Users, labelKey: 'nav.patients' },

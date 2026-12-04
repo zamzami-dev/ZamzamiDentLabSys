@@ -25,6 +25,8 @@ export interface UserDto {
   roleName: string;
   labID: number;
   labName: string;
+  linkedEntityID?: number | null;
+  linkedEntityType?: string | null;
   permissions: string[];
 }
 
@@ -69,6 +71,8 @@ export interface CaseStepDto {
   durationMinutes?: number | null;
   laborCost: number;
   qcPassed?: boolean | null;
+  isQCStage: boolean;
+  remarks?: string | null;
 }
 
 export interface CaseDto {
@@ -86,6 +90,8 @@ export interface CaseDto {
   totalPrice: number;
   totalCost: number;
   profitMargin: number;
+  caseRequestID?: number | null;
+  requestNumber?: string | null;
   items: CaseItemDto[];
   steps: CaseStepDto[];
 }
@@ -517,4 +523,120 @@ export interface PermissionDto {
 export interface PermissionGroupDto {
   module: string;
   permissions: PermissionDto[];
+}
+
+// ---- Case requests (طلب) ----
+
+export interface CaseRequestListDto {
+  caseRequestID: number;
+  requestNumber: string;
+  clinicName: string;
+  dentistName: string;
+  patientName?: string | null;
+  productName?: string | null;
+  status: string;
+  priority: string;
+  dueDate: string;
+  submittedAt: string;
+  itemCount: number;
+  attachmentCount: number;
+  rejectionReason?: string | null;
+  caseID?: number | null;
+  caseNumber?: string | null;
+}
+
+export interface CaseRequestItemDto {
+  caseRequestItemID: number;
+  productID: number;
+  productName: string;
+  toothNumbers: string;
+  shadeID?: number | null;
+  shadeCode?: string | null;
+  shadeNote?: string | null;
+  quantity: number;
+  unitPrice?: number | null;
+  lineTotal?: number | null;
+  notes?: string | null;
+}
+
+export interface CaseRequestAttachmentDto {
+  attachmentID: number;
+  fileName: string;
+  contentType: string;
+  fileSize: number;
+  url: string;
+  createdAt: string;
+}
+
+export interface CaseRequestDto {
+  caseRequestID: number;
+  requestNumber: string;
+  clinicID: number;
+  clinicName: string;
+  dentistID: number;
+  dentistName: string;
+  patientID?: number | null;
+  patientName?: string | null;
+  requestedByName: string;
+  submittedAt: string;
+  dueDate: string;
+  priority: string;
+  impressionType?: string | null;
+  clinicalNotes?: string | null;
+  specialInstructions?: string | null;
+  status: string;
+  rejectionReason?: string | null;
+  reviewedByName?: string | null;
+  reviewedAt?: string | null;
+  caseID?: number | null;
+  caseNumber?: string | null;
+  items: CaseRequestItemDto[];
+  attachments: CaseRequestAttachmentDto[];
+}
+
+export interface CaseRequestItemPayload {
+  productID: number;
+  toothNumbers: string;
+  shadeID?: number | null;
+  shadeNote?: string | null;
+  quantity: number;
+  unitPrice?: number | null;
+  notes?: string | null;
+}
+
+export interface CaseRequestPayload {
+  clinicID?: number | null;
+  dentistID?: number | null;
+  patientID?: number | null;
+  patientNameFree?: string | null;
+  dueDate: string;
+  priority: number;
+  impressionType?: string | null;
+  clinicalNotes?: string | null;
+  specialInstructions?: string | null;
+  items: CaseRequestItemPayload[];
+}
+
+export interface CaseRequestAcceptResultDto {
+  caseID: number;
+  caseNumber: string;
+}
+
+export interface ShadeDto {
+  shadeID: number;
+  system: string;
+  shadeCode: string;
+  description?: string | null;
+}
+
+export interface LookupItemDto {
+  value: number;
+  label: string;
+}
+
+export interface UpdateCaseStepPayload {
+  status: number;
+  technicianID?: number | null;
+  remarks?: string | null;
+  qcPassed?: boolean | null;
 }

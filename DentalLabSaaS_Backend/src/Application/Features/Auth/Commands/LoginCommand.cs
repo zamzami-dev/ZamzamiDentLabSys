@@ -55,6 +55,8 @@ namespace Application.Features.Auth.Commands
                     RoleName = user.Role?.Name ?? string.Empty,
                     LabID = user.LabID,
                     LabName = user.Lab?.LabName ?? "",
+                    LinkedEntityID = user.LinkedEntityID,
+                    LinkedEntityType = user.LinkedEntityType,
                     Permissions = permissions
                 }
             };

@@ -16,6 +16,9 @@ namespace Application.Common.Interfaces
         DbSet<ProductCategory> ProductCategories { get; set; }
         DbSet<Case> Cases { get; set; }
         DbSet<CaseItem> CaseItems { get; set; }
+        DbSet<CaseRequest> CaseRequests { get; set; }
+        DbSet<CaseRequestItem> CaseRequestItems { get; set; }
+        DbSet<CaseRequestAttachment> CaseRequestAttachments { get; set; }
         DbSet<Technician> Technicians { get; set; }
         DbSet<CaseStep> CaseSteps { get; set; }
         DbSet<WorkStageType> WorkStageTypes { get; set; }

@@ -1,3 +1,4 @@
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Cases.Commands;
 using Application.Features.Cases.Queries;
@@ -62,6 +63,21 @@ namespace API.Controllers
         {
             // Note: The command record creates a new instance with the route id
             var result = await _mediator.Send(new Application.Features.Cases.Commands.UpdateCaseStatusCommand(id, command.Status, command.Remarks));
+            return Ok(result);
+        }
+
+        [HttpPut("{id}/steps/{stepId}")]
+        [Authorize(Roles = "LabAdmin,Technician,Receptionist")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> UpdateStep(int id, int stepId, [FromBody] UpdateCaseStepCommandData data)
+        {
+            var result = await _mediator.Send(new UpdateCaseStepCommand(
+                id,
+                stepId,
+                (StepStatus)data.Status,
+                data.TechnicianID,
+                data.Remarks,
+                data.QCPassed));
             return Ok(result);
         }
 

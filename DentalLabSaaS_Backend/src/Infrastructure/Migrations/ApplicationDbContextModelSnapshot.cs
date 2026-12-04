@@ -230,6 +230,212 @@ namespace Infrastructure.Migrations
                     b.ToTable("CaseItems", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.CaseRequest", b =>
+                {
+                    b.Property<int>("CaseRequestID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CaseRequestID"));
+
+                    b.Property<int?>("CaseID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClinicID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ClinicalNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DentistID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ImpressionType")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PatientID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PatientNameFree")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("RequestNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int>("RequestedByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReviewedByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SpecialInstructions")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CaseRequestID");
+
+                    b.HasIndex("CaseID");
+
+                    b.HasIndex("ClinicID");
+
+                    b.HasIndex("PatientID");
+
+                    b.HasIndex("RequestedByUserID");
+
+                    b.HasIndex("ReviewedByUserID");
+
+                    b.HasIndex("DentistID", "Status");
+
+                    b.HasIndex("LabID", "RequestNumber")
+                        .IsUnique();
+
+                    b.HasIndex("LabID", "Status", "SubmittedAt");
+
+                    b.ToTable("CaseRequests", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseRequestAttachment", b =>
+                {
+                    b.Property<int>("AttachmentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AttachmentID"));
+
+                    b.Property<int>("CaseRequestID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("AttachmentID");
+
+                    b.HasIndex("CaseRequestID");
+
+                    b.ToTable("CaseRequestAttachments", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseRequestItem", b =>
+                {
+                    b.Property<int>("CaseRequestItemID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CaseRequestItemID"));
+
+                    b.Property<int>("CaseRequestID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("Quantity")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int?>("ShadeID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ShadeNote")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte>("SortOrder")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("ToothNumbers")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal?>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CaseRequestItemID");
+
+                    b.HasIndex("CaseRequestID");
+
+                    b.HasIndex("ProductID");
+
+                    b.HasIndex("ShadeID");
+
+                    b.ToTable("CaseRequestItems", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.CaseStep", b =>
                 {
                     b.Property<int>("StepID")
@@ -607,7 +813,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("LineTotal")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18, 2)");
 
@@ -1781,6 +1986,99 @@ namespace Infrastructure.Migrations
                     b.Navigation("Shade");
                 });
 
+            modelBuilder.Entity("Domain.Entities.CaseRequest", b =>
+                {
+                    b.HasOne("Domain.Entities.Case", "Case")
+                        .WithMany()
+                        .HasForeignKey("CaseID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Domain.Entities.Clinic", "Clinic")
+                        .WithMany()
+                        .HasForeignKey("ClinicID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Dentist", "Dentist")
+                        .WithMany()
+                        .HasForeignKey("DentistID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Domain.Entities.User", "RequestedByUser")
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Case");
+
+                    b.Navigation("Clinic");
+
+                    b.Navigation("Dentist");
+
+                    b.Navigation("Lab");
+
+                    b.Navigation("Patient");
+
+                    b.Navigation("RequestedByUser");
+
+                    b.Navigation("ReviewedByUser");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseRequestAttachment", b =>
+                {
+                    b.HasOne("Domain.Entities.CaseRequest", "CaseRequest")
+                        .WithMany("Attachments")
+                        .HasForeignKey("CaseRequestID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CaseRequest");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseRequestItem", b =>
+                {
+                    b.HasOne("Domain.Entities.CaseRequest", "CaseRequest")
+                        .WithMany("Items")
+                        .HasForeignKey("CaseRequestID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ShadeGuide", "Shade")
+                        .WithMany()
+                        .HasForeignKey("ShadeID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("CaseRequest");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("Shade");
+                });
+
             modelBuilder.Entity("Domain.Entities.CaseStep", b =>
                 {
                     b.HasOne("Domain.Entities.Case", "Case")
@@ -2253,6 +2551,13 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.CaseItem", b =>
                 {
                     b.Navigation("CaseSteps");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseRequest", b =>
+                {
+                    b.Navigation("Attachments");
+
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Domain.Entities.Clinic", b =>
