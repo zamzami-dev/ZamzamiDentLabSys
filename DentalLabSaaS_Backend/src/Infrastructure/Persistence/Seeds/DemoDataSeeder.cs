@@ -23,6 +23,8 @@ namespace Infrastructure.Persistence.Seeds
                 await EnsureRolePermissionsAsync(context);
                 await EnsureShadesAsync(context);
                 await EnsureUnitsAsync(context);
+                await EnsureCashAccountsAsync(context);
+                await MigratePaymentsToCashAsync(context);
                 await EnsureClinicBalancesAsync(context);
                 await EnsurePortalUsersAsync(context);
                 return; // Never seed an already-used database.
@@ -327,6 +329,8 @@ namespace Infrastructure.Persistence.Seeds
             // early-return path above; here we ensure they exist before demo requests.
             await EnsureShadesAsync(context);
             await EnsurePortalUsersAsync(context);
+            await EnsureCashAccountsAsync(context);
+            await MigratePaymentsToCashAsync(context);
             await SeedCaseRequestsAsync(context, lab, clinics, dentists, patients, products, cases, users);
         }
 
@@ -766,6 +770,119 @@ namespace Infrastructure.Persistence.Seeds
                 clinic.BalanceDue = invoices
                     .Where(i => i.ClinicID == clinic.ClinicID)
                     .Sum(i => i.Balance);
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Ensures every lab has the default "Main Cash" and "Main Bank" accounts. The cash
+        /// ledger derives balances from these accounts, so they must exist before any payment
+        /// can be mirrored into it.
+        /// </summary>
+        public static async Task EnsureCashAccountsAsync(ApplicationDbContext context)
+        {
+            var labs = await context.Labs.Where(l => !l.IsDeleted).ToListAsync();
+            var labIdsWithAccounts = await context.CashAccounts
+                .Select(a => a.LabID)
+                .Distinct()
+                .ToListAsync();
+
+            foreach (var lab in labs)
+            {
+                if (labIdsWithAccounts.Contains(lab.LabID)) continue;
+
+                context.CashAccounts.AddRange(
+                    new CashAccount
+                    {
+                        LabID = lab.LabID,
+                        Name = "Main Cash",
+                        Type = CashAccountType.Cash,
+                        OpeningBalance = 0,
+                        IsActive = true
+                    },
+                    new CashAccount
+                    {
+                        LabID = lab.LabID,
+                        Name = "Main Bank",
+                        Type = CashAccountType.Bank,
+                        OpeningBalance = 0,
+                        IsActive = true
+                    });
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Backfills the cash ledger for payments created before the ledger existed. Each legacy
+        /// payment is mirrored exactly once: cash methods map to the lab's cash account and every
+        /// other method maps to the bank account. Idempotent via (SourceType = "Payment", SourceID).
+        /// </summary>
+        public static async Task MigratePaymentsToCashAsync(ApplicationDbContext context)
+        {
+            await EnsureCashAccountsAsync(context);
+
+            var accounts = await context.CashAccounts
+                .Where(a => !a.IsDeleted)
+                .ToListAsync();
+            if (accounts.Count == 0) return;
+
+            var invoices = await context.Invoices
+                .Select(i => new { i.InvoiceID, i.ClinicID })
+                .ToListAsync();
+            var invoiceClinic = invoices.ToDictionary(i => i.InvoiceID, i => i.ClinicID);
+
+            var clinicNames = await context.Clinics
+                .Select(c => new { c.ClinicID, c.ClinicName })
+                .ToDictionaryAsync(c => c.ClinicID, c => c.ClinicName);
+
+            var migratedPaymentIds = await context.CashTransactions
+                .Where(t => t.SourceType == "Payment" && t.SourceID != null)
+                .Select(t => t.SourceID!.Value)
+                .ToListAsync();
+            var migrated = migratedPaymentIds.ToHashSet();
+
+            var payments = await context.Payments.ToListAsync();
+            foreach (var payment in payments)
+            {
+                var labAccounts = accounts.Where(a => a.LabID == payment.LabID).ToList();
+                if (labAccounts.Count == 0) continue;
+
+                var account = payment.Method == PaymentMethod.Cash
+                    ? labAccounts.FirstOrDefault(a => a.Type == CashAccountType.Cash) ?? labAccounts.First()
+                    : labAccounts.FirstOrDefault(a => a.Type == CashAccountType.Bank) ?? labAccounts.First();
+
+                if (payment.CashAccountID != account.CashAccountID)
+                    payment.CashAccountID = account.CashAccountID;
+
+                if (migrated.Contains(payment.PaymentID)) continue;
+
+                int? clinicId = payment.InvoiceID.HasValue && invoiceClinic.TryGetValue(payment.InvoiceID.Value, out var cid)
+                    ? cid
+                    : null;
+                string? clinicName = clinicId.HasValue && clinicNames.TryGetValue(clinicId.Value, out var name)
+                    ? name
+                    : null;
+
+                context.CashTransactions.Add(new CashTransaction
+                {
+                    LabID = payment.LabID,
+                    CashAccountID = account.CashAccountID,
+                    TransactionDate = payment.PaymentDate,
+                    Direction = CashDirection.In,
+                    Amount = payment.Amount,
+                    Category = CashTransactionCategory.InvoicePayment,
+                    PartyType = clinicId.HasValue ? PartyType.Clinic : null,
+                    PartyID = clinicId,
+                    PartyName = clinicName,
+                    Reference = payment.Reference,
+                    Description = "Migrated payment",
+                    SourceType = "Payment",
+                    SourceID = payment.PaymentID,
+                    CreatedByUserID = payment.ReceivedByUserID
+                });
+                migrated.Add(payment.PaymentID);
+            }
 
             await context.SaveChangesAsync();
         }

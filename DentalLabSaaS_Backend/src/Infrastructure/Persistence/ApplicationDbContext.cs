@@ -45,7 +45,16 @@ namespace Infrastructure.Persistence
         public DbSet<PurchaseItem> PurchaseItems { get; set; } = null!;
         public DbSet<Invoice> Invoices { get; set; } = null!;
         public DbSet<InvoiceLine> InvoiceLines { get; set; } = null!;
-        public DbSet<Payment> Payments { get; set; } = null!;
+public DbSet<Payment> Payments { get; set; } = null!;
+        public DbSet<CashAccount> CashAccounts { get; set; } = null!;
+        public DbSet<CashTransaction> CashTransactions { get; set; } = null!;
+        public DbSet<DocumentSequence> DocumentSequences { get; set; } = null!;
+        public DbSet<ExpenseCategory> ExpenseCategories { get; set; } = null!;
+        public DbSet<Expense> Expenses { get; set; } = null!;
+        public DbSet<SalaryPayment> SalaryPayments { get; set; } = null!;
+        public DbSet<Custody> Custodies { get; set; } = null!;
+        public DbSet<CustodySettlement> CustodySettlements { get; set; } = null!;
+        public DbSet<PurchasePayment> PurchasePayments { get; set; } = null!;
         public DbSet<Notification> Notifications { get; set; } = null!;
         public DbSet<ShadeGuide> ShadeGuides { get; set; } = null!;
         public DbSet<ReworkRequest> ReworkRequests { get; set; } = null!;

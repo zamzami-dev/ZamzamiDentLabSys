@@ -82,5 +82,6 @@ namespace Application.DTOs
         public PaymentMethod Method { get; set; } = PaymentMethod.Cash;
         public string? Reference { get; set; }
         public string? Notes { get; set; }
+        public int? CashAccountID { get; set; }
     }
 }

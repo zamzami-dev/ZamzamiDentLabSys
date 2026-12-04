@@ -427,6 +427,103 @@ export interface PaymentListDto {
   notes?: string | null;
 }
 
+export interface CashAccountDto {
+  cashAccountID: number;
+  name: string;
+  type: string;
+  openingBalance: number;
+  currentBalance: number;
+  isActive: boolean;
+  transactionCount: number;
+}
+
+export interface CashTransactionDto {
+  cashTransactionID: number;
+  cashAccountID: number;
+  cashAccountName: string;
+  transactionDate: string;
+  direction: string;
+  amount: number;
+  category: string;
+  partyType?: string | null;
+  partyID?: number | null;
+  partyName?: string | null;
+  reference?: string | null;
+  description?: string | null;
+  sourceType?: string | null;
+  sourceID?: number | null;
+  transferGroupID?: string | null;
+  createdByUserID?: number | null;
+  createdByUserName?: string | null;
+}
+
+export interface CashSummaryDto {
+  totalCash: number;
+  totalBank: number;
+  total: number;
+  accounts: CashAccountDto[];
+}
+
+export interface CreateCashAccountPayload {
+  name: string;
+  type: CashAccountType;
+  openingBalance: number;
+  isActive?: boolean;
+}
+
+export interface CreateCashAccountDto {
+  cashAccountID: number;
+  name: string;
+  type: string;
+  openingBalance: number;
+  currentBalance: number;
+  isActive: boolean;
+}
+
+export interface UpdateCashAccountCommandData {
+  CashAccountID: number;
+  Name: string;
+  Type: string;
+  OpeningBalance: number;
+  IsActive: boolean;
+}
+
+export interface CreateTransferPayload {
+  fromCashAccountID: number;
+  toCashAccountID: number;
+  amount: number;
+  date?: string | null;
+  description?: string | null;
+  reference?: string | null;
+}
+
+export interface TransferGroupDto {
+  transferGroupID: string;
+  fromAccountName: string;
+  toAccountName: string;
+  amount: number;
+  directionFrom: string;
+  directionTo: string;
+}
+
+export interface CashSummaryReportDto {
+  totalCash: number;
+  totalBank: number;
+  total: number;
+  accountCount: number;
+}
+
+export interface CashTransactionFormValues {
+  cashAccountID: number;
+  direction: CashDirection;
+  amount: number;
+  category: CashTransactionCategory;
+  partyType?: PartyType;
+  partyID?: number | null;
+  reference?: string | null;
+  description?: string | null;
+}
+
 export interface TechnicianDto {
   technicianID: number;
   firstName: string;
@@ -704,9 +801,59 @@ export interface LookupItemDto {
   label: string;
 }
 
+export type CashDirection = 'In' | 'Out';
+export type CashTransactionCategory = 'InvoicePayment' | 'PurchasePayment' | 'Expense' | 'Salary' | 'ReceiptVoucher' | 'PaymentVoucher' | 'CustodyOut' | 'CustodyReturn' | 'Transfer' | 'Adjustment';
+export type PartyType = 'Clinic' | 'Supplier' | 'Employee' | 'Other';
+
+export type CashAccountType = 'Cash' | 'Bank';
+
+export interface UpdateCashAccountCommandData {
+  CashAccountID: number;
+  Name: string;
+  Type: string;
+  OpeningBalance: number;
+  IsActive: boolean;
+}
+
 export interface UpdateCaseStepPayload {
   status: number;
   technicianID?: number | null;
   remarks?: string | null;
   qcPassed?: boolean | null;
+}
+
+export interface ExpenseDto {
+  expenseID: number;
+  reference: string;
+  amount: number;
+  date: string;
+  categoryName: string;
+  status: string;
+  supplierName: string;
+  currentBalance: number;
+}
+
+export interface SalaryPaymentDto {
+  salaryPaymentID: number;
+  paymentType: string;
+  periodYear: number;
+  periodMonth: number;
+  basicSalary: number;
+  allowances: number;
+  deductions: number;
+  netAmount: number;
+  paymentDate: string;
+  status: string;
+  notes: string;
+}
+
+export interface VoucherDto {
+  voucherID: number;
+  type: string;
+  amount: number;
+  reference?: string | null;
+  description?: string | null;
+  notes?: string | null;
+  voucherDate: string;
+  status: string;
 }

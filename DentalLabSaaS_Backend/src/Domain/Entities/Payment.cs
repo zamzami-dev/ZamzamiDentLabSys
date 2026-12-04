@@ -21,10 +21,12 @@ namespace Domain.Entities
         public string? Reference { get; set; }
         public string? Notes { get; set; }
         public int? ReceivedByUserID { get; set; }
+        public int? CashAccountID { get; set; }
 
         // Navigation Properties
         public Lab Lab { get; set; } = null!;
         public Invoice? Invoice { get; set; } = null!;
         public User? ReceivedByUser { get; set; }
+        public CashAccount? CashAccount { get; set; }
     }
 }

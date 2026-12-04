@@ -1,0 +1,91 @@
+using Application.Common.Exceptions;
+using Application.DTOs;
+using Domain.Entities;
+using Domain.Enums;
+using Domain.Interfaces.Repositories;
+using MediatR;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Application.Features.Expenses.Commands
+{
+    public record CreateExpenseCommandData
+    {
+        public string Reference { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public int ExpenseCategoryID { get; set; }
+        public int? SupplierID { get; set; }
+        public int LabID { get; set; }
+        public decimal CashAccountID { get; set; }
+        public string? Notes { get; set; }
+        public DateTime ExpenseDate { get; set; } = DateTime.UtcNow;
+    }
+
+    public record CreateExpenseCommand(CreateExpenseCommandData Data) : IRequest<int>;
+
+    public class CreateExpenseCommandHandler : IRequestHandler<CreateExpenseCommand, int>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public CreateExpenseCommandHandler(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<int> Handle(CreateExpenseCommand request, CancellationToken cancellationToken)
+        {
+            var data = request.Data;
+
+            var category = await _unitOfWork.Repository<ExpenseCategory>().GetByIdAsync(data.ExpenseCategoryID);
+            if (category == null) throw new NotFoundException(nameof(ExpenseCategory), data.ExpenseCategoryID);
+
+            var lab = await _unitOfWork.Repository<Lab>().GetByIdAsync(data.LabID);
+            if (lab == null) throw new NotFoundException(nameof(Lab), data.LabID);
+
+            var expense = new Expense
+            {
+                LabID = data.LabID,
+                ExpenseCategoryID = data.ExpenseCategoryID,
+                Amount = data.Amount,
+                Reference = data.Reference,
+                ExpenseDate = data.ExpenseDate,
+                Status = ExpenseStatus.Pending,
+                SupplierID = data.SupplierID,
+                CashAccountID = data.CashAccountID,
+                Notes = data.Notes
+            };
+
+            await _unitOfWork.Repository<Expense>().AddAsync(expense);
+            await _unitOfWork.SaveChangesAsync();
+
+            // Create corresponding cash transaction
+            var cashAccount = await _unitOfWork.Repository<CashAccount>().GetByIdAsync((int)data.CashAccountID);
+            if (cashAccount != null)
+            {
+                var transaction = new CashTransaction
+                {
+                    LabID = data.LabID,
+                    CashAccountID = (int)data.CashAccountID,
+                    TransactionDate = data.ExpenseDate,
+                    Direction = CashDirection.Out,
+                    Amount = data.Amount,
+                    Category = CashTransactionCategory.Expense,
+                    PartyType = category.Type.ToString().Contains("Rent") ? PartyType.Supplier : PartyType.Other,
+                    PartyID = data.SupplierID,
+                    PartyName = data.SupplierID.HasValue ? (await _unitOfWork.Repository<Supplier>().GetByIdAsync(data.SupplierID.Value))?.SupplierName ?? "" : "",
+                    Reference = data.Reference,
+                    Description = "Expense payment",
+                    SourceType = "Expense",
+                    SourceID = expense.ExpenseID,
+                    CreatedByUserID = 1 // TODO: Get from current user
+                };
+
+                await _unitOfWork.Repository<CashTransaction>().AddAsync(transaction);
+                await _unitOfWork.SaveChangesAsync();
+            }
+
+            return expense.ExpenseID;
+        }
+    }
+}

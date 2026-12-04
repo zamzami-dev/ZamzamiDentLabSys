@@ -14,6 +14,7 @@ import type {
   DashboardReportDto,
   DentistDto,
   DentistPayload,
+  ExpenseDto,
   InvoiceDto,
   InvoiceListDto,
   InvoicePayload,
@@ -41,6 +42,7 @@ import type {
   RevenueReportDto,
   RoleDto,
   RolePayload,
+  SalaryPaymentDto,
   ShadeDto,
   StockAlertDto,
   SupplierDto,
@@ -53,8 +55,20 @@ import type {
   UnitPayload,
   UpdateUserPayload,
   UserListDto,
+  VoucherDto,
   WorkStageDto,
   WorkStagePayload,
+  CashAccountDto,
+  CashTransactionDto,
+  CashSummaryDto,
+  CreateCashAccountPayload,
+  CreateTransferPayload,
+  TransferGroupDto,
+  CashAccountType,
+  CashDirection,
+  CashTransactionCategory,
+  PartyType,
+  UpdateCashAccountCommandData,
 } from './types';
 
 function data<T>(promise: Promise<{ data: T }>): Promise<T> {
@@ -225,6 +239,52 @@ export const invoicesService = {
 export const paymentsService = {
   list: (labId: number, invoiceId?: number, search?: string) =>
     data(api.get<PaymentListDto[]>('/Payments', { params: { labId, invoiceId, search } })),
+};
+
+export const cashService = {
+  accounts: (labId: number, activeOnly = false) =>
+    data(api.get<CashAccountDto[]>('/Cash/accounts', { params: { labId, activeOnly } })),
+  createAccount: (payload: CreateCashAccountPayload) =>
+    data(api.post<number>('/Cash/accounts', payload)),
+  updateAccount: (id: number, payload: UpdateCashAccountCommandData) =>
+    data(api.put<boolean>(`/Cash/accounts/${id}`, payload)),
+  deleteAccount: (id: number) => data(api.delete<boolean>(`/Cash/accounts/${id}`)),
+  transactions: (labId: number, params: {
+    accountId?: number;
+    category?: string;
+    from?: string;
+    to?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+  } = {}) =>
+    data(api.get<PaginatedList<CashTransactionDto>>('/Cash/transactions', { params: { labId, ...params } })),
+  createTransfer: (payload: CreateTransferPayload) =>
+    data(api.post<TransferGroupDto>('/Cash/transfers', payload)),
+  summary: (labId: number) => data(api.get<CashSummaryDto>('/Cash/summary', { params: { labId } })),
+};
+
+export const expensesService = {
+  list: (labId: number, params: { categoryId?: number; search?: string; page?: number; pageSize?: number } = {}) =>
+    data(api.get<PaginatedList<ExpenseDto>>('/Expenses', { params: { labId, ...params } })),
+  create: (payload: { reference: string; amount: number; categoryId: number; labId: number }) =>
+    data(api.post<number>('/Expenses', payload)),
+};
+
+export const salariesService = {
+  list: (labId: number, params: { employeeId?: number; search?: string; page?: number; pageSize?: number } = {}) =>
+    data(api.get<PaginatedList<SalaryPaymentDto>>('/Salaries', { params: { labId, ...params } })),
+  create: (payload: { employeeID: number; paymentType: string; periodYear: number; periodMonth: number; basicSalary: number; allowances: number; deductions: number; netAmount: number; paymentDate: string; labId: number }) =>
+    data(api.post<number>('/Salaries', payload)),
+};
+
+export const vouchersService = {
+  list: (labId: number, params: { type?: string; status?: string; search?: string; page?: number; pageSize?: number } = {}) =>
+    data(api.get<PaginatedList<VoucherDto>>('/Vouchers', { params: { labId, ...params } })),
+  create: (payload: { type: string; amount: number; reference?: string; description?: string; labId: number }) =>
+    data(api.post<number>('/Vouchers', payload)),
+  post: (voucherID: number) => data(api.post<boolean>(`/Vouchers/${voucherID}/post`)),
+  cancel: (voucherID: number) => data(api.post<boolean>(`/Vouchers/${voucherID}/cancel`)),
 };
 
 export const workStagesService = {

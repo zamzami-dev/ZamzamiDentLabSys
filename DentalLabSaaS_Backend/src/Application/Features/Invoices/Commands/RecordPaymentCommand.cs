@@ -1,11 +1,13 @@
 using Application.Common.Exceptions;
 using Application.Common.Invoicing;
 using Application.DTOs;
+using Application.Features.Cash;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
+using FluentValidation.Results;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -35,6 +37,21 @@ namespace Application.Features.Invoices.Commands
             if (invoice == null || invoice.IsDeleted)
                 throw new NotFoundException(nameof(Invoice), data.InvoiceID);
 
+            if (data.Amount <= 0)
+                throw new ValidationException(new[]
+                {
+                    new ValidationFailure("Amount", "Payment amount must be greater than zero.")
+                });
+            if (data.Amount > invoice.Balance)
+                throw new ValidationException(new[]
+                {
+                    new ValidationFailure("Amount", $"Payment exceeds the outstanding balance ({invoice.Balance}).")
+                });
+
+            var cashAccount = await CashLedger.ResolvePaymentAccountAsync(
+                _unitOfWork, invoice.LabID, data.Method, data.CashAccountID);
+            var clinic = await _unitOfWork.Repository<Clinic>().GetByIdAsync(invoice.ClinicID);
+
             var payment = new Payment
             {
                 LabID = invoice.LabID,
@@ -44,7 +61,8 @@ namespace Application.Features.Invoices.Commands
                 Reference = data.Reference,
                 Notes = data.Notes,
                 ReceivedByUserID = _currentUser.UserId,
-                PaymentDate = _dateTime.Now
+                PaymentDate = _dateTime.Now,
+                CashAccountID = cashAccount.CashAccountID
             };
 
             await _unitOfWork.Repository<Payment>().AddAsync(payment);
@@ -59,6 +77,26 @@ namespace Application.Features.Invoices.Commands
             else if (invoice.AmountPaid > 0)
                 invoice.Status = InvoiceStatus.PartiallyPaid;
 
+            await _unitOfWork.SaveChangesAsync();
+
+            // Mirror the receipt into the single cash ledger.
+            await _unitOfWork.Repository<CashTransaction>().AddAsync(new CashTransaction
+            {
+                LabID = invoice.LabID,
+                CashAccountID = cashAccount.CashAccountID,
+                TransactionDate = payment.PaymentDate,
+                Direction = CashDirection.In,
+                Amount = payment.Amount,
+                Category = CashTransactionCategory.InvoicePayment,
+                PartyType = PartyType.Clinic,
+                PartyID = invoice.ClinicID,
+                PartyName = clinic?.ClinicName,
+                Reference = data.Reference,
+                Description = $"Invoice payment {invoice.InvoiceNumber}",
+                SourceType = "Payment",
+                SourceID = payment.PaymentID,
+                CreatedByUserID = _currentUser.UserId
+            });
             await _unitOfWork.SaveChangesAsync();
 
             await ClinicBalanceCalculator.RecalculateAsync(_unitOfWork, invoice.ClinicID);

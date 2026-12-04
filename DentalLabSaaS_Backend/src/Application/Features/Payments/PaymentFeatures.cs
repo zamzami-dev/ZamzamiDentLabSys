@@ -28,6 +28,9 @@ namespace Application.Features.Payments
 
             var invoices = await _unitOfWork.Invoices.GetByLabAsync(request.LabID);
             var invoiceMap = invoices.ToDictionary(i => i.InvoiceID);
+            var accountNames = (await _unitOfWork.Repository<CashAccount>()
+                .FindAsync(a => a.LabID == request.LabID))
+                .ToDictionary(a => a.CashAccountID, a => a.Name);
 
             if (request.InvoiceID.HasValue)
                 payments = payments.Where(p => p.InvoiceID == request.InvoiceID.Value).ToList();
@@ -45,7 +48,11 @@ namespace Application.Features.Payments
                     Amount = p.Amount,
                     Method = p.Method.ToString(),
                     Reference = p.Reference,
-                    Notes = p.Notes
+                    Notes = p.Notes,
+                    CashAccountID = p.CashAccountID,
+                    CashAccountName = p.CashAccountID.HasValue && accountNames.TryGetValue(p.CashAccountID.Value, out var accountName)
+                        ? accountName
+                        : null
                 };
             });
 

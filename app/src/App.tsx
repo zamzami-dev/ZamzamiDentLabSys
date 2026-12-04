@@ -21,6 +21,7 @@ import Users from '@/pages/Users';
 import Roles from '@/pages/Roles';
 import Permissions from '@/pages/Permissions';
 import Settings from '@/pages/Settings';
+import Cash from '@/pages/Cash';
 
 export default function App() {
   return (
@@ -40,6 +41,7 @@ export default function App() {
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/payments" element={<Payments />} />
+          <Route path="/cash" element={<Cash />} />
           <Route path="/technicians" element={<Technicians />} />
           <Route path="/work-stages" element={<WorkStages />} />
           <Route element={<AdminRoute />}>

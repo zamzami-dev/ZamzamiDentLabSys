@@ -22,6 +22,8 @@ namespace Application.DTOs
         public string Method { get; set; } = string.Empty;
         public string? Reference { get; set; }
         public string? Notes { get; set; }
+        public int? CashAccountID { get; set; }
+        public string? CashAccountName { get; set; }
     }
 
     public class LabSettingsDto

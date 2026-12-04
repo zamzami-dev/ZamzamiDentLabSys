@@ -33,6 +33,10 @@ export type Priority = 'low' | 'normal' | 'high' | 'urgent';
 export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'partial' | 'overdue' | 'cancelled';
 export type PaymentMethod = 'cash' | 'check' | 'bank' | 'card' | 'other';
 
+export type CashDirection = 'In' | 'Out';
+export type CashTransactionCategory = 'InvoicePayment' | 'PurchasePayment' | 'Expense' | 'Salary' | 'ReceiptVoucher' | 'PaymentVoucher' | 'CustodyOut' | 'CustodyReturn' | 'Transfer' | 'Adjustment';
+export type PartyType = 'Clinic' | 'Supplier' | 'Employee' | 'Other';
+
 export interface Clinic {
   id: number;
   name: string;
