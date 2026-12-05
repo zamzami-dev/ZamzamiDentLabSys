@@ -1759,20 +1759,45 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("CreatedByUserID")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("InvoiceNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<int>("LabID")
                         .HasColumnType("int");
 
                     b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("PaymentStatus")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("PurchaseDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("PurchaseNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime?>("ReceivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReceivedByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("SubTotal")
                         .HasPrecision(18, 2)
@@ -1790,11 +1815,13 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("PurchaseID");
 
-                    b.HasIndex("LabID");
-
                     b.HasIndex("SupplierID");
 
-                    b.ToTable("Purchases");
+                    b.HasIndex("LabID", "PurchaseDate");
+
+                    b.HasIndex("LabID", "PurchaseNumber");
+
+                    b.ToTable("Purchases", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.PurchaseItem", b =>
@@ -1806,7 +1833,6 @@ namespace Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PurchaseItemID"));
 
                     b.Property<decimal>("LineTotal")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(22, 7)");
 
@@ -1887,6 +1913,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CashAccountID");
 
                     b.HasIndex("CashTransactionID");
+
+                    b.HasIndex("PurchaseID");
 
                     b.HasIndex("LabID", "PurchaseID");
 
@@ -3204,13 +3232,13 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
                         .HasForeignKey("LabID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.HasOne("Domain.Entities.Supplier", "Supplier")
                         .WithMany("Purchases")
                         .HasForeignKey("SupplierID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Lab");
@@ -3252,6 +3280,12 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
                         .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Purchase", null)
+                        .WithMany("PurchasePayments")
+                        .HasForeignKey("PurchaseID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -3601,6 +3635,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("InventoryMovements");
 
                     b.Navigation("PurchaseItems");
+
+                    b.Navigation("PurchasePayments");
                 });
 
             modelBuilder.Entity("Domain.Entities.ShadeGuide", b =>

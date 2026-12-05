@@ -30,10 +30,9 @@ namespace Domain.Entities
             [Column(TypeName = "decimal(10, 4)")]
             public decimal UnitCost { get; set; }
 
-            // حقل محسوب (محدد للقراءة فقط في الكود لأن قاعدة البيانات تولده تلقائياً)
-            [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-            [Column(TypeName = "decimal(22, 7)")] // الـ Context سيتكفل بالدقة المطلوبة لحاصل الضرب
-            public decimal LineTotal { get; private set; }
+            // إجمالي البند: يُحسب في الكود (Qty × UnitCost)
+            [Column(TypeName = "decimal(22, 7)")]
+            public decimal LineTotal { get; set; }
 
             // --- علاقات الـ Navigation Properties ---
 

@@ -61,9 +61,7 @@ namespace Domain.Enums
     {
         Receipt = 1,
         Payment = 2
-    }
-
-    /// <summary>حالة السند - Voucher status.</summary>
+    }    /// <summary>حالة السند - Voucher status.</summary>
     public enum VoucherStatus
     {
         Draft = 1,

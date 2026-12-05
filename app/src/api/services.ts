@@ -66,6 +66,10 @@ import type {
   TransferGroupDto,
   UpdateCashAccountCommandData,
   ExpenseCategoryDto,
+  PurchaseListItemDto,
+  PurchaseDetailDto,
+  PurchasePaymentDto,
+  SupplierStatementDto,
 } from './types';
 
 function data<T>(promise: Promise<{ data: T }>): Promise<T> {
@@ -190,6 +194,38 @@ export const suppliersService = {
   create: (payload: SupplierPayload) => data(api.post<number>('/Suppliers', payload)),
   update: (id: number, payload: SupplierPayload) => data(api.put<boolean>(`/Suppliers/${id}`, payload)),
   delete: (id: number) => data(api.delete<boolean>(`/Suppliers/${id}`)),
+  statement: (id: number) => data(api.get<SupplierStatementDto>(`/Suppliers/${id}/statement`)),
+};
+
+export const purchasesService = {
+  list: (labId: number, params: { supplierId?: number; status?: string; from?: string; to?: string; search?: string; page?: number; pageSize?: number } = {}) =>
+    data(api.get<PurchaseListItemDto[]>('/Purchases', { params: { labId, ...params } })),
+  getById: (id: number) => data(api.get<PurchaseDetailDto>(`/Purchases/${id}`)),
+  create: (payload: {
+    labID: number;
+    supplierID: number;
+    purchaseDate: string;
+    dueDate?: string;
+    invoiceNumber?: string;
+    taxAmount: number;
+    notes?: string;
+    items: { materialID: number; qty: number; unitCost: number }[];
+  }) => data(api.post<number>('/Purchases', payload)),
+  update: (id: number, payload: {
+    supplierID: number;
+    purchaseDate: string;
+    dueDate?: string;
+    invoiceNumber?: string;
+    taxAmount: number;
+    notes?: string;
+    items: { materialID: number; qty: number; unitCost: number }[];
+  }) => data(api.put<boolean>(`/Purchases/${id}`, payload)),
+  delete: (id: number) => data(api.delete<boolean>(`/Purchases/${id}`)),
+  receive: (id: number) => data(api.post<boolean>(`/Purchases/${id}/receive`)),
+  cancel: (id: number) => data(api.post<boolean>(`/Purchases/${id}/cancel`)),
+  payments: (id: number) => data(api.get<PurchasePaymentDto[]>(`/Purchases/${id}/payments`)),
+  addPayment: (id: number, payload: { amount: number; method: number; reference?: string; cashAccountID: number; paymentDate: string }) =>
+    data(api.post<number>(`/Purchases/${id}/payments`, payload)),
 };
 
 export const inventoryService = {

@@ -25,6 +25,7 @@ import Cash from '@/pages/Cash';
 import Expenses from '@/pages/Expenses';
 import Salaries from '@/pages/Salaries';
 import Vouchers from '@/pages/Vouchers';
+import Purchases from '@/pages/Purchases';
 
 export default function App() {
   return (
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/expenses" element={<Expenses />} />
           <Route path="/salaries" element={<Salaries />} />
           <Route path="/vouchers" element={<Vouchers />} />
+          <Route path="/purchases" element={<Purchases />} />
           <Route path="/cash" element={<Cash />} />
           <Route path="/technicians" element={<Technicians />} />
           <Route path="/work-stages" element={<WorkStages />} />

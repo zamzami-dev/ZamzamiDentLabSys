@@ -28,6 +28,7 @@ import {
   KeyRound,
   Banknote,
   Receipt,
+  ShoppingCart,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -45,6 +46,7 @@ const navItems = [
   { path: '/products', icon: Package, labelKey: 'nav.products' },
   { path: '/materials', icon: TestTube, labelKey: 'nav.materials' },
   { path: '/suppliers', icon: Truck, labelKey: 'nav.suppliers' },
+  { path: '/purchases', icon: ShoppingCart, labelKey: 'nav.purchases' },
   { path: '/inventory', icon: Warehouse, labelKey: 'nav.inventory' },
   { path: '/invoices', icon: FileText, labelKey: 'nav.invoices' },
   { path: '/payments', icon: CreditCard, labelKey: 'nav.payments' },

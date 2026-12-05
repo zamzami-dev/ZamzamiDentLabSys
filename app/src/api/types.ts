@@ -872,3 +872,69 @@ export interface ExpenseCategoryDto {
   defaultAmount: number;
   isActive: boolean;
 }
+
+export interface PurchaseLineDto {
+  purchaseItemID: number;
+  materialID: number;
+  materialName: string;
+  unit: string;
+  qty: number;
+  unitCost: number;
+  lineTotal: number;
+}
+
+export interface PurchaseListItemDto {
+  purchaseID: number;
+  purchaseNumber: string;
+  supplierID: number;
+  supplierName: string;
+  purchaseDate: string;
+  dueDate?: string | null;
+  invoiceNumber?: string | null;
+  subTotal: number;
+  taxAmount: number;
+  totalAmount: number;
+  amountPaid: number;
+  balance: number;
+  paymentStatus: string;
+  status: string;
+  itemCount: number;
+}
+
+export interface PurchaseDetailDto extends PurchaseListItemDto {
+  notes?: string | null;
+  receivedAt?: string | null;
+  items: PurchaseLineDto[];
+}
+
+export interface PurchasePaymentDto {
+  purchasePaymentID: number;
+  purchaseID: number;
+  amount: number;
+  method: number;
+  reference?: string | null;
+  cashAccountID: number;
+  cashAccountName: string;
+  cashTransactionID?: number | null;
+  paymentDate: string;
+}
+
+export interface SupplierStatementLineDto {
+  purchaseID: number;
+  purchaseNumber: string;
+  purchaseDate: string;
+  totalAmount: number;
+  amountPaid: number;
+  balance: number;
+  status: string;
+}
+
+export interface SupplierStatementDto {
+  supplierID: number;
+  supplierName: string;
+  totalPurchases: number;
+  totalPaid: number;
+  balance: number;
+  purchases: SupplierStatementLineDto[];
+  payments: PurchasePaymentDto[];
+}
