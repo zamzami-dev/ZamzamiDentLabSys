@@ -24,6 +24,9 @@ export default function Salaries() {
   const [formError, setFormError] = useState<string | null>(null);
   const [payingId, setPayingId] = useState<number | null>(null);
   const [payFormError, setPayFormError] = useState<string | null>(null);
+  const [editingItem, setEditingItem] = useState<SalaryPaymentDto | null>(null);
+  const [editSubmitting, setEditSubmitting] = useState(false);
+  const [editFormError, setEditFormError] = useState<string | null>(null);
   const [generateOpen, setGenerateOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
@@ -119,6 +122,11 @@ export default function Salaries() {
     { name: 'periodMonth', label: t('salaries.month'), type: 'number', required: true, min: 1, max: 12 },
   ];
 
+  const editFields: FieldDef[] = [
+    { name: 'allowances', label: t('salaries.allowances'), type: 'number', min: 0, step: '0.01' },
+    { name: 'deductions', label: t('salaries.deductions'), type: 'number', min: 0, step: '0.01' },
+  ];
+
   const handleCreate = async (values: Record<string, unknown>) => {
     setSubmitting(true);
     setFormError(null);
@@ -198,6 +206,24 @@ export default function Salaries() {
     }
   };
 
+  const handleEdit = async (values: Record<string, unknown>) => {
+    if (!editingItem) return;
+    setEditSubmitting(true);
+    setEditFormError(null);
+    try {
+      await salariesService.update(editingItem.salaryPaymentID, {
+        allowances: Number(values.allowances ?? 0),
+        deductions: Number(values.deductions ?? 0),
+      });
+      setEditingItem(null);
+      await load();
+    } catch (err) {
+      setEditFormError(getErrorMessage(err));
+    } finally {
+      setEditSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -219,6 +245,7 @@ export default function Salaries() {
           <thead className="border-b bg-muted/50">
             <tr>
               <th className="p-3 text-start">{t('common.id')}</th>
+              <th className="p-3 text-start">{t('salaries.number')}</th>
               <th className="p-3 text-start">{t('salaries.employee')}</th>
               <th className="p-3 text-start">{t('common.type')}</th>
               <th className="p-3 text-start">{t('salaries.period')}</th>
@@ -230,12 +257,13 @@ export default function Salaries() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td className="p-4" colSpan={8}>{t('common.loading')}</td></tr>
+              <tr><td className="p-4" colSpan={9}>{t('common.loading')}</td></tr>
             ) : items.length === 0 ? (
-              <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
+              <tr><td className="p-4 text-muted-foreground" colSpan={9}>{t('common.noData')}</td></tr>
             ) : items.map((s) => (
               <tr key={s.salaryPaymentID} className="border-b last:border-0">
                 <td className="p-3">{s.salaryPaymentID}</td>
+                <td className="p-3 font-mono">{s.salaryNumber}</td>
                 <td className="p-3">{s.employeeName || s.employeeID}</td>
                 <td className="p-3">{s.paymentType}</td>
                 <td className="p-3">{s.periodYear}/{String(s.periodMonth).padStart(2, '0')}</td>
@@ -244,6 +272,15 @@ export default function Salaries() {
                 <td className="p-3">{s.status}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-2">
+                    {s.status === 'Pending' && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => { setEditFormError(null); setEditingItem(s); }}
+                      >
+                        {t('common.edit')}
+                      </Button>
+                    )}
                     {s.status === 'Pending' && (
                       <Button size="sm" onClick={() => setPayingId(s.salaryPaymentID)}>
                         {t('salaries.pay')}
@@ -302,6 +339,20 @@ export default function Salaries() {
         onSubmit={handlePay}
         submitting={submitting}
         error={payFormError}
+      />
+
+      <EntityFormDialog
+        open={editingItem !== null}
+        onOpenChange={(open) => { if (!open) setEditingItem(null); }}
+        title={`${t('common.edit')} - ${editingItem?.salaryNumber ?? ''}`}
+        fields={editFields}
+        initialValues={{
+          allowances: editingItem?.allowances ?? 0,
+          deductions: editingItem?.deductions ?? 0,
+        }}
+        onSubmit={handleEdit}
+        submitting={editSubmitting}
+        error={editFormError}
       />
     </div>
   );

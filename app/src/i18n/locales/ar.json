@@ -400,6 +400,10 @@
     "editAccount": "تعديل الحساب",
     "accountName": "اسم الحساب",
     "accountType": "نوع الحساب",
+    "accountTypes": {
+      "cash": "نقدي",
+      "bank": "بنكي"
+    },
     "openingBalance": "الرصيد الافتتاحي",
     "currentBalance": "الرصيد الحالي",
     "noAccountsYet": "لا توجد حسابات بعد. أضف حسابًا للبدء.",
@@ -512,6 +516,13 @@
       "inventory": "المخزون",
       "invoices": "الفواتير",
       "payments": "المدفوعات",
+      "purchases": "المشتريات",
+      "cash": "الصندوق",
+      "vouchers": "السندات",
+      "expenses": "المصروفات",
+      "salaries": "الرواتب",
+      "custody": "العهد",
+      "balances": "الأرصدة",
       "technicians": "الفنيون",
       "workStages": "مراحل العمل",
       "reports": "التقارير",
@@ -524,7 +535,11 @@
       "create": "إنشاء",
       "update": "تحديث",
       "delete": "حذف",
-      "review": "مراجعة"
+      "review": "مراجعة",
+      "receive": "استلام",
+      "pay": "صرف",
+      "post": "ترحيل",
+      "settle": "تسوية"
     }
   },
   "login": {
@@ -591,6 +606,7 @@
   "salaries": {
     "title": "الرواتب",
     "newSalary": "راتب جديد",
+    "number": "الرقم",
     "paySalary": "صرف الراتب",
     "pay": "صرف",
     "employee": "الموظف",
@@ -710,6 +726,10 @@
   },
   "common": {
     "save": "حفظ",
+    "amount": "المبلغ",
+    "id": "المعرف",
+    "type": "النوع",
+    "category": "التصنيف",
     "cancel": "إلغاء",
     "delete": "حذف",
     "edit": "تعديل",

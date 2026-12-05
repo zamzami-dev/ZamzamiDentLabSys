@@ -347,6 +347,8 @@ export const salariesService = {
     data(api.get<SalaryEmployeeDto[]>('/Salaries/employees', { params: { labId } })),
   generate: (year: number, month: number) =>
     data(api.post<number>('/Salaries/generate', { year, month })),
+  update: (salaryPaymentID: number, payload: { allowances: number; deductions: number }) =>
+    data(api.put<boolean>(`/Salaries/${salaryPaymentID}`, payload)),
   pay: (salaryPaymentID: number, payload: { cashAccountID: number; paymentDate?: string }) =>
     data(api.post<boolean>(`/Salaries/${salaryPaymentID}/pay`, payload)),
   cancel: (salaryPaymentID: number) => data(api.post<boolean>(`/Salaries/${salaryPaymentID}/cancel`)),

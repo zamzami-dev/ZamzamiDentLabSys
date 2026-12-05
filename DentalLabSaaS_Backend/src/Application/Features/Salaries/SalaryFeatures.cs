@@ -61,59 +61,57 @@ namespace Application.Features.Salaries.Commands
                 .Select(s => (s.EmployeeType, s.EmployeeID))
                 .ToHashSet();
 
-            var created = 0;
-            var periodDate = new DateTime(request.Year, request.Month, 1);
-            var repository = _unitOfWork.Repository<SalaryPayment>();
+            var toCreate = new List<(EmployeeType Type, int Id, decimal Salary)>();
 
             foreach (var technician in technicians)
             {
                 if (!existing.Add((EmployeeType.Technician, technician.TechnicianID))) continue;
-
-                await repository.AddAsync(new SalaryPayment
-                {
-                    LabID = request.LabID,
-                    EmployeeID = technician.TechnicianID,
-                    EmployeeType = EmployeeType.Technician,
-                    PaymentType = SalaryPaymentType.BaseSalary,
-                    PeriodYear = request.Year,
-                    PeriodMonth = request.Month,
-                    BasicSalary = technician.MonthlySalary,
-                    Allowances = 0,
-                    Deductions = 0,
-                    NetAmount = technician.MonthlySalary,
-                    PaymentDate = periodDate,
-                    Status = SalaryPaymentStatus.Pending,
-                    CashAccountID = defaultAccountID,
-                    Notes = $"Generated for {request.Month:00}/{request.Year}"
-                });
-                created++;
+                toCreate.Add((EmployeeType.Technician, technician.TechnicianID, technician.MonthlySalary));
             }
 
             foreach (var user in users)
             {
                 if (!existing.Add((EmployeeType.User, user.Id))) continue;
+                toCreate.Add((EmployeeType.User, user.Id, user.MonthlySalary));
+            }
 
+            var created = toCreate.Count;
+            if (created == 0) return 0;
+
+            // Reserve the whole block up front: rows added to the change tracker are not
+            // visible to the number generator's FindAsync until SaveChanges runs.
+            var firstNumber = await DocumentNumberGenerator.ReserveAsync(
+                _unitOfWork, request.LabID,
+                $"Salary-{request.Month:00}", request.Year, created);
+            var prefix = $"SAL-{request.Year}-{request.Month:00}";
+
+            var periodDate = new DateTime(request.Year, request.Month, 1);
+            var repository = _unitOfWork.Repository<SalaryPayment>();
+
+            for (var index = 0; index < toCreate.Count; index++)
+            {
+                var employee = toCreate[index];
                 await repository.AddAsync(new SalaryPayment
                 {
                     LabID = request.LabID,
-                    EmployeeID = user.Id,
-                    EmployeeType = EmployeeType.User,
+                    SalaryNumber = DocumentNumberGenerator.Format(prefix, firstNumber + index),
+                    EmployeeID = employee.Id,
+                    EmployeeType = employee.Type,
                     PaymentType = SalaryPaymentType.BaseSalary,
                     PeriodYear = request.Year,
                     PeriodMonth = request.Month,
-                    BasicSalary = user.MonthlySalary,
+                    BasicSalary = employee.Salary,
                     Allowances = 0,
                     Deductions = 0,
-                    NetAmount = user.MonthlySalary,
+                    NetAmount = employee.Salary,
                     PaymentDate = periodDate,
                     Status = SalaryPaymentStatus.Pending,
                     CashAccountID = defaultAccountID,
                     Notes = $"Generated for {request.Month:00}/{request.Year}"
                 });
-                created++;
             }
 
-            if (created > 0) await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync();
             return created;
         }
     }

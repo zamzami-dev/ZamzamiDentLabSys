@@ -5,6 +5,7 @@ namespace Application.DTOs
     public class SalaryPaymentDto
     {
         public int SalaryPaymentID { get; set; }
+        public string SalaryNumber { get; set; } = string.Empty;
         public int EmployeeID { get; set; }
         public string EmployeeType { get; set; } = string.Empty;
         public string EmployeeName { get; set; } = string.Empty;

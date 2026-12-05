@@ -105,14 +105,14 @@ export default function Cash() {
             <Card>
               <CardContent>
                 <Table>
-                  <TableHead>
+                  <TableHeader>
                     <TableRow>
-                      <TableHeader>{t('cash.accountName')}</TableHeader>
-                      <TableHeader>{t('cash.accountType')}</TableHeader>
-                      <TableHeader>{t('cash.currentBalance')}</TableHeader>
-                      <TableHeader>{t('common.actions')}</TableHeader>
+                      <TableHead>{t('cash.accountName')}</TableHead>
+                      <TableHead>{t('cash.accountType')}</TableHead>
+                      <TableHead>{t('cash.currentBalance')}</TableHead>
+                      <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
-                  </TableHead>
+                  </TableHeader>
                   <TableBody>
                     {accountsData!.map((account) => (
                       <TableRow key={account.cashAccountID}>

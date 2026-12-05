@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Services;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
@@ -62,6 +63,11 @@ namespace Application.Features.Salaries.Commands
             var salaryPayment = new SalaryPayment
             {
                 LabID = data.LabID,
+                SalaryNumber = await DocumentNumberGenerator.NextAsync(
+                    _unitOfWork, data.LabID,
+                    $"Salary-{data.PeriodMonth:00}",
+                    $"SAL-{data.PeriodYear}-{data.PeriodMonth:00}",
+                    data.PeriodYear),
                 EmployeeID = data.EmployeeID,
                 EmployeeType = data.EmployeeType,
                 PaymentType = data.PaymentType,

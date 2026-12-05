@@ -840,6 +840,7 @@ export interface ExpenseDto {
 
 export interface SalaryPaymentDto {
   salaryPaymentID: number;
+  salaryNumber: string;
   employeeID: number;
   employeeType: string;
   employeeName: string;

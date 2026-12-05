@@ -19,30 +19,50 @@ namespace Application.Common.Services
             string prefix,
             int year)
         {
+            var next = await ReserveAsync(unitOfWork, labId, documentType, year, 1);
+            return Format(prefix, next);
+        }
+
+        /// <summary>
+        /// Reserves <paramref name="count"/> consecutive numbers and returns the first one.
+        /// Use this when several documents are created in one unit of work, because rows
+        /// added to the change tracker are not visible to subsequent FindAsync calls.
+        /// </summary>
+        public static async Task<int> ReserveAsync(
+            IUnitOfWork unitOfWork,
+            int labId,
+            string documentType,
+            int year,
+            int count)
+        {
+            if (count <= 0) count = 1;
+
             var repository = unitOfWork.Repository<DocumentSequence>();
             var existing = (await repository.FindAsync(s =>
                 s.LabID == labId && s.DocumentType == documentType && s.Year == year)).FirstOrDefault();
 
-            int next;
+            int first;
             if (existing == null)
             {
-                next = 1;
+                first = 1;
                 await repository.AddAsync(new DocumentSequence
                 {
                     LabID = labId,
                     DocumentType = documentType,
                     Year = year,
-                    LastNumber = next
+                    LastNumber = count
                 });
             }
             else
             {
-                next = existing.LastNumber + 1;
-                existing.LastNumber = next;
+                first = existing.LastNumber + 1;
+                existing.LastNumber += count;
                 await repository.UpdateAsync(existing);
             }
 
-            return $"{prefix}-{next:D4}";
+            return first;
         }
+
+        public static string Format(string prefix, int number) => $"{prefix}-{number:D4}";
     }
 }

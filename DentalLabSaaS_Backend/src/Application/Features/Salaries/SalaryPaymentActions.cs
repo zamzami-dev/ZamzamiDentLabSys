@@ -125,4 +125,39 @@ namespace Application.Features.Salaries.Commands
             return true;
         }
     }
+
+    public record UpdateSalaryPaymentCommand(
+        int SalaryPaymentID,
+        decimal Allowances,
+        decimal Deductions,
+        int? UserID = null) : IRequest<bool>;
+
+    public class UpdateSalaryPaymentCommandHandler : IRequestHandler<UpdateSalaryPaymentCommand, bool>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public UpdateSalaryPaymentCommandHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+
+        public async Task<bool> Handle(UpdateSalaryPaymentCommand request, CancellationToken cancellationToken)
+        {
+            var salary = await _unitOfWork.Repository<SalaryPayment>().GetByIdAsync(request.SalaryPaymentID);
+            if (salary == null) throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
+            if (salary.Status != SalaryPaymentStatus.Pending)
+                throw new ValidationException(new[] { "Only pending salary payments can be edited." });
+            if (request.Allowances < 0 || request.Deductions < 0)
+                throw new ValidationException(new[] { "Allowances and deductions cannot be negative." });
+
+            var net = salary.BasicSalary + request.Allowances - request.Deductions;
+            if (net <= 0)
+                throw new ValidationException(new[] { "Net salary amount must be greater than zero." });
+
+            salary.Allowances = request.Allowances;
+            salary.Deductions = request.Deductions;
+            salary.NetAmount = net;
+            salary.UpdatedAt = DateTime.UtcNow;
+            await _unitOfWork.Repository<SalaryPayment>().UpdateAsync(salary);
+            await _unitOfWork.SaveChangesAsync();
+            return true;
+        }
+    }
 }

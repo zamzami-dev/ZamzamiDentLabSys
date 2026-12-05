@@ -20,7 +20,8 @@ namespace Application.Features.Salaries.Queries
         int? PeriodMonth = null,
         string? SearchTerm = null,
         int Page = 1,
-        int PageSize = 25)
+        int PageSize = 25,
+        string? Status = null)
         : IRequest<IEnumerable<SalaryPaymentDto>>;
 
     public class GetSalaryPaymentsQueryHandler : IRequestHandler<GetSalaryPaymentsQuery, IEnumerable<SalaryPaymentDto>>
@@ -51,6 +52,10 @@ namespace Application.Features.Salaries.Queries
             if (request.PeriodMonth.HasValue)
                 query = query.Where(e => e.PeriodMonth == request.PeriodMonth.Value);
 
+            if (!string.IsNullOrWhiteSpace(request.Status) &&
+                Enum.TryParse<SalaryPaymentStatus>(request.Status, true, out var status))
+                query = query.Where(e => e.Status == status);
+
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
                 query = query.Where(e => (e.Notes ?? string.Empty).ToLowerInvariant().Contains(request.SearchTerm.ToLowerInvariant()));
 
@@ -60,6 +65,7 @@ namespace Application.Features.Salaries.Queries
                 .Select(e => new SalaryPaymentDto
                 {
                     SalaryPaymentID = e.SalaryPaymentID,
+                    SalaryNumber = e.SalaryNumber,
                     EmployeeID = e.EmployeeID,
                     EmployeeType = e.EmployeeType.ToString(),
                     EmployeeName = e.EmployeeType == EmployeeType.Technician

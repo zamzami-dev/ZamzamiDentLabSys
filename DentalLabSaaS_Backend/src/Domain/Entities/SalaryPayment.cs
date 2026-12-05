@@ -12,6 +12,7 @@ namespace Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int SalaryPaymentID { get; set; }
         public int LabID { get; set; }
+        public string SalaryNumber { get; set; } = string.Empty;
         public int EmployeeID { get; set; }
         public EmployeeType EmployeeType { get; set; } = EmployeeType.Technician;
         public SalaryPaymentType PaymentType { get; set; } = SalaryPaymentType.BaseSalary;

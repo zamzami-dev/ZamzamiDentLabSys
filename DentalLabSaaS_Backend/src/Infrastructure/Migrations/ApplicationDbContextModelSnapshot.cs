@@ -2104,6 +2104,11 @@ namespace Infrastructure.Migrations
                     b.Property<int>("PeriodYear")
                         .HasColumnType("int");
 
+                    b.Property<string>("SalaryNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -2117,6 +2122,9 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CashAccountID");
 
                     b.HasIndex("CashTransactionID");
+
+                    b.HasIndex("LabID", "SalaryNumber")
+                        .IsUnique();
 
                     b.HasIndex("LabID", "PeriodYear", "PeriodMonth");
 

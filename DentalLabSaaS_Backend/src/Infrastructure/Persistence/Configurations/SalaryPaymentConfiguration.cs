@@ -10,6 +10,8 @@ namespace Infrastructure.Persistence.Configurations
         {
             builder.ToTable("SalaryPayments");
             builder.HasKey(e => e.SalaryPaymentID);
+            builder.Property(e => e.SalaryNumber).HasMaxLength(30).IsRequired();
+            builder.HasIndex(e => new { e.LabID, e.SalaryNumber }).IsUnique();
             builder.Property(e => e.BasicSalary).HasPrecision(18, 2);
             builder.Property(e => e.Allowances).HasPrecision(18, 2);
             builder.Property(e => e.Deductions).HasPrecision(18, 2);

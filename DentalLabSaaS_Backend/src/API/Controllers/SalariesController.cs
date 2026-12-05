@@ -35,13 +35,17 @@ namespace API.Controllers
             [FromQuery] int? periodYear = null,
             [FromQuery] int? periodMonth = null,
             [FromQuery] string? search = null,
+            [FromQuery] int? year = null,
+            [FromQuery] int? month = null,
+            [FromQuery] string? status = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25)
         {
             var id = labId ?? _currentUser.LabId;
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetSalaryPaymentsQuery(
-                id.Value, employeeId, periodYear, periodMonth, search, page, pageSize)));
+                id.Value, employeeId, periodYear ?? year, periodMonth ?? month,
+                search, page, pageSize, status)));
         }
 
         [HttpGet("employees")]
@@ -74,8 +78,16 @@ namespace API.Controllers
             return Ok(await _mediator.Send(new CreateSalaryPaymentCommand(data)));
         }
 
-        [HttpPost("{id}/pay")]
-        [Permission("salaries.pay")]
+        [HttpPut("{id}")]
+        [Permission("salaries.update")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateSalaryBody body)
+        {
+            return Ok(await _mediator.Send(new UpdateSalaryPaymentCommand(
+                id, body.Allowances, body.Deductions, _currentUser.UserId)));
+        }
+
+        [HttpPost("{id}/pay")]        [Permission("salaries.pay")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Pay(int id, [FromBody] PaySalaryBody body)
         {
@@ -102,5 +114,11 @@ namespace API.Controllers
     {
         public int Year { get; set; }
         public int Month { get; set; }
+    }
+
+    public class UpdateSalaryBody
+    {
+        public decimal Allowances { get; set; }
+        public decimal Deductions { get; set; }
     }
 }
