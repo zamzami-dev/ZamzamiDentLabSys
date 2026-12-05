@@ -18,5 +18,12 @@ namespace Domain.Interfaces.Repositories
         Task BeginTransactionAsync();
         Task CommitTransactionAsync();
         Task RollbackTransactionAsync();
+
+        /// <summary>
+        /// Atomically reserves <paramref name="count"/> consecutive document numbers
+        /// for a lab/document type/year and returns the first reserved number. Safe to
+        /// call concurrently from multiple requests.
+        /// </summary>
+        Task<int> ReserveDocumentNumberAsync(int labId, string documentType, int year, int count);
     }
 }

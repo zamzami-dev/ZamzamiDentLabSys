@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { purchasesService, suppliersService, inventoryService, cashService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
@@ -36,6 +37,8 @@ export default function Purchases() {
   const [statusFilter, setStatusFilter] = useState('');
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPurchase, setEditingPurchase] = useState<PurchaseListItemDto | null>(null);
+  const [editValues, setEditValues] = useState<Record<string, unknown>>({});
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [lines, setLines] = useState<DraftLine[]>([]);
@@ -52,6 +55,8 @@ export default function Purchases() {
   const [payDate, setPayDate] = useState(new Date().toISOString().slice(0, 10));
   const [payReference, setPayReference] = useState('');
   const [payError, setPayError] = useState<string | null>(null);
+  const [deletePaymentTarget, setDeletePaymentTarget] = useState<PurchasePaymentDto | null>(null);
+  const [deletingPayment, setDeletingPayment] = useState(false);
 
   const today = new Date().toISOString().slice(0, 10);
 
@@ -109,6 +114,26 @@ export default function Purchases() {
     { name: 'notes', label: t('common.notes'), type: 'textarea' },
   ];
 
+  const openEdit = async (purchase: PurchaseListItemDto) => {
+    setFormError(null);
+    try {
+      const detail = await purchasesService.getById(purchase.purchaseID);
+      setEditingPurchase(purchase);
+      setEditValues({
+        supplierID: String(detail.supplierID),
+        purchaseDate: detail.purchaseDate.slice(0, 10),
+        dueDate: detail.dueDate ? detail.dueDate.slice(0, 10) : '',
+        invoiceNumber: detail.invoiceNumber ?? '',
+        taxAmount: detail.taxAmount,
+        notes: detail.notes ?? '',
+      });
+      setLines(detail.items.map((i) => ({ materialID: i.materialID, qty: i.qty, unitCost: i.unitCost })));
+      setDialogOpen(true);
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    }
+  };
+
   const handleCreate = async (values: Record<string, unknown>) => {
     if (lines.length === 0) {
       setFormError(t('purchases.addAtLeastOneItem'));
@@ -117,8 +142,7 @@ export default function Purchases() {
     setSubmitting(true);
     setFormError(null);
     try {
-      await purchasesService.create({
-        labID: labId,
+      const payload = {
         supplierID: Number(values.supplierID),
         purchaseDate: String(values.purchaseDate || today),
         dueDate: values.dueDate ? String(values.dueDate) : undefined,
@@ -126,8 +150,14 @@ export default function Purchases() {
         taxAmount: Number(values.taxAmount ?? 0),
         notes: values.notes ? String(values.notes) : undefined,
         items: lines,
-      });
+      };
+      if (editingPurchase) {
+        await purchasesService.update(editingPurchase.purchaseID, payload);
+      } else {
+        await purchasesService.create({ labID: labId, ...payload });
+      }
       setDialogOpen(false);
+      setEditingPurchase(null);
       setLines([]);
       await load();
     } catch (err) {
@@ -187,6 +217,24 @@ export default function Purchases() {
     }
   };
 
+  const deletePayment = async () => {
+    if (!payingPurchase || !deletePaymentTarget) return;
+    setDeletingPayment(true);
+    setPayError(null);
+    try {
+      await purchasesService.deletePayment(payingPurchase.purchaseID, deletePaymentTarget.purchasePaymentID);
+      setDeletePaymentTarget(null);
+      const list = await purchasesService.payments(payingPurchase.purchaseID);
+      setPayments(Array.isArray(list) ? list : []);
+      await load();
+    } catch (err) {
+      setPayError(getErrorMessage(err));
+      setDeletePaymentTarget(null);
+    } finally {
+      setDeletingPayment(false);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -241,6 +289,9 @@ export default function Purchases() {
                   <div className="flex flex-wrap gap-2">
                     {p.status === 'Draft' && (
                       <>
+                        <Button size="sm" variant="ghost" onClick={() => void openEdit(p)}>
+                          {t('common.edit')}
+                        </Button>
                         <Button size="sm" onClick={() => void runAction(() => purchasesService.receive(p.purchaseID))}>
                           {t('purchases.receive')}
                         </Button>
@@ -267,13 +318,19 @@ export default function Purchases() {
         </table>
       </div>
 
-      {/* Create purchase dialog */}
+      {/* Create / edit purchase dialog */}
       <EntityFormDialog
         open={dialogOpen}
-        onOpenChange={(open) => { setDialogOpen(open); if (!open) setLines([]); }}
-        title={t('purchases.newPurchase')}
+        onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) {
+            setEditingPurchase(null);
+            setLines([]);
+          }
+        }}
+        title={editingPurchase ? t('purchases.editPurchase') : t('purchases.newPurchase')}
         fields={fields}
-        initialValues={{ purchaseDate: today, taxAmount: 0 }}
+        initialValues={editingPurchase ? editValues : { purchaseDate: today, taxAmount: 0 }}
         onSubmit={handleCreate}
         submitting={submitting}
         error={formError}
@@ -418,19 +475,25 @@ export default function Purchases() {
                   <th className="p-2 text-start">{t('common.amount')}</th>
                   <th className="p-2 text-start">{t('cash.account')}</th>
                   <th className="p-2 text-start">{t('common.reference')}</th>
+                  <th className="p-2 text-start">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {paymentsLoading ? (
-                  <tr><td className="p-2" colSpan={4}>{t('common.loading')}</td></tr>
+                  <tr><td className="p-2" colSpan={5}>{t('common.loading')}</td></tr>
                 ) : payments.length === 0 ? (
-                  <tr><td className="p-2 text-muted-foreground" colSpan={4}>{t('common.noData')}</td></tr>
+                  <tr><td className="p-2 text-muted-foreground" colSpan={5}>{t('common.noData')}</td></tr>
                 ) : payments.map((p) => (
                   <tr key={p.purchasePaymentID} className="border-b last:border-0">
                     <td className="p-2">{p.paymentDate}</td>
                     <td className="p-2">{p.amount}</td>
                     <td className="p-2">{p.cashAccountName}</td>
                     <td className="p-2">{p.reference || '-'}</td>
+                    <td className="p-2">
+                      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDeletePaymentTarget(p)}>
+                        {t('common.delete')}
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -438,6 +501,15 @@ export default function Purchases() {
           </div>
         </div>
       </EntityFormDialog>
+
+      <ConfirmDialog
+        open={Boolean(deletePaymentTarget)}
+        onOpenChange={(open) => !open && setDeletePaymentTarget(null)}
+        title={t('purchases.deletePayment')}
+        description={t('purchases.deletePaymentConfirm', { amount: deletePaymentTarget?.amount ?? 0 })}
+        loading={deletingPayment}
+        onConfirm={deletePayment}
+      />
     </div>
   );
 }

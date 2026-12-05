@@ -236,6 +236,8 @@ export const purchasesService = {
   payments: (id: number) => data(api.get<PurchasePaymentDto[]>(`/Purchases/${id}/payments`)),
   addPayment: (id: number, payload: { amount: number; method: number; reference?: string; cashAccountID: number; paymentDate: string }) =>
     data(api.post<number>(`/Purchases/${id}/payments`, payload)),
+  deletePayment: (id: number, paymentId: number) =>
+    data(api.delete<boolean>(`/Purchases/${id}/payments/${paymentId}`)),
 };
 
 export const inventoryService = {
@@ -310,6 +312,7 @@ export const cashService = {
 export const expensesService = {
   list: (labId: number, params: { categoryId?: number; search?: string; page?: number; pageSize?: number } = {}) =>
     data(api.get<ExpenseDto[]>('/Expenses', { params: { labId, ...params } })),
+  getById: (id: number) => data(api.get<ExpenseDto>(`/Expenses/${id}`)),
   categories: (labId: number) =>
     data(api.get<ExpenseCategoryDto[]>('/Expenses/categories', { params: { labId } })),
   create: (payload: {
@@ -322,7 +325,23 @@ export const expensesService = {
     notes?: string;
     expenseDate: string;
   }) => data(api.post<number>('/Expenses', payload)),
+  update: (id: number, payload: {
+    labID: number;
+    reference: string;
+    amount: number;
+    expenseCategoryID: number;
+    supplierID?: number;
+    cashAccountID: number;
+    notes?: string;
+    expenseDate: string;
+  }) => data(api.put<boolean>(`/Expenses/${id}`, payload)),
+  delete: (id: number) => data(api.delete<boolean>(`/Expenses/${id}`)),
   cancel: (expenseID: number) => data(api.post<boolean>(`/Expenses/${expenseID}/cancel`)),
+  createCategory: (payload: { name: string; type: number; defaultAmount: number; isActive: boolean }) =>
+    data(api.post<number>('/Expenses/categories', payload)),
+  updateCategory: (id: number, payload: { name: string; type: number; defaultAmount: number; isActive: boolean }) =>
+    data(api.put<boolean>(`/Expenses/categories/${id}`, payload)),
+  deleteCategory: (id: number) => data(api.delete<boolean>(`/Expenses/categories/${id}`)),
 };
 
 export const salariesService = {

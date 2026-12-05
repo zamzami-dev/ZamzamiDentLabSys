@@ -33,17 +33,20 @@ namespace Application.Features.Inventory
     public class UpdateMaterialCommandHandler : IRequestHandler<UpdateMaterialCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateMaterialCommandHandler(IUnitOfWork unitOfWork)
+        public UpdateMaterialCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(UpdateMaterialCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var material = await _unitOfWork.Materials.GetByIdAsync(data.MaterialID);
-            if (material == null || material.IsDeleted)
+            if (material == null || material.IsDeleted || material.LabID != labId)
                 throw new NotFoundException(nameof(Material), data.MaterialID);
 
             var unitName = data.Unit?.Trim() ?? string.Empty;
@@ -79,17 +82,21 @@ namespace Application.Features.Inventory
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDateTimeService _dateTime;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeleteMaterialCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public DeleteMaterialCommandHandler(
+            IUnitOfWork unitOfWork, IDateTimeService dateTime, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
             _dateTime = dateTime;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(DeleteMaterialCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var material = await _unitOfWork.Materials.GetByIdAsync(request.MaterialID);
-            if (material == null || material.IsDeleted)
+            if (material == null || material.IsDeleted || material.LabID != labId)
                 throw new NotFoundException(nameof(Material), request.MaterialID);
 
             material.IsDeleted = true;

@@ -1,7 +1,10 @@
+using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Invoices.Commands;
 using Application.Features.Invoices.Queries;
 using Domain.Enums;
+using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,55 +19,53 @@ namespace API.Controllers
     public class InvoicesController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public InvoicesController(IMediator mediator)
+        public InvoicesController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
+        [Permission("invoices.view")]
         [ProducesResponseType(typeof(List<InvoiceListDto>), 200)]
         public async Task<ActionResult<List<InvoiceListDto>>> GetList(
-            [FromQuery] int labId, 
+            [FromQuery] int? labId = null,
             [FromQuery] InvoiceStatus? status = null)
         {
-            var query = new GetInvoicesListQuery(labId, status);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetInvoicesListQuery(id, status)));
         }
 
         [HttpGet("{id}")]
+        [Permission("invoices.view")]
         [ProducesResponseType(typeof(InvoiceDto), 200)]
         [ProducesResponseType(404)]
         public async Task<ActionResult<InvoiceDto>> GetById(int id)
         {
-            var query = new GetInvoiceByIdQuery(id);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            return Ok(await _mediator.Send(new GetInvoiceByIdQuery(id)));
         }
 
         [HttpPost]
-        [Authorize(Roles = "LabAdmin,Receptionist")]
-        [ProducesResponseType(typeof(int), 201)]
+        [Permission("invoices.create")]
+        [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Create([FromBody] CreateInvoiceCommandData data)
         {
-            var command = new Application.Features.Invoices.Commands.CreateInvoiceCommand(data);
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetById), new { id = result }, result);
-        }
-
-        [HttpPost("payments")]
-        [Authorize(Roles = "LabAdmin,Receptionist")]
-        [ProducesResponseType(typeof(int), 201)]
-        public async Task<ActionResult<int>> RecordPayment([FromBody] CreatePaymentCommand data)
-        {
-            var command = new RecordPaymentCommand(data);
-            var result = await _mediator.Send(command);
+            var result = await _mediator.Send(new Application.Features.Invoices.Commands.CreateInvoiceCommand(data));
             return Ok(result);
         }
 
+        [HttpPost("payments")]
+        [Permission("payments.create")]
+        [ProducesResponseType(typeof(int), 200)]
+        public async Task<ActionResult<int>> RecordPayment([FromBody] CreatePaymentCommand data)
+        {
+            return Ok(await _mediator.Send(new RecordPaymentCommand(data)));
+        }
+
         [HttpDelete("{id}")]
-        [Authorize(Roles = "LabAdmin")]
+        [Permission("invoices.delete")]
         public async Task<ActionResult<bool>> Delete(int id)
         {
             return Ok(await _mediator.Send(new DeleteInvoiceCommand(id)));

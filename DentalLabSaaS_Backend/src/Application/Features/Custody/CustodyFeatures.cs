@@ -104,6 +104,7 @@ namespace Application.Features.Custodies
     public record CreateCustodySettlementCommandData
     {
         public int CustodyID { get; set; }
+        public int LabID { get; set; }
         public decimal AmountSpent { get; set; }
         public decimal AmountReturned { get; set; }
         public int? ExpenseCategoryID { get; set; }
@@ -126,7 +127,8 @@ namespace Application.Features.Custodies
             var data = request.Data;
 
             var custody = await _unitOfWork.Repository<Custody>().GetByIdAsync(data.CustodyID);
-            if (custody == null) throw new NotFoundException(nameof(Custody), data.CustodyID);
+            if (custody == null || custody.LabID != data.LabID)
+                throw new NotFoundException(nameof(Custody), data.CustodyID);
             if (custody.Status == CustodyStatus.Cancelled || custody.Status == CustodyStatus.Closed)
                 throw new ValidationException(new[] { "This custody is already closed or cancelled." });
             if (data.AmountSpent < 0 || data.AmountReturned < 0)
@@ -233,7 +235,7 @@ namespace Application.Features.Custodies
         }
     }
 
-    public record CancelCustodyCommand(int CustodyID, int? UserID = null) : IRequest<bool>;
+    public record CancelCustodyCommand(int CustodyID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class CancelCustodyCommandHandler : IRequestHandler<CancelCustodyCommand, bool>
     {
@@ -244,7 +246,8 @@ namespace Application.Features.Custodies
         public async Task<bool> Handle(CancelCustodyCommand request, CancellationToken cancellationToken)
         {
             var custody = await _unitOfWork.Repository<Custody>().GetByIdAsync(request.CustodyID);
-            if (custody == null) throw new NotFoundException(nameof(Custody), request.CustodyID);
+            if (custody == null || custody.LabID != request.LabID)
+                throw new NotFoundException(nameof(Custody), request.CustodyID);
             if (custody.Status == CustodyStatus.Cancelled) return false;
 
             var hasSettlements = await _unitOfWork.Repository<CustodySettlement>()
@@ -307,7 +310,7 @@ namespace Application.Features.Custodies
         {
             var custodies = (await _unitOfWork.Repository<Custody>()
                 .FindAsync(c => c.LabID == request.LabID)).ToList();
-            var query = custodies.AsQueryable();
+            IEnumerable<Custody> query = custodies;
 
             if (!string.IsNullOrWhiteSpace(request.Status) &&
                 Enum.TryParse<CustodyStatus>(request.Status, true, out var status))
@@ -315,13 +318,6 @@ namespace Application.Features.Custodies
 
             if (request.EmployeeID.HasValue)
                 query = query.Where(c => c.EmployeeID == request.EmployeeID.Value);
-
-            var pageItems = query
-                .OrderByDescending(c => c.CustodyDate)
-                .ThenByDescending(c => c.CustodyID)
-                .Skip((request.Page - 1) * request.PageSize)
-                .Take(request.PageSize)
-                .ToList();
 
             var employees = await EmployeeNameResolver.GetNamesAsync(_unitOfWork, request.LabID);
             var accounts = (await _unitOfWork.Repository<CashAccount>().GetAllAsync())
@@ -331,15 +327,23 @@ namespace Application.Features.Custodies
             var categories = (await _unitOfWork.Repository<ExpenseCategory>().GetAllAsync())
                 .ToDictionary(c => c.ExpenseCategoryID, c => c.Name);
 
+            // Search has to run before paging, otherwise only the current page is searched.
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
             {
                 var term = request.SearchTerm.Trim().ToLowerInvariant();
-                pageItems = pageItems.Where(c =>
+                query = query.Where(c =>
                     (c.CustodyNumber ?? string.Empty).ToLowerInvariant().Contains(term) ||
                     (c.Purpose ?? string.Empty).ToLowerInvariant().Contains(term) ||
                     (c.EmployeeID.HasValue && employees.TryGetValue(c.EmployeeID.Value, out var n) &&
-                        n.ToLowerInvariant().Contains(term))).ToList();
+                        n.ToLowerInvariant().Contains(term)));
             }
+
+            var pageItems = query
+                .OrderByDescending(c => c.CustodyDate)
+                .ThenByDescending(c => c.CustodyID)
+                .Skip((request.Page - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .ToList();
 
             return pageItems.Select(c => MapCustody(c, employees, accounts, settlements, categories)).ToList();
         }
@@ -397,7 +401,7 @@ namespace Application.Features.Custodies
         }
     }
 
-    public record GetCustodyByIdQuery(int CustodyID) : IRequest<CustodyDto?>;
+    public record GetCustodyByIdQuery(int CustodyID, int LabID) : IRequest<CustodyDto?>;
 
     public class GetCustodyByIdQueryHandler : IRequestHandler<GetCustodyByIdQuery, CustodyDto?>
     {
@@ -408,7 +412,7 @@ namespace Application.Features.Custodies
         public async Task<CustodyDto?> Handle(GetCustodyByIdQuery request, CancellationToken cancellationToken)
         {
             var custody = await _unitOfWork.Repository<Custody>().GetByIdAsync(request.CustodyID);
-            if (custody == null) return null;
+            if (custody == null || custody.LabID != request.LabID) return null;
 
             var employees = await EmployeeNameResolver.GetNamesAsync(_unitOfWork, custody.LabID);
             var accounts = (await _unitOfWork.Repository<CashAccount>().GetAllAsync())

@@ -32,7 +32,13 @@
     "settings": "Settings",
     "profile": "Profile",
     "logout": "Logout",
-    "search": "Search..."
+    "search": "Search...",
+    "groups": {
+      "operations": "Operations",
+      "inventory": "Products & Inventory",
+      "finance": "Finance",
+      "administration": "Administration"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -53,7 +59,8 @@
       "receivables": "Receivables",
       "payables": "Payables",
       "cashOnHand": "Cash on Hand",
-      "custodyOutstanding": "Custody Outstanding"
+      "custodyOutstanding": "Custody Outstanding",
+      "salariesDue": "Salaries Due"
     },
     "charts": {
       "casesOverview": "Cases Overview",
@@ -282,7 +289,12 @@
     "address": "Address",
     "materialCount": "Materials",
     "balance": "Balance",
-    "status": "Status"
+    "status": "Status",
+    "statement": "Statement",
+    "statementTitle": "Supplier Statement",
+    "totalPurchases": "Total Purchases",
+    "totalPaid": "Total Paid",
+    "purchases": "Purchases"
   },
   "materials": {
     "title": "Materials",
@@ -409,7 +421,6 @@
     "noAccountsYet": "No cash accounts yet. Add a account to get started.",
     "addAccount": "Add Account",
     "deleteAccount": "Delete Account",
-    "title": "Cash",
     "directionIn": "In",
     "directionOut": "Out",
     "categoryInvoicePayment": "Invoice Payment",
@@ -428,7 +439,24 @@
     "createTransaction": "Create Transaction",
     "totalCash": "Total Cash",
     "totalBank": "Total Bank",
-    "total": "Total"
+    "total": "Total",
+    "tabs": {
+      "accounts": "Accounts",
+      "transactions": "Transactions",
+      "summary": "Summary"
+    },
+    "accounts": "Accounts",
+    "accountsCount": "Accounts Count",
+    "direction": "Direction",
+    "filterAccount": "All Accounts",
+    "filterCategory": "All Categories",
+    "fromAccount": "From Account",
+    "toAccount": "To Account",
+    "transfer": "Transfer",
+    "party": "Party",
+    "sameAccountError": "Source and destination accounts must be different.",
+    "categoryCustodyOut": "Custody Out",
+    "categoryCustodyReturn": "Custody Return"
   },
   "technicians": {
     "title": "Technicians",
@@ -587,7 +615,7 @@
     "rtl": "RTL (Right to Left)",
     "ltr": "LTR (Left to Right)"
   },
-"vouchers": {
+  "vouchers": {
     "title": "Vouchers",
     "reload": "Reload",
     "postSuccess": "Voucher posted successfully",
@@ -598,11 +626,33 @@
     "payment": "Payment",
     "partyName": "Party",
     "number": "Number",
-    "newVoucher": "New Voucher"
+    "newVoucher": "New Voucher",
+    "editVoucher": "Edit Voucher",
+    "statusDraft": "Draft",
+    "statusPosted": "Posted",
+    "statusCancelled": "Cancelled"
   },
   "expenses": {
     "title": "Expenses",
-    "newExpense": "New Expense"
+    "newExpense": "New Expense",
+    "newCategory": "New Category",
+    "editExpense": "Edit Expense",
+    "editCategory": "Edit Category",
+    "deleteCategory": "Delete Category",
+    "cancelExpense": "Cancel Expense",
+    "cancelConfirm": "Cancel expense {{number}}?",
+    "categories": "Categories",
+    "number": "Number",
+    "categoryName": "Category Name",
+    "defaultAmount": "Default Amount",
+    "categoryTypes": {
+      "Rent": "Rent",
+      "Utilities": "Utilities",
+      "Supplies": "Supplies",
+      "Travel": "Travel",
+      "Equipment": "Equipment",
+      "Other": "Other"
+    }
   },
   "salaries": {
     "title": "Salaries",
@@ -663,7 +713,10 @@
       "4": "Credit Card",
       "5": "Online",
       "6": "Other"
-    }
+    },
+    "editPurchase": "Edit Purchase",
+    "deletePayment": "Delete Payment",
+    "deletePaymentConfirm": "Delete payment of {{amount}}?"
   },
   "custody": {
     "title": "Custody",
@@ -802,7 +855,8 @@
     "darkMode": "Dark Mode",
     "lightMode": "Light Mode",
     "accessDenied": "Access denied",
-    "accessDeniedHint": "You do not have permission to view this page."
+    "accessDeniedHint": "You do not have permission to view this page.",
+    "total": "Total"
   },
   "validation": {
     "required": "{{field}} is required.",

@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAuth } from '@/auth/AuthContext';
-import { isAdmin } from '@/auth/access';
+import { hasPermission, isAdmin } from '@/auth/access';
 import {
   LayoutDashboard,
   Briefcase,
@@ -38,32 +38,65 @@ interface AppSidebarProps {
   onToggle: () => void;
 }
 
-const navItems = [
-  { path: '/', icon: LayoutDashboard, labelKey: 'nav.dashboard' },
-  { path: '/cases', icon: Briefcase, labelKey: 'nav.cases' },
-  { path: '/requests', icon: ClipboardList, labelKey: 'nav.requests' },
-  { path: '/clinics', icon: Building2, labelKey: 'nav.clinics' },
-  { path: '/dentists', icon: Stethoscope, labelKey: 'nav.dentists' },
-  { path: '/patients', icon: Users, labelKey: 'nav.patients' },
-  { path: '/products', icon: Package, labelKey: 'nav.products' },
-  { path: '/materials', icon: TestTube, labelKey: 'nav.materials' },
-  { path: '/suppliers', icon: Truck, labelKey: 'nav.suppliers' },
-  { path: '/purchases', icon: ShoppingCart, labelKey: 'nav.purchases' },
-  { path: '/custody', icon: HandCoins, labelKey: 'nav.custody' },
-  { path: '/balances', icon: Scale, labelKey: 'nav.balances' },
-  { path: '/inventory', icon: Warehouse, labelKey: 'nav.inventory' },
-  { path: '/invoices', icon: FileText, labelKey: 'nav.invoices' },
-  { path: '/payments', icon: CreditCard, labelKey: 'nav.payments' },
-  { path: '/expenses', icon: Receipt, labelKey: 'nav.expenses' },
-  { path: '/salaries', icon: Users, labelKey: 'nav.salaries' },
-  { path: '/vouchers', icon: FileText, labelKey: 'nav.vouchers' },
-  { path: '/cash', icon: Banknote, labelKey: 'nav.cash' },
-  { path: '/technicians', icon: Wrench, labelKey: 'nav.technicians' },
-  { path: '/work-stages', icon: GitBranch, labelKey: 'nav.workStages' },
-  { path: '/users', icon: UserCog, labelKey: 'nav.users', adminOnly: true },
-  { path: '/roles', icon: ShieldCheck, labelKey: 'nav.roles', adminOnly: true },
-  { path: '/permissions', icon: KeyRound, labelKey: 'nav.permissions', adminOnly: true },
-  { path: '/settings', icon: Settings, labelKey: 'nav.settings' },
+interface NavItem {
+  path: string;
+  icon: typeof LayoutDashboard;
+  labelKey: string;
+  permission?: string;
+  adminOnly?: boolean;
+}
+
+interface NavGroup {
+  titleKey: string;
+  items: NavItem[];
+}
+
+const navGroups: NavGroup[] = [
+  {
+    titleKey: 'nav.groups.operations',
+    items: [
+      { path: '/', icon: LayoutDashboard, labelKey: 'nav.dashboard', permission: 'dashboard.view' },
+      { path: '/cases', icon: Briefcase, labelKey: 'nav.cases', permission: 'cases.view' },
+      { path: '/requests', icon: ClipboardList, labelKey: 'nav.requests', permission: 'requests.view' },
+      { path: '/clinics', icon: Building2, labelKey: 'nav.clinics', permission: 'clinics.view' },
+      { path: '/dentists', icon: Stethoscope, labelKey: 'nav.dentists', permission: 'dentists.view' },
+      { path: '/patients', icon: Users, labelKey: 'nav.patients', permission: 'patients.view' },
+    ],
+  },
+  {
+    titleKey: 'nav.groups.inventory',
+    items: [
+      { path: '/products', icon: Package, labelKey: 'nav.products', permission: 'products.view' },
+      { path: '/materials', icon: TestTube, labelKey: 'nav.materials', permission: 'materials.view' },
+      { path: '/inventory', icon: Warehouse, labelKey: 'nav.inventory', permission: 'inventory.view' },
+      { path: '/suppliers', icon: Truck, labelKey: 'nav.suppliers', permission: 'suppliers.view' },
+      { path: '/purchases', icon: ShoppingCart, labelKey: 'nav.purchases', permission: 'purchases.view' },
+    ],
+  },
+  {
+    titleKey: 'nav.groups.finance',
+    items: [
+      { path: '/invoices', icon: FileText, labelKey: 'nav.invoices', permission: 'invoices.view' },
+      { path: '/payments', icon: CreditCard, labelKey: 'nav.payments', permission: 'payments.view' },
+      { path: '/cash', icon: Banknote, labelKey: 'nav.cash', permission: 'cash.view' },
+      { path: '/vouchers', icon: FileText, labelKey: 'nav.vouchers', permission: 'vouchers.view' },
+      { path: '/expenses', icon: Receipt, labelKey: 'nav.expenses', permission: 'expenses.view' },
+      { path: '/salaries', icon: Users, labelKey: 'nav.salaries', permission: 'salaries.view' },
+      { path: '/custody', icon: HandCoins, labelKey: 'nav.custody', permission: 'custody.view' },
+      { path: '/balances', icon: Scale, labelKey: 'nav.balances', permission: 'balances.view' },
+    ],
+  },
+  {
+    titleKey: 'nav.groups.administration',
+    items: [
+      { path: '/technicians', icon: Wrench, labelKey: 'nav.technicians', permission: 'technicians.view' },
+      { path: '/work-stages', icon: GitBranch, labelKey: 'nav.workStages', permission: 'workStages.view' },
+      { path: '/users', icon: UserCog, labelKey: 'nav.users', permission: 'users.view', adminOnly: true },
+      { path: '/roles', icon: ShieldCheck, labelKey: 'nav.roles', permission: 'roles.view', adminOnly: true },
+      { path: '/permissions', icon: KeyRound, labelKey: 'nav.permissions', permission: 'roles.view', adminOnly: true },
+      { path: '/settings', icon: Settings, labelKey: 'nav.settings', permission: 'settings.view' },
+    ],
+  },
 ];
 
 export function AppSidebar({ open, onToggle }: AppSidebarProps) {
@@ -71,7 +104,17 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
   const { isRTL } = useLanguage();
   const { user } = useAuth();
   const location = useLocation();
-  const visibleItems = navItems.filter((item) => !item.adminOnly || isAdmin(user));
+
+  const visibleGroups = navGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => {
+        if (item.adminOnly && !isAdmin(user)) return false;
+        if (item.permission && !isAdmin(user) && !hasPermission(user, item.permission)) return false;
+        return true;
+      }),
+    }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <aside
@@ -113,29 +156,38 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
       </button>
 
       {/* Navigation */}
-      <nav className="flex-1 py-4 px-2 space-y-1 overflow-y-auto">
-        {visibleItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = location.pathname === item.path;
+      <nav className="flex-1 py-4 px-2 space-y-3 overflow-y-auto">
+        {visibleGroups.map((group) => (
+          <div key={group.titleKey} className="space-y-1">
+            {open && (
+              <p className="px-3 pt-1 pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
+                {t(group.titleKey)}
+              </p>
+            )}
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const isActive = location.pathname === item.path;
 
-          return (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm font-medium',
-                isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                !open && 'justify-center px-2'
-              )}
-              title={!open ? t(item.labelKey) : undefined}
-            >
-              <Icon className="w-5 h-5 flex-shrink-0" />
-              {open && <span className="truncate">{t(item.labelKey)}</span>}
-            </Link>
-          );
-        })}
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={cn(
+                    'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors text-sm font-medium',
+                    isActive
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                    !open && 'justify-center px-2'
+                  )}
+                  title={!open ? t(item.labelKey) : undefined}
+                >
+                  <Icon className="w-5 h-5 flex-shrink-0" />
+                  {open && <span className="truncate">{t(item.labelKey)}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Footer */}

@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Vouchers;
@@ -35,9 +36,8 @@ namespace API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
-            return Ok(await _mediator.Send(new GetVouchersQuery(id.Value, type, status, search, page, pageSize)));
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetVouchersQuery(id, type, status, search, page, pageSize)));
         }
 
         [HttpGet("{id}")]
@@ -45,7 +45,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(VoucherDto), 200)]
         public async Task<ActionResult<VoucherDto>> GetById(int id)
         {
-            var voucher = await _mediator.Send(new GetVoucherByIdQuery(id));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            var voucher = await _mediator.Send(new GetVoucherByIdQuery(id, labId));
             if (voucher == null) return NotFound();
             return Ok(voucher);
         }
@@ -55,7 +56,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Create([FromBody] CreateVoucherCommandData data)
         {
-            if (data.LabID == 0) data.LabID = _currentUser.LabId ?? 0;
+            if (!_currentUser.TryApplyLabId(data.LabID, out var labId)) return Forbid();
+            data.LabID = labId;
             data.UserID = _currentUser.UserId;
             return Ok(await _mediator.Send(new CreateVoucherCommand(data)));
         }
@@ -65,8 +67,9 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateVoucherCommandData data)
         {
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
             data.VoucherID = id;
-            return Ok(await _mediator.Send(new UpdateVoucherCommand(data)));
+            return Ok(await _mediator.Send(new UpdateVoucherCommand(data, labId)));
         }
 
         [HttpDelete("{id}")]
@@ -74,7 +77,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Delete(int id)
         {
-            return Ok(await _mediator.Send(new DeleteVoucherCommand(id)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new DeleteVoucherCommand(id, labId)));
         }
 
         [HttpPost("{id}/post")]
@@ -82,7 +86,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Post(int id)
         {
-            return Ok(await _mediator.Send(new PostVoucherCommand(id, _currentUser.UserId)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new PostVoucherCommand(id, labId, _currentUser.UserId)));
         }
 
         [HttpPost("{id}/cancel")]
@@ -90,7 +95,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Cancel(int id)
         {
-            return Ok(await _mediator.Send(new CancelVoucherCommand(id, _currentUser.UserId)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new CancelVoucherCommand(id, labId, _currentUser.UserId)));
         }
     }
 }

@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Application.Features.Expenses.Commands
 {
-    public record CancelExpenseCommand(int ExpenseID, int? UserID = null) : IRequest<bool>;
+    public record CancelExpenseCommand(int ExpenseID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class CancelExpenseCommandHandler : IRequestHandler<CancelExpenseCommand, bool>
     {
@@ -24,7 +24,8 @@ namespace Application.Features.Expenses.Commands
         public async Task<bool> Handle(CancelExpenseCommand request, CancellationToken cancellationToken)
         {
             var expense = await _unitOfWork.Repository<Expense>().GetByIdAsync(request.ExpenseID);
-            if (expense == null) throw new NotFoundException(nameof(Expense), request.ExpenseID);
+            if (expense == null || expense.LabID != request.LabID)
+                throw new NotFoundException(nameof(Expense), request.ExpenseID);
             if (expense.Status == ExpenseStatus.Cancelled) return false;
 
             var original = (await _unitOfWork.Repository<CashTransaction>().FindAsync(

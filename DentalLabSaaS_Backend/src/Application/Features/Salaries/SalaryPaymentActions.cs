@@ -14,6 +14,7 @@ namespace Application.Features.Salaries.Commands
     public record PaySalaryPaymentCommand(
         int SalaryPaymentID,
         int CashAccountID,
+        int LabID,
         DateTime? PaymentDate = null,
         int? UserID = null) : IRequest<bool>;
 
@@ -29,7 +30,8 @@ namespace Application.Features.Salaries.Commands
         public async Task<bool> Handle(PaySalaryPaymentCommand request, CancellationToken cancellationToken)
         {
             var salary = await _unitOfWork.Repository<SalaryPayment>().GetByIdAsync(request.SalaryPaymentID);
-            if (salary == null) throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
+            if (salary == null || salary.LabID != request.LabID)
+                throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
             if (salary.Status != SalaryPaymentStatus.Pending)
                 throw new ValidationException(new[] { "Only pending salary payments can be paid." });
 
@@ -74,7 +76,7 @@ namespace Application.Features.Salaries.Commands
         }
     }
 
-    public record CancelSalaryPaymentCommand(int SalaryPaymentID, int? UserID = null) : IRequest<bool>;
+    public record CancelSalaryPaymentCommand(int SalaryPaymentID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class CancelSalaryPaymentCommandHandler : IRequestHandler<CancelSalaryPaymentCommand, bool>
     {
@@ -88,7 +90,8 @@ namespace Application.Features.Salaries.Commands
         public async Task<bool> Handle(CancelSalaryPaymentCommand request, CancellationToken cancellationToken)
         {
             var salary = await _unitOfWork.Repository<SalaryPayment>().GetByIdAsync(request.SalaryPaymentID);
-            if (salary == null) throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
+            if (salary == null || salary.LabID != request.LabID)
+                throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
             if (salary.Status == SalaryPaymentStatus.Cancelled) return false;
 
             if (salary.Status == SalaryPaymentStatus.Paid && salary.CashTransactionID.HasValue)
@@ -130,6 +133,7 @@ namespace Application.Features.Salaries.Commands
         int SalaryPaymentID,
         decimal Allowances,
         decimal Deductions,
+        int LabID,
         int? UserID = null) : IRequest<bool>;
 
     public class UpdateSalaryPaymentCommandHandler : IRequestHandler<UpdateSalaryPaymentCommand, bool>
@@ -141,7 +145,8 @@ namespace Application.Features.Salaries.Commands
         public async Task<bool> Handle(UpdateSalaryPaymentCommand request, CancellationToken cancellationToken)
         {
             var salary = await _unitOfWork.Repository<SalaryPayment>().GetByIdAsync(request.SalaryPaymentID);
-            if (salary == null) throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
+            if (salary == null || salary.LabID != request.LabID)
+                throw new NotFoundException(nameof(SalaryPayment), request.SalaryPaymentID);
             if (salary.Status != SalaryPaymentStatus.Pending)
                 throw new ValidationException(new[] { "Only pending salary payments can be edited." });
             if (request.Allowances < 0 || request.Deductions < 0)

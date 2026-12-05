@@ -1,5 +1,8 @@
+using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Reports.Queries;
+using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -15,50 +18,52 @@ namespace API.Controllers
     public class ReportsController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public ReportsController(IMediator mediator)
+        public ReportsController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
-        [HttpGet("dashboard/{labId}")]
+        [HttpGet("dashboard/{labId?}")]
+        [Permission("dashboard.view")]
         [ProducesResponseType(typeof(DashboardReportDto), 200)]
-        public async Task<ActionResult<DashboardReportDto>> GetDashboard(int labId)
+        public async Task<ActionResult<DashboardReportDto>> GetDashboard(int? labId = null)
         {
-            var query = new GetDashboardReportQuery(labId);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetDashboardReportQuery(id)));
         }
 
-        [HttpGet("revenue/{labId}")]
+        [HttpGet("revenue/{labId?}")]
+        [Permission("reports.view")]
         [ProducesResponseType(typeof(List<RevenueReportDto>), 200)]
         public async Task<ActionResult<List<RevenueReportDto>>> GetRevenue(
-            int labId, 
-            [FromQuery] DateTime from, 
-            [FromQuery] DateTime to, 
-            [FromQuery] string groupBy = "month")
+            [FromQuery] DateTime from,
+            [FromQuery] DateTime to,
+            [FromQuery] string groupBy = "month",
+            int? labId = null)
         {
-            var query = new GetRevenueReportQuery(labId, from, to, groupBy);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetRevenueReportQuery(id, from, to, groupBy)));
         }
 
-        [HttpGet("clinic-ar/{labId}")]
+        [HttpGet("clinic-ar/{labId?}")]
+        [Permission("reports.view")]
         [ProducesResponseType(typeof(List<ClinicARReportDto>), 200)]
-        public async Task<ActionResult<List<ClinicARReportDto>>> GetClinicAR(int labId)
+        public async Task<ActionResult<List<ClinicARReportDto>>> GetClinicAR(int? labId = null)
         {
-            var query = new GetClinicARReportQuery(labId);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetClinicARReportQuery(id)));
         }
 
-        [HttpGet("technician-performance/{labId}")]
+        [HttpGet("technician-performance/{labId?}")]
+        [Permission("reports.view")]
         [ProducesResponseType(typeof(List<TechnicianPerformanceDto>), 200)]
-        public async Task<ActionResult<List<TechnicianPerformanceDto>>> GetTechnicianPerformance(int labId)
+        public async Task<ActionResult<List<TechnicianPerformanceDto>>> GetTechnicianPerformance(int? labId = null)
         {
-            var query = new GetTechnicianPerformanceQuery(labId);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetTechnicianPerformanceQuery(id)));
         }
     }
 }

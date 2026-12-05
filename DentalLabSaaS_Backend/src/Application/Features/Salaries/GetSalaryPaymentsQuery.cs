@@ -59,8 +59,12 @@ namespace Application.Features.Salaries.Queries
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
                 query = query.Where(e => (e.Notes ?? string.Empty).ToLowerInvariant().Contains(request.SearchTerm.ToLowerInvariant()));
 
+            var page = Math.Max(1, request.Page);
+            var pageSize = Math.Clamp(request.PageSize, 1, 200);
             var items = query
                 .OrderByDescending(e => e.PaymentDate)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .AsEnumerable()
                 .Select(e => new SalaryPaymentDto
                 {

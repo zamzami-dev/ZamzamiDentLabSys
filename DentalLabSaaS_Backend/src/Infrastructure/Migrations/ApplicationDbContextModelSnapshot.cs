@@ -960,6 +960,11 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("ExpenseDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("ExpenseNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -996,6 +1001,9 @@ namespace Infrastructure.Migrations
                     b.HasIndex("SupplierID");
 
                     b.HasIndex("LabID", "ExpenseDate");
+
+                    b.HasIndex("LabID", "ExpenseNumber")
+                        .IsUnique();
 
                     b.ToTable("Expenses", (string)null);
                 });

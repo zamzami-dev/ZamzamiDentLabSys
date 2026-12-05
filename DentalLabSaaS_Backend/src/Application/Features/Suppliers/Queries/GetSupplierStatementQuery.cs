@@ -3,6 +3,7 @@ using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
 using System.Collections.Generic;
 using System.Linq;
@@ -16,16 +17,21 @@ namespace Application.Features.Suppliers.Queries
     public class GetSupplierStatementQueryHandler : IRequestHandler<GetSupplierStatementQuery, SupplierStatementDto>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetSupplierStatementQueryHandler(IUnitOfWork unitOfWork)
+        public GetSupplierStatementQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<SupplierStatementDto> Handle(GetSupplierStatementQuery request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var supplier = await _unitOfWork.Repository<Supplier>().GetByIdAsync(request.SupplierID);
-            if (supplier == null) throw new NotFoundException(nameof(Supplier), request.SupplierID);
+            if (supplier == null || supplier.IsDeleted ||
+                (supplier.LabID.HasValue && supplier.LabID != labId))
+                throw new NotFoundException(nameof(Supplier), request.SupplierID);
 
             var purchases = (await _unitOfWork.Repository<Purchase>()
                 .FindAsync(p => p.SupplierID == request.SupplierID))

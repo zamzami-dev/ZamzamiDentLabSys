@@ -15,17 +15,21 @@ namespace Application.Features.Invoices.Commands
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDateTimeService _dateTime;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeleteInvoiceCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public DeleteInvoiceCommandHandler(
+            IUnitOfWork unitOfWork, IDateTimeService dateTime, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
             _dateTime = dateTime;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(DeleteInvoiceCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var invoice = await _unitOfWork.Invoices.GetByIdAsync(request.InvoiceID);
-            if (invoice == null || invoice.IsDeleted)
+            if (invoice == null || invoice.IsDeleted || invoice.LabID != labId)
                 throw new NotFoundException(nameof(Invoice), request.InvoiceID);
 
             if (invoice.AmountPaid > 0)

@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Salaries.Commands;
@@ -41,7 +42,7 @@ namespace API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetSalaryPaymentsQuery(
                 id.Value, employeeId, periodYear ?? year, periodMonth ?? month,
@@ -53,7 +54,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<SalaryEmployeeDto>), 200)]
         public async Task<ActionResult<IEnumerable<SalaryEmployeeDto>>> GetEmployees([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetSalaryEmployeesQuery(id.Value)));
         }
@@ -74,7 +75,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Create([FromBody] CreateSalaryPaymentCommandData data)
         {
-            if (data.LabID == 0) data.LabID = _currentUser.LabId ?? 0;
+            if (!_currentUser.TryApplyLabId(data.LabID, out var labId)) return Forbid();
+            data.LabID = labId;
             return Ok(await _mediator.Send(new CreateSalaryPaymentCommand(data)));
         }
 
@@ -83,16 +85,18 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateSalaryBody body)
         {
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
             return Ok(await _mediator.Send(new UpdateSalaryPaymentCommand(
-                id, body.Allowances, body.Deductions, _currentUser.UserId)));
+                id, body.Allowances, body.Deductions, labId, _currentUser.UserId)));
         }
 
         [HttpPost("{id}/pay")]        [Permission("salaries.pay")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Pay(int id, [FromBody] PaySalaryBody body)
         {
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
             return Ok(await _mediator.Send(new PaySalaryPaymentCommand(
-                id, body.CashAccountID, body.PaymentDate, _currentUser.UserId)));
+                id, body.CashAccountID, labId, body.PaymentDate, _currentUser.UserId)));
         }
 
         [HttpPost("{id}/cancel")]
@@ -100,7 +104,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Cancel(int id)
         {
-            return Ok(await _mediator.Send(new CancelSalaryPaymentCommand(id, _currentUser.UserId)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new CancelSalaryPaymentCommand(id, labId, _currentUser.UserId)));
         }
     }
 

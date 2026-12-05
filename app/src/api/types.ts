@@ -481,11 +481,11 @@ export interface CreateCashAccountDto {
 }
 
 export interface UpdateCashAccountCommandData {
-  CashAccountID: number;
-  Name: string;
-  Type: string;
-  OpeningBalance: number;
-  IsActive: boolean;
+  cashAccountID: number;
+  name: string;
+  type: string;
+  openingBalance: number;
+  isActive: boolean;
 }
 
 export interface CreateTransferPayload {
@@ -813,11 +813,11 @@ export type PartyType = 'Clinic' | 'Supplier' | 'Employee' | 'Other';
 export type CashAccountType = 'Cash' | 'Bank';
 
 export interface UpdateCashAccountCommandData {
-  CashAccountID: number;
-  Name: string;
-  Type: string;
-  OpeningBalance: number;
-  IsActive: boolean;
+  cashAccountID: number;
+  name: string;
+  type: string;
+  openingBalance: number;
+  isActive: boolean;
 }
 
 export interface UpdateCaseStepPayload {
@@ -829,12 +829,18 @@ export interface UpdateCaseStepPayload {
 
 export interface ExpenseDto {
   expenseID: number;
+  expenseNumber: string;
   reference: string;
   amount: number;
   date: string;
+  expenseCategoryID: number;
   categoryName: string;
   status: string;
+  supplierID?: number | null;
   supplierName: string;
+  cashAccountID: number;
+  cashAccountName: string;
+  notes?: string | null;
   currentBalance: number;
 }
 

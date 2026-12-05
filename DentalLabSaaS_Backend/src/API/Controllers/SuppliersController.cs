@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Suppliers.Commands;
@@ -33,7 +34,7 @@ namespace API.Controllers
             [FromQuery] string? search = null,
             [FromQuery] bool activeOnly = false)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetSuppliersListQuery(id.Value, search, activeOnly)));
         }

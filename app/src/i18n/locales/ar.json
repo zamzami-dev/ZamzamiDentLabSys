@@ -32,7 +32,13 @@
     "settings": "الإعدادات",
     "profile": "الملف الشخصي",
     "logout": "تسجيل الخروج",
-    "search": "بحث..."
+    "search": "بحث...",
+    "groups": {
+      "operations": "العمليات",
+      "inventory": "المنتجات والمخزون",
+      "finance": "المالية",
+      "administration": "الإدارة"
+    }
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -53,7 +59,8 @@
       "receivables": "المستحقات لنا",
       "payables": "المستحقات علينا",
       "cashOnHand": "النقد المتاح",
-      "custodyOutstanding": "العهد القائمة"
+      "custodyOutstanding": "العهد القائمة",
+      "salariesDue": "الرواتب المستحقة"
     },
     "charts": {
       "casesOverview": "نظرة عامة على الحالات",
@@ -282,7 +289,12 @@
     "address": "العنوان",
     "materialCount": "المواد",
     "balance": "الرصيد",
-    "status": "الحالة"
+    "status": "الحالة",
+    "statement": "كشف حساب",
+    "statementTitle": "كشف حساب المورد",
+    "totalPurchases": "إجمالي المشتريات",
+    "totalPaid": "إجمالي المدفوع",
+    "purchases": "المشتريات"
   },
   "materials": {
     "title": "المواد",
@@ -427,7 +439,24 @@
     "createTransaction": "معاملة جديدة",
     "totalCash": "إجمالي النقد",
     "totalBank": "إجمالي البنك",
-    "total": "الإجمالي"
+    "total": "الإجمالي",
+    "tabs": {
+      "accounts": "الحسابات",
+      "transactions": "الحركات",
+      "summary": "الملخص"
+    },
+    "accounts": "الحسابات",
+    "accountsCount": "عدد الحسابات",
+    "direction": "الاتجاه",
+    "filterAccount": "كل الحسابات",
+    "filterCategory": "كل التصنيفات",
+    "fromAccount": "من الحساب",
+    "toAccount": "إلى الحساب",
+    "transfer": "تحويل",
+    "party": "الطرف",
+    "sameAccountError": "يجب أن يكون حساب المصدر مختلفاً عن حساب الهدف.",
+    "categoryCustodyOut": "عهدة صادرة",
+    "categoryCustodyReturn": "عهدة مرتجعة"
   },
   "technicians": {
     "title": "الفنيين",
@@ -586,7 +615,7 @@
     "rtl": "من اليمين إلى اليسار",
     "ltr": "من اليسار إلى اليمين"
   },
-"vouchers": {
+  "vouchers": {
     "title": "السندات",
     "reload": "تحديث",
     "postSuccess": "تم ترحيل السند بنجاح",
@@ -597,11 +626,33 @@
     "payment": "صرف",
     "partyName": "الطرف",
     "number": "الرقم",
-    "newVoucher": "سند جديد"
+    "newVoucher": "سند جديد",
+    "editVoucher": "تعديل السند",
+    "statusDraft": "مسودة",
+    "statusPosted": "مرحّل",
+    "statusCancelled": "ملغي"
   },
   "expenses": {
     "title": "المصروفات",
-    "newExpense": "مصروف جديد"
+    "newExpense": "مصروف جديد",
+    "newCategory": "تصنيف جديد",
+    "editExpense": "تعديل المصروف",
+    "editCategory": "تعديل التصنيف",
+    "deleteCategory": "حذف التصنيف",
+    "cancelExpense": "إلغاء المصروف",
+    "cancelConfirm": "إلغاء المصروف {{number}}؟",
+    "categories": "التصنيفات",
+    "number": "الرقم",
+    "categoryName": "اسم التصنيف",
+    "defaultAmount": "المبلغ الافتراضي",
+    "categoryTypes": {
+      "Rent": "إيجار",
+      "Utilities": "كهرباء ومياه",
+      "Supplies": "مستلزمات",
+      "Travel": "نقل",
+      "Equipment": "معدات",
+      "Other": "أخرى"
+    }
   },
   "salaries": {
     "title": "الرواتب",
@@ -662,7 +713,10 @@
       "4": "بطاقة ائتمان",
       "5": "أونلاين",
       "6": "أخرى"
-    }
+    },
+    "editPurchase": "تعديل الشراء",
+    "deletePayment": "حذف الدفعة",
+    "deletePaymentConfirm": "حذف دفعة بمبلغ {{amount}}؟"
   },
   "custody": {
     "title": "العهد",
@@ -801,7 +855,8 @@
     "darkMode": "الوضع الداكن",
     "lightMode": "الوضع الفاتح",
     "accessDenied": "تم رفض الوصول",
-    "accessDeniedHint": "ليس لديك صلاحية لعرض هذه الصفحة."
+    "accessDeniedHint": "ليس لديك صلاحية لعرض هذه الصفحة.",
+    "total": "الإجمالي"
   },
   "validation": {
     "required": "حقل {{field}} مطلوب.",

@@ -12,6 +12,7 @@ namespace Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ExpenseID { get; set; }
         public int LabID { get; set; }
+        public string ExpenseNumber { get; set; } = string.Empty;
         public int ExpenseCategoryID { get; set; }
         public int? SupplierID { get; set; }
         public decimal Amount { get; set; }

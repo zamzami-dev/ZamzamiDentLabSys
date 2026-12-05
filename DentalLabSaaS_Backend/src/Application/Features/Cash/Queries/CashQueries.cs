@@ -1,6 +1,7 @@
 using Application.DTOs;
 using Application.Features.Cases.Queries;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using MediatR;
 using System;
@@ -86,8 +87,21 @@ namespace Application.Features.Cash.Queries
                 .ToDictionary(u => u.Id, u => u.FullName ?? u.UserName ?? string.Empty);
 
             // Build base query - project only ID and date fields that EF can translate
-            var transactions = await _unitOfWork.Repository<CashTransaction>()
-                .FindAsync(t => t.LabID == request.LabID);
+            var transactions = (await _unitOfWork.Repository<CashTransaction>()
+                .FindAsync(t => t.LabID == request.LabID)).AsEnumerable();
+
+            if (request.AccountID.HasValue)
+                transactions = transactions.Where(t => t.CashAccountID == request.AccountID.Value);
+
+            if (!string.IsNullOrWhiteSpace(request.Category) &&
+                Enum.TryParse<CashTransactionCategory>(request.Category.Trim(), true, out var category))
+                transactions = transactions.Where(t => t.Category == category);
+
+            if (request.From.HasValue)
+                transactions = transactions.Where(t => t.TransactionDate >= request.From.Value.Date);
+
+            if (request.To.HasValue)
+                transactions = transactions.Where(t => t.TransactionDate < request.To.Value.Date.AddDays(1));
 
             var items = transactions
                 .OrderByDescending(t => t.TransactionDate)

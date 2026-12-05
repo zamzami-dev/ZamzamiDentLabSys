@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Cases.Queries;
@@ -34,9 +35,8 @@ namespace API.Controllers
             [FromQuery] int? labId = null,
             [FromQuery] bool activeOnly = false)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
-            return Ok(await _mediator.Send(new GetCashAccountsQuery(id.Value, activeOnly)));
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetCashAccountsQuery(id, activeOnly)));
         }
 
         [HttpPost("accounts")]
@@ -75,10 +75,9 @@ namespace API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
             return Ok(await _mediator.Send(new GetCashTransactionsQuery(
-                id.Value, accountId, category, from, to, search, page, pageSize)));
+                id, accountId, category, from, to, search, page, pageSize)));
         }
 
         [HttpPost("transfers")]
@@ -94,9 +93,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(CashSummaryDto), 200)]
         public async Task<ActionResult<CashSummaryDto>> GetSummary([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
-            return Ok(await _mediator.Send(new GetCashSummaryQuery(id.Value)));
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetCashSummaryQuery(id)));
         }
     }
 }

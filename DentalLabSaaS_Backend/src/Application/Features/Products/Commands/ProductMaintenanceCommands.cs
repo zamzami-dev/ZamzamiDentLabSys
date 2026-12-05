@@ -30,17 +30,21 @@ namespace Application.Features.Products.Commands
     public class UpdateProductCommandHandler : IRequestHandler<UpdateProductCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateProductCommandHandler(IUnitOfWork unitOfWork)
+        public UpdateProductCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(UpdateProductCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var product = await _unitOfWork.Repository<Product>().GetByIdAsync(data.ProductID);
-            if (product == null || product.IsDeleted)
+            if (product == null || product.IsDeleted ||
+                (product.LabID.HasValue && product.LabID != labId))
                 throw new NotFoundException(nameof(Product), data.ProductID);
 
             if (string.IsNullOrWhiteSpace(data.ProductName) || string.IsNullOrWhiteSpace(data.ProductCode))
@@ -67,17 +71,22 @@ namespace Application.Features.Products.Commands
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDateTimeService _dateTime;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeleteProductCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public DeleteProductCommandHandler(
+            IUnitOfWork unitOfWork, IDateTimeService dateTime, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
             _dateTime = dateTime;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(DeleteProductCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var product = await _unitOfWork.Repository<Product>().GetByIdAsync(request.ProductID);
-            if (product == null || product.IsDeleted)
+            if (product == null || product.IsDeleted ||
+                (product.LabID.HasValue && product.LabID != labId))
                 throw new NotFoundException(nameof(Product), request.ProductID);
 
             var inUse = await _unitOfWork.Repository<CaseItem>()

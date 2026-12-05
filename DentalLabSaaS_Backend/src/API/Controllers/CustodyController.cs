@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Custodies;
@@ -35,10 +36,9 @@ namespace API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
             return Ok(await _mediator.Send(new GetCustodyListQuery(
-                id.Value, status, employeeId, search, page, pageSize)));
+                id, status, employeeId, search, page, pageSize)));
         }
 
         [HttpGet("employees")]
@@ -46,9 +46,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<CustodyEmployeeDto>), 200)]
         public async Task<ActionResult<IEnumerable<CustodyEmployeeDto>>> GetEmployees([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
-            return Ok(await _mediator.Send(new GetCustodyEmployeesQuery(id.Value)));
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetCustodyEmployeesQuery(id)));
         }
 
         [HttpGet("{id}")]
@@ -56,7 +55,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(CustodyDto), 200)]
         public async Task<ActionResult<CustodyDto>> GetById(int id)
         {
-            var custody = await _mediator.Send(new GetCustodyByIdQuery(id));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            var custody = await _mediator.Send(new GetCustodyByIdQuery(id, labId));
             if (custody == null) return NotFound();
             return Ok(custody);
         }
@@ -66,7 +66,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Create([FromBody] CreateCustodyCommandData data)
         {
-            if (data.LabID == 0) data.LabID = _currentUser.LabId ?? 0;
+            if (!_currentUser.TryApplyLabId(data.LabID, out var labId)) return Forbid();
+            data.LabID = labId;
             data.UserID = _currentUser.UserId;
             return Ok(await _mediator.Send(new CreateCustodyCommand(data)));
         }
@@ -76,7 +77,9 @@ namespace API.Controllers
         [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Settle(int id, [FromBody] CreateCustodySettlementCommandData data)
         {
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
             data.CustodyID = id;
+            data.LabID = labId;
             data.UserID = _currentUser.UserId;
             return Ok(await _mediator.Send(new CreateCustodySettlementCommand(data)));
         }
@@ -86,7 +89,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Cancel(int id)
         {
-            return Ok(await _mediator.Send(new CancelCustodyCommand(id, _currentUser.UserId)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new CancelCustodyCommand(id, labId, _currentUser.UserId)));
         }
     }
 }

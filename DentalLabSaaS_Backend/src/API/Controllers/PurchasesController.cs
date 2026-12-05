@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Purchases;
@@ -38,10 +39,9 @@ namespace API.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 25)
         {
-            var id = labId ?? _currentUser.LabId;
-            if (!id.HasValue) return Forbid();
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
             return Ok(await _mediator.Send(new GetPurchasesQuery(
-                id.Value, supplierId, status, from, to, search, page, pageSize)));
+                id, supplierId, status, from, to, search, page, pageSize)));
         }
 
         [HttpGet("{id}")]
@@ -49,7 +49,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(PurchaseDetailDto), 200)]
         public async Task<ActionResult<PurchaseDetailDto>> GetById(int id)
         {
-            var purchase = await _mediator.Send(new GetPurchaseByIdQuery(id));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            var purchase = await _mediator.Send(new GetPurchaseByIdQuery(id, labId));
             if (purchase == null) return NotFound();
             return Ok(purchase);
         }
@@ -59,7 +60,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Create([FromBody] CreatePurchaseCommandData data)
         {
-            if (data.LabID == 0) data.LabID = _currentUser.LabId ?? 0;
+            if (!_currentUser.TryApplyLabId(data.LabID, out var labId)) return Forbid();
+            data.LabID = labId;
             data.UserID = _currentUser.UserId;
             return Ok(await _mediator.Send(new CreatePurchaseCommand(data)));
         }
@@ -69,7 +71,9 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdatePurchaseCommandData data)
         {
+            if (!_currentUser.TryResolveLabId(data.LabID, out var labId)) return Forbid();
             data.PurchaseID = id;
+            data.LabID = labId;
             data.UserID = _currentUser.UserId;
             return Ok(await _mediator.Send(new UpdatePurchaseCommand(data)));
         }
@@ -79,7 +83,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Delete(int id)
         {
-            return Ok(await _mediator.Send(new DeletePurchaseCommand(id)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new DeletePurchaseCommand(id, labId)));
         }
 
         [HttpPost("{id}/receive")]
@@ -87,7 +92,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Receive(int id)
         {
-            return Ok(await _mediator.Send(new ReceivePurchaseCommand(id, _currentUser.UserId)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new ReceivePurchaseCommand(id, labId, _currentUser.UserId)));
         }
 
         [HttpPost("{id}/cancel")]
@@ -95,7 +101,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Cancel(int id)
         {
-            return Ok(await _mediator.Send(new CancelPurchaseCommand(id, _currentUser.UserId)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new CancelPurchaseCommand(id, labId, _currentUser.UserId)));
         }
 
         [HttpGet("{id}/payments")]
@@ -103,7 +110,8 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<PurchasePaymentDto>), 200)]
         public async Task<ActionResult<IEnumerable<PurchasePaymentDto>>> GetPayments(int id)
         {
-            return Ok(await _mediator.Send(new GetPurchasePaymentsQuery(id)));
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new GetPurchasePaymentsQuery(id, labId)));
         }
 
         [HttpPost("{id}/payments")]
@@ -111,9 +119,21 @@ namespace API.Controllers
         [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> AddPayment(int id, [FromBody] AddPurchasePaymentCommandData data)
         {
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
             data.PurchaseID = id;
+            data.LabID = labId;
             data.UserID = _currentUser.UserId;
             return Ok(await _mediator.Send(new AddPurchasePaymentCommand(data)));
+        }
+
+        [HttpDelete("{id}/payments/{paymentId}")]
+        [Permission("purchases.pay")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> DeletePayment(int id, int paymentId)
+        {
+            if (!_currentUser.TryResolveLabId(null, out var labId)) return Forbid();
+            return Ok(await _mediator.Send(new DeletePurchasePaymentCommand(
+                paymentId, id, labId, _currentUser.UserId)));
         }
     }
 }

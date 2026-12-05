@@ -1,7 +1,9 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Products.Commands;
 using Application.Features.Products.Queries;
+using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,55 +18,54 @@ namespace API.Controllers
     public class ProductsController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public ProductsController(IMediator mediator)
+        public ProductsController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
         [Permission("products.view")]
         [ProducesResponseType(typeof(List<ProductDto>), 200)]
         public async Task<ActionResult<List<ProductDto>>> GetList(
-            [FromQuery] int labId,
+            [FromQuery] int? labId = null,
             [FromQuery] string? search = null,
             [FromQuery] int? categoryId = null)
         {
-            var query = new GetProductsListQuery(labId, search, categoryId);
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var query = new GetProductsListQuery(id, search, categoryId);
+            return Ok(await _mediator.Send(query));
         }
 
         [HttpPost]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.create")]
-        [ProducesResponseType(typeof(int), 201)]
+        [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> Create([FromBody] CreateProductCommandData data)
         {
-            var command = new Application.Features.Products.Commands.CreateProductCommand(data);
-            var result = await _mediator.Send(command);
-            return CreatedAtAction(nameof(GetList), new { labId = result }, result);
+            var result = await _mediator.Send(new Application.Features.Products.Commands.CreateProductCommand(data));
+            return Ok(result);
         }
 
         [HttpGet("categories")]
         [Permission("products.view")]
         [ProducesResponseType(typeof(List<ProductCategoryDto>), 200)]
-        public async Task<ActionResult<List<ProductCategoryDto>>> GetCategories([FromQuery] int labId)
+        public async Task<ActionResult<List<ProductCategoryDto>>> GetCategories([FromQuery] int? labId = null)
         {
-            return Ok(await _mediator.Send(new GetProductCategoriesQuery(labId)));
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetProductCategoriesQuery(id)));
         }
 
         [HttpPost("categories")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.create")]
-        [ProducesResponseType(typeof(int), 201)]
+        [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> CreateCategory([FromBody] CreateProductCategoryCommandData data)
         {
             return Ok(await _mediator.Send(new CreateProductCategoryCommand(data)));
         }
 
         [HttpPut("categories/{id}")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.update")]
         public async Task<ActionResult<bool>> UpdateCategory(int id, [FromBody] UpdateProductCategoryCommandData data)
         {
@@ -73,7 +74,6 @@ namespace API.Controllers
         }
 
         [HttpDelete("categories/{id}")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.delete")]
         public async Task<ActionResult<bool>> DeleteCategory(int id)
         {
@@ -89,16 +89,14 @@ namespace API.Controllers
         }
 
         [HttpPost("{id}/materials")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.update")]
-        [ProducesResponseType(typeof(int), 201)]
+        [ProducesResponseType(typeof(int), 200)]
         public async Task<ActionResult<int>> AddMaterial(int id, [FromBody] SaveProductMaterialCommandData data)
         {
             return Ok(await _mediator.Send(new AddProductMaterialCommand(id, data)));
         }
 
         [HttpPut("{id}/materials/{lineId}")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.update")]
         public async Task<ActionResult<bool>> UpdateMaterial(int id, int lineId, [FromBody] SaveProductMaterialCommandData data)
         {
@@ -106,7 +104,6 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}/materials/{lineId}")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.update")]
         public async Task<ActionResult<bool>> DeleteMaterial(int id, int lineId)
         {
@@ -114,7 +111,6 @@ namespace API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.update")]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateProductCommandData data)
         {
@@ -123,7 +119,6 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "LabAdmin")]
         [Permission("products.delete")]
         public async Task<ActionResult<bool>> Delete(int id)
         {

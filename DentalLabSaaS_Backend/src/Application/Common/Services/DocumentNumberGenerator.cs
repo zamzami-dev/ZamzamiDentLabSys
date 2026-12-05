@@ -1,14 +1,13 @@
-using Domain.Entities;
 using Domain.Interfaces.Repositories;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Application.Common.Services
 {
     /// <summary>
     /// Generates sequential document numbers per lab/type/year using DocumentSequences.
-    /// The caller should wrap the operation in a transaction and call SaveChangesAsync
-    /// once so the counter and the document are committed atomically.
+    /// The reservation is performed with an atomic SQL update (UPDLOCK/HOLDLOCK) so
+    /// concurrent requests can never receive the same number, even inside an ambient
+    /// MediatR transaction.
     /// </summary>
     public static class DocumentNumberGenerator
     {
@@ -25,10 +24,9 @@ namespace Application.Common.Services
 
         /// <summary>
         /// Reserves <paramref name="count"/> consecutive numbers and returns the first one.
-        /// Use this when several documents are created in one unit of work, because rows
-        /// added to the change tracker are not visible to subsequent FindAsync calls.
+        /// Use this when several documents are created in one unit of work.
         /// </summary>
-        public static async Task<int> ReserveAsync(
+        public static Task<int> ReserveAsync(
             IUnitOfWork unitOfWork,
             int labId,
             string documentType,
@@ -36,31 +34,7 @@ namespace Application.Common.Services
             int count)
         {
             if (count <= 0) count = 1;
-
-            var repository = unitOfWork.Repository<DocumentSequence>();
-            var existing = (await repository.FindAsync(s =>
-                s.LabID == labId && s.DocumentType == documentType && s.Year == year)).FirstOrDefault();
-
-            int first;
-            if (existing == null)
-            {
-                first = 1;
-                await repository.AddAsync(new DocumentSequence
-                {
-                    LabID = labId,
-                    DocumentType = documentType,
-                    Year = year,
-                    LastNumber = count
-                });
-            }
-            else
-            {
-                first = existing.LastNumber + 1;
-                existing.LastNumber += count;
-                await repository.UpdateAsync(existing);
-            }
-
-            return first;
+            return unitOfWork.ReserveDocumentNumberAsync(labId, documentType, year, count);
         }
 
         public static string Format(string prefix, int number) => $"{prefix}-{number:D4}";

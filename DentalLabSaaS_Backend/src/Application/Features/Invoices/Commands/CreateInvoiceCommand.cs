@@ -44,6 +44,17 @@ namespace Application.Features.Invoices.Commands
             var labId = _currentUser.LabId ?? throw new Application.Common.Exceptions.ForbiddenAccessException();
             var data = request.Data;
 
+            var clinic = await _unitOfWork.Repository<Clinic>().GetByIdAsync(data.ClinicID);
+            if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
+                throw new Application.Common.Exceptions.NotFoundException(nameof(Clinic), data.ClinicID);
+
+            foreach (var line in data.Lines.Where(l => l.CaseID.HasValue))
+            {
+                var @case = await _unitOfWork.Repository<Case>().GetByIdAsync(line.CaseID!.Value);
+                if (@case == null || @case.IsDeleted || @case.LabID != labId)
+                    throw new Application.Common.Exceptions.NotFoundException(nameof(Case), line.CaseID!.Value);
+            }
+
             // Generate invoice number
             var year = _dateTime.Now.Year;
             var month = _dateTime.Now.Month;

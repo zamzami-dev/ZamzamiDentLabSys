@@ -18,7 +18,10 @@ export default function Vouchers() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [editing, setEditing] = useState<VoucherDto | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -27,7 +30,12 @@ export default function Vouchers() {
     setError(null);
     try {
       const [list, accs] = await Promise.all([
-        vouchersService.list(labId, { type: typeFilter || undefined, pageSize: 100 }),
+        vouchersService.list(labId, {
+          type: typeFilter || undefined,
+          status: statusFilter || undefined,
+          search: search || undefined,
+          pageSize: 100,
+        }),
         cashService.accounts(labId, true),
       ]);
       setItems(Array.isArray(list) ? list : []);
@@ -42,7 +50,7 @@ export default function Vouchers() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labId, typeFilter]);
+  }, [labId, typeFilter, statusFilter]);
 
   const accountOptions = useMemo(
     () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${a.type})` })),
@@ -80,8 +88,7 @@ export default function Vouchers() {
     setSubmitting(true);
     setFormError(null);
     try {
-      await vouchersService.create({
-        labID: labId,
+      const payload = {
         type: String(values.type),
         amount: Number(values.amount),
         cashAccountID: Number(values.cashAccountID),
@@ -89,8 +96,14 @@ export default function Vouchers() {
         partyName: values.partyName ? String(values.partyName) : undefined,
         reference: values.reference ? String(values.reference) : undefined,
         description: values.description ? String(values.description) : undefined,
-      });
+      };
+      if (editing) {
+        await vouchersService.update(editing.voucherID, payload);
+      } else {
+        await vouchersService.create({ labID: labId, ...payload });
+      }
       setDialogOpen(false);
+      setEditing(null);
       await load();
     } catch (err) {
       setFormError(getErrorMessage(err));
@@ -113,7 +126,15 @@ export default function Vouchers() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('nav.vouchers')}</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') void load(); }}
+            placeholder={t('common.search')}
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+          />
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
@@ -123,7 +144,18 @@ export default function Vouchers() {
             <option value="Receipt">{t('vouchers.receipt')}</option>
             <option value="Payment">{t('vouchers.payment')}</option>
           </select>
-          <Button onClick={() => setDialogOpen(true)}>{t('common.add')}</Button>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+          >
+            <option value="">{t('common.status')}: {t('common.all')}</option>
+            <option value="Draft">{t('vouchers.statusDraft')}</option>
+            <option value="Posted">{t('vouchers.statusPosted')}</option>
+            <option value="Cancelled">{t('vouchers.statusCancelled')}</option>
+          </select>
+          <Button variant="outline" onClick={() => void load()}>{t('common.search')}</Button>
+          <Button onClick={() => { setEditing(null); setFormError(null); setDialogOpen(true); }}>{t('common.add')}</Button>
         </div>
       </div>
 
@@ -162,6 +194,9 @@ export default function Vouchers() {
                   <div className="flex flex-wrap gap-2">
                     {v.status === 'Draft' && (
                       <>
+                        <Button size="sm" variant="ghost" onClick={() => { setEditing(v); setFormError(null); setDialogOpen(true); }}>
+                          {t('common.edit')}
+                        </Button>
                         <Button size="sm" onClick={() => void runAction(() => vouchersService.post(v.voucherID))}>
                           {t('vouchers.post')}
                         </Button>
@@ -185,10 +220,22 @@ export default function Vouchers() {
 
       <EntityFormDialog
         open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        title={t('vouchers.newVoucher')}
+        onOpenChange={(open) => { setDialogOpen(open); if (!open) setEditing(null); }}
+        title={editing ? t('vouchers.editVoucher') : t('vouchers.newVoucher')}
         fields={fields}
-        initialValues={{ type: 'Payment', voucherDate: today }}
+        initialValues={
+          editing
+            ? {
+                type: editing.type,
+                amount: editing.amount,
+                cashAccountID: String(editing.cashAccountID),
+                voucherDate: editing.voucherDate.slice(0, 10),
+                partyName: editing.partyName ?? '',
+                reference: editing.reference ?? '',
+                description: editing.description ?? '',
+              }
+            : { type: 'Payment', voucherDate: today }
+        }
         onSubmit={handleCreate}
         submitting={submitting}
         error={formError}

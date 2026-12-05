@@ -1,15 +1,42 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { cashService } from '@/api/services';
-import type { CashAccountDto, CashTransactionDto, CashSummaryDto } from '@/api/types';
-import { ErrorState } from '@/components/common/AsyncState';
+import type { CashAccountDto, CashTransactionDto, CashSummaryDto, CashAccountType } from '@/api/types';
+import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { ErrorState, LoadingState } from '@/components/common/AsyncState';
 import { getErrorMessage } from '@/api/client';
+import { cn } from '@/lib/utils';
+
+const TRANSACTION_CATEGORIES = [
+  'InvoicePayment',
+  'PurchasePayment',
+  'Expense',
+  'Salary',
+  'ReceiptVoucher',
+  'PaymentVoucher',
+  'CustodyOut',
+  'CustodyReturn',
+  'Transfer',
+  'Adjustment',
+];
+
+interface Filters {
+  accountId: string;
+  category: string;
+  from: string;
+  to: string;
+  search: string;
+}
+
+const emptyFilters: Filters = { accountId: '', category: '', from: '', to: '', search: '' };
 
 export default function Cash() {
   const { t } = useTranslation();
@@ -19,88 +46,244 @@ export default function Cash() {
 
   const [activeTab, setActiveTab] = useState<'accounts' | 'transactions' | 'summary'>('accounts');
 
-  // --- Accounts tab ---
-  const { data: accountsData, loading: accountsLoading, error: accountsError } = useAsyncData<CashAccountDto[]>(
-    async () => (await cashService.accounts(labId, true)).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)),
-    [labId],
-  );
+  const { data: accountsData, loading: accountsLoading, error: accountsError, reload: reloadAccounts } =
+    useAsyncData<CashAccountDto[]>(
+      async () => (await cashService.accounts(labId, false)).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)),
+      [labId],
+    );
 
-  const { data: summaryData, loading: summaryLoading, error: summaryError } = useAsyncData<CashSummaryDto>(
-    async () => (await cashService.summary(labId)),
-    [labId],
-  );
+  const { data: summaryData, loading: summaryLoading, error: summaryError, reload: reloadSummary } =
+    useAsyncData<CashSummaryDto>(async () => await cashService.summary(labId), [labId]);
 
-  // --- Transactions tab ---
-  const { data: transactionsData, loading: transactionsLoading, error: transactionsError } = useAsyncData<CashTransactionDto[]>(
-    async () => (await cashService.transactions(labId, {})).items ?? [],
-    [labId],
-  );
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [applied, setApplied] = useState<Filters>(emptyFilters);
+  const [page, setPage] = useState(1);
+  const pageSize = 20;
 
-  // --- Summary derived ---
+  const { data: transactionsData, loading: transactionsLoading, error: transactionsError, reload: reloadTransactions } =
+    useAsyncData(
+      async () => await cashService.transactions(labId, {
+        accountId: applied.accountId ? Number(applied.accountId) : undefined,
+        category: applied.category || undefined,
+        from: applied.from || undefined,
+        to: applied.to || undefined,
+        search: applied.search || undefined,
+        page,
+        pageSize,
+      }),
+      [labId, applied, page],
+    );
+
+  const accounts = accountsData ?? [];
+  const transactions = transactionsData?.items ?? [];
+
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false);
+  const [editingAccount, setEditingAccount] = useState<CashAccountDto | null>(null);
+  const [accountSubmitting, setAccountSubmitting] = useState(false);
+  const [accountError, setAccountError] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<CashAccountDto | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const [transferOpen, setTransferOpen] = useState(false);
+  const [transferSubmitting, setTransferSubmitting] = useState(false);
+  const [transferError, setTransferError] = useState<string | null>(null);
+
   const totalCash = summaryData?.totalCash ?? 0;
   const totalBank = summaryData?.totalBank ?? 0;
   const total = summaryData?.total ?? 0;
-
-  // --- RTL class ---
   const rtlClass = isRTL ? 'rtl' : '';
+  const today = new Date().toISOString().slice(0, 10);
+
+  const accountOptions = useMemo(
+    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${t(`cash.accountTypes.${a.type.toLowerCase()}`)})` })),
+    [accounts, t],
+  );
+
+  const categoryLabel = (category: string) => {
+    const key = `cash.category${category}`;
+    const label = t(key);
+    return label === key ? category : label;
+  };
+
+  const accountFields: FieldDef[] = [
+    { name: 'name', label: t('cash.accountName'), required: true, minLength: 2, maxLength: 100 },
+    {
+      name: 'type',
+      label: t('cash.accountType'),
+      type: 'select',
+      required: true,
+      options: [
+        { value: 'Cash', label: t('cash.accountTypes.cash') },
+        { value: 'Bank', label: t('cash.accountTypes.bank') },
+      ],
+    },
+    { name: 'openingBalance', label: t('cash.openingBalance'), type: 'number', min: 0, step: '0.01' },
+    { name: 'isActive', label: t('common.active'), type: 'checkbox' },
+  ];
+
+  const transferFields: FieldDef[] = [
+    { name: 'fromCashAccountID', label: t('cash.fromAccount'), type: 'select', required: true, options: accountOptions },
+    { name: 'toCashAccountID', label: t('cash.toAccount'), type: 'select', required: true, options: accountOptions },
+    { name: 'amount', label: t('common.amount'), type: 'number', required: true, min: 0.01, step: '0.01' },
+    { name: 'date', label: t('common.date'), type: 'date', required: true },
+    { name: 'description', label: t('common.description'), type: 'textarea' },
+  ];
+
+  const openCreateAccount = () => {
+    setEditingAccount(null);
+    setAccountError(null);
+    setAccountDialogOpen(true);
+  };
+
+  const openEditAccount = (account: CashAccountDto) => {
+    setEditingAccount(account);
+    setAccountError(null);
+    setAccountDialogOpen(true);
+  };
+
+  const submitAccount = async (values: Record<string, unknown>) => {
+    setAccountSubmitting(true);
+    setAccountError(null);
+    try {
+      const payload = {
+        name: String(values.name ?? ''),
+        type: (String(values.type ?? 'Cash') as CashAccountType),
+        openingBalance: Number(values.openingBalance ?? 0),
+        isActive: Boolean(values.isActive),
+      };
+      if (editingAccount) {
+        await cashService.updateAccount(editingAccount.cashAccountID, {
+          cashAccountID: editingAccount.cashAccountID,
+          ...payload,
+        });
+      } else {
+        await cashService.createAccount(payload);
+      }
+      setAccountDialogOpen(false);
+      await Promise.all([reloadAccounts(), reloadSummary(), reloadTransactions()]);
+    } catch (err) {
+      setAccountError(getErrorMessage(err));
+    } finally {
+      setAccountSubmitting(false);
+    }
+  };
+
+  const deleteAccount = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await cashService.deleteAccount(deleteTarget.cashAccountID);
+      setDeleteTarget(null);
+      await Promise.all([reloadAccounts(), reloadSummary()]);
+    } catch (err) {
+      setAccountError(getErrorMessage(err));
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const submitTransfer = async (values: Record<string, unknown>) => {
+    if (values.fromCashAccountID === values.toCashAccountID) {
+      setTransferError(t('cash.sameAccountError'));
+      return;
+    }
+    setTransferSubmitting(true);
+    setTransferError(null);
+    try {
+      await cashService.createTransfer({
+        fromCashAccountID: Number(values.fromCashAccountID),
+        toCashAccountID: Number(values.toCashAccountID),
+        amount: Number(values.amount),
+        date: String(values.date || today),
+        description: values.description ? String(values.description) : undefined,
+      });
+      setTransferOpen(false);
+      await Promise.all([reloadAccounts(), reloadSummary(), reloadTransactions()]);
+    } catch (err) {
+      setTransferError(getErrorMessage(err));
+    } finally {
+      setTransferSubmitting(false);
+    }
+  };
+
+  const applyFilters = () => {
+    setPage(1);
+    setApplied({ ...filters });
+  };
+
+  const resetFilters = () => {
+    setFilters(emptyFilters);
+    setApplied(emptyFilters);
+    setPage(1);
+  };
+
+  const tabButton = (key: 'accounts' | 'transactions' | 'summary') => (
+    <button
+      onClick={() => setActiveTab(key)}
+      className={cn(
+        'border-b-2 pb-1 px-1',
+        activeTab === key ? 'border-primary font-medium' : 'border-transparent text-muted-foreground',
+      )}
+    >
+      {t(`cash.tabs.${key}`)}
+    </button>
+  );
 
   return (
     <div className={rtlClass}>
-      <h2 className="mb-4 text-xl font-semibold">{t('cash.title')}</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-semibold">{t('cash.title')}</h2>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => { setTransferError(null); setTransferOpen(true); }}>
+            {t('cash.transfer')}
+          </Button>
+          <Button onClick={openCreateAccount}>{t('cash.addAccount')}</Button>
+        </div>
+      </div>
 
       {/* Summary bar */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4 mb-6">
+      <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.totalCash')}</p>
-            <p className="text-2xl font-bold">{totalCash}</p>
+            <p className="text-2xl font-bold">{totalCash.toLocaleString()}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.totalBank')}</p>
-            <p className="text-2xl font-bold">{totalBank}</p>
+            <p className="text-2xl font-bold">{totalBank.toLocaleString()}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.total')}</p>
-            <p className="text-2xl font-bold text-primary">{total}</p>
+            <p className="text-2xl font-bold text-primary">{total.toLocaleString()}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="text-center">
+            <p className="text-sm text-muted-foreground">{t('cash.accountsCount')}</p>
+            <p className="text-2xl font-bold">{accounts.length}</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-2 mb-4">
-        <button
-          onClick={() => setActiveTab('accounts')}
-          className={activeTab === 'accounts' ? 'border-b-2 border-primary' : 'border-b-2 border-transparent'}
-        >
-          {t('nav.accounts')}
-        </button>
-        <button
-          onClick={() => setActiveTab('transactions')}
-          className={activeTab === 'transactions' ? 'border-b-2 border-primary' : 'border-b-2 border-transparent'}
-        >
-          {t('nav.transactions')}
-        </button>
-        <button
-          onClick={() => setActiveTab('summary')}
-          className={activeTab === 'summary' ? 'border-b-2 border-primary' : 'border-b-2 border-transparent'}
-        >
-          {t('nav.summary')}
-        </button>
+      <div className="mb-4 flex gap-3">
+        {tabButton('accounts')}
+        {tabButton('transactions')}
+        {tabButton('summary')}
       </div>
 
-      {/* Accounts tab */}
       {activeTab === 'accounts' && (
         <div>
           {accountsLoading ? (
-            <p>{t('common.loading')}</p>
+            <LoadingState />
           ) : accountsError ? (
-            <ErrorState message={getErrorMessage(accountsError)} />
-          ) : accountsData?.length === 0 ? (
-            <p>{t('cash.noAccountsYet')}</p>
+            <ErrorState message={accountsError} onRetry={reloadAccounts} />
+          ) : accounts.length === 0 ? (
+            <p className="text-muted-foreground">{t('cash.noAccountsYet')}</p>
           ) : (
             <Card>
               <CardContent>
@@ -109,20 +292,29 @@ export default function Cash() {
                     <TableRow>
                       <TableHead>{t('cash.accountName')}</TableHead>
                       <TableHead>{t('cash.accountType')}</TableHead>
+                      <TableHead>{t('cash.openingBalance')}</TableHead>
                       <TableHead>{t('cash.currentBalance')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
                       <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {accountsData!.map((account) => (
+                    {accounts.map((account) => (
                       <TableRow key={account.cashAccountID}>
                         <TableCell>{account.name}</TableCell>
-                        <TableCell>{t('cash.accountTypes.' + account.type.toLowerCase())}</TableCell>
-                        <TableCell>{account.currentBalance}</TableCell>
+                        <TableCell>{t(`cash.accountTypes.${account.type.toLowerCase()}`)}</TableCell>
+                        <TableCell>{account.openingBalance.toLocaleString()}</TableCell>
+                        <TableCell className="font-medium">{account.currentBalance.toLocaleString()}</TableCell>
+                        <TableCell>{account.isActive ? t('common.active') : t('common.inactive')}</TableCell>
                         <TableCell>
-                          <Button variant="link" size="sm">
-                            {t('common.edit')}
-                          </Button>
+                          <div className="flex gap-1">
+                            <Button variant="ghost" size="sm" onClick={() => openEditAccount(account)}>
+                              {t('common.edit')}
+                            </Button>
+                            <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleteTarget(account)}>
+                              {t('common.delete')}
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -134,91 +326,146 @@ export default function Cash() {
         </div>
       )}
 
-      {/* Transactions tab */}
       {activeTab === 'transactions' && (
-        <div>
+        <div className="space-y-4">
+          <Card>
+            <CardContent className="p-4">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-6">
+                <select
+                  value={filters.accountId}
+                  onChange={(e) => setFilters({ ...filters, accountId: e.target.value })}
+                  className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+                >
+                  <option value="">{t('cash.filterAccount')}</option>
+                  {accounts.map((a) => (
+                    <option key={a.cashAccountID} value={a.cashAccountID}>{a.name}</option>
+                  ))}
+                </select>
+                <select
+                  value={filters.category}
+                  onChange={(e) => setFilters({ ...filters, category: e.target.value })}
+                  className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+                >
+                  <option value="">{t('cash.filterCategory')}</option>
+                  {TRANSACTION_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{categoryLabel(c)}</option>
+                  ))}
+                </select>
+                <Input type="date" value={filters.from} onChange={(e) => setFilters({ ...filters, from: e.target.value })} />
+                <Input type="date" value={filters.to} onChange={(e) => setFilters({ ...filters, to: e.target.value })} />
+                <Input
+                  placeholder={t('common.search')}
+                  value={filters.search}
+                  onChange={(e) => setFilters({ ...filters, search: e.target.value })}
+                />
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={applyFilters}>{t('common.apply')}</Button>
+                  <Button size="sm" variant="outline" onClick={resetFilters}>{t('common.reset')}</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {transactionsLoading ? (
-            <p>{t('common.loading')}</p>
+            <LoadingState />
           ) : transactionsError ? (
-            <ErrorState message={getErrorMessage(transactionsError)} />
-          ) : transactionsData?.length === 0 ? (
-            <p>{t('cash.noTransactionsYet')}</p>
+            <ErrorState message={transactionsError} onRetry={reloadTransactions} />
+          ) : transactions.length === 0 ? (
+            <p className="text-muted-foreground">{t('cash.noTransactionsYet')}</p>
           ) : (
             <Card>
               <CardContent>
                 <Table>
-                  <TableHead>
+                  <TableHeader>
                     <TableRow>
-                      <TableHeader>{t('cash.date')}</TableHeader>
-                      <TableHeader>{t('cash.account')}</TableHeader>
-                      <TableHeader>{t('cash.direction')}</TableHeader>
-                      <TableHeader>{t('cash.amount')}</TableHeader>
-                      <TableHeader>{t('cash.category')}</TableHeader>
-                      <TableHeader>{t('cash.party')}</TableHeader>
-                      <TableHeader>{t('cash.reference')}</TableHeader>
+                      <TableHead>{t('common.date')}</TableHead>
+                      <TableHead>{t('cash.account')}</TableHead>
+                      <TableHead>{t('cash.direction')}</TableHead>
+                      <TableHead>{t('common.amount')}</TableHead>
+                      <TableHead>{t('common.category')}</TableHead>
+                      <TableHead>{t('cash.party')}</TableHead>
+                      <TableHead>{t('common.reference')}</TableHead>
                     </TableRow>
-                  </TableHead>
+                  </TableHeader>
                   <TableBody>
-                    {transactionsData!.map((tx) => (
+                    {transactions.map((tx: CashTransactionDto) => (
                       <TableRow key={tx.cashTransactionID}>
                         <TableCell>{tx.transactionDate}</TableCell>
                         <TableCell>{tx.cashAccountName}</TableCell>
-                        <TableCell>{t('cash.direction.' + tx.direction.toLowerCase())}</TableCell>
-                        <TableCell>{tx.amount}</TableCell>
-                        <TableCell>{t('cash.category.' + tx.category)}</TableCell>
-                        <TableCell>{tx.partyName || ''}</TableCell>
-                        <TableCell>{tx.reference || ''}</TableCell>
+                        <TableCell>{tx.direction === 'In' ? t('cash.directionIn') : t('cash.directionOut')}</TableCell>
+                        <TableCell className={tx.direction === 'In' ? 'text-green-600' : 'text-red-600'}>
+                          {tx.amount.toLocaleString()}
+                        </TableCell>
+                        <TableCell>{categoryLabel(tx.category)}</TableCell>
+                        <TableCell>{tx.partyName || '—'}</TableCell>
+                        <TableCell>{tx.reference || '—'}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
+                <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
+                  <span>{t('common.total')}: {transactionsData?.totalCount ?? 0}</span>
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
+                      {t('common.previous')}
+                    </Button>
+                    <span>{page} / {Math.max(1, transactionsData?.totalPages ?? 1)}</span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!transactionsData?.hasNextPage}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      {t('common.next')}
+                    </Button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           )}
         </div>
       )}
 
-      {/* Summary tab */}
       {activeTab === 'summary' && (
         <div>
           {summaryLoading ? (
-            <p>{t('common.loading')}</p>
+            <LoadingState />
           ) : summaryError ? (
-            <ErrorState message={getErrorMessage(summaryError)} />
+            <ErrorState message={summaryError} onRetry={reloadSummary} />
           ) : (
             <Card>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                   <div>
                     <p className="text-sm text-muted-foreground">{t('cash.totalCash')}</p>
-                    <p className="text-3xl font-bold text-primary">{totalCash}</p>
+                    <p className="text-3xl font-bold text-primary">{totalCash.toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{t('cash.totalBank')}</p>
-                    <p className="text-3xl font-bold">{totalBank}</p>
+                    <p className="text-3xl font-bold">{totalBank.toLocaleString()}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{t('cash.total')}</p>
-                    <p className="text-3xl font-bold text-success">{total}</p>
+                    <p className="text-3xl font-bold">{total.toLocaleString()}</p>
                   </div>
                 </div>
 
                 <div className="mt-6">
-                  <h3 className="font-medium mb-3">{t('cash.accounts')}</h3>
+                  <h3 className="mb-3 font-medium">{t('cash.accounts')}</h3>
                   <Table>
-                    <TableHead>
+                    <TableHeader>
                       <TableRow>
-                        <TableHeader>{t('cash.accountName')}</TableHeader>
-                        <TableHeader>{t('cash.accountType')}</TableHeader>
-                        <TableHeader>{t('cash.currentBalance')}</TableHeader>
+                        <TableHead>{t('cash.accountName')}</TableHead>
+                        <TableHead>{t('cash.accountType')}</TableHead>
+                        <TableHead>{t('cash.currentBalance')}</TableHead>
                       </TableRow>
-                    </TableHead>
+                    </TableHeader>
                     <TableBody>
-                      {accountsData?.map((account) => (
+                      {accounts.map((account) => (
                         <TableRow key={account.cashAccountID}>
                           <TableCell>{account.name}</TableCell>
-                          <TableCell>{t('cash.accountTypes.' + account.type.toLowerCase())}</TableCell>
-                          <TableCell>{account.currentBalance}</TableCell>
+                          <TableCell>{t(`cash.accountTypes.${account.type.toLowerCase()}`)}</TableCell>
+                          <TableCell>{account.currentBalance.toLocaleString()}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -229,6 +476,46 @@ export default function Cash() {
           )}
         </div>
       )}
+
+      <EntityFormDialog
+        open={accountDialogOpen}
+        onOpenChange={setAccountDialogOpen}
+        title={editingAccount ? t('cash.editAccount') : t('cash.newAccount')}
+        fields={accountFields}
+        initialValues={
+          editingAccount
+            ? {
+                name: editingAccount.name,
+                type: editingAccount.type,
+                openingBalance: editingAccount.openingBalance,
+                isActive: editingAccount.isActive,
+              }
+            : { name: '', type: 'Cash', openingBalance: 0, isActive: true }
+        }
+        onSubmit={submitAccount}
+        submitting={accountSubmitting}
+        error={accountError}
+      />
+
+      <EntityFormDialog
+        open={transferOpen}
+        onOpenChange={setTransferOpen}
+        title={t('cash.transfer')}
+        fields={transferFields}
+        initialValues={{ fromCashAccountID: '', toCashAccountID: '', amount: 0, date: today, description: '' }}
+        onSubmit={submitTransfer}
+        submitting={transferSubmitting}
+        error={transferError}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title={t('cash.deleteAccount')}
+        description={t('common.deleteConfirm', { name: deleteTarget?.name ?? '' })}
+        loading={deleting}
+        onConfirm={deleteAccount}
+      />
     </div>
   );
 }

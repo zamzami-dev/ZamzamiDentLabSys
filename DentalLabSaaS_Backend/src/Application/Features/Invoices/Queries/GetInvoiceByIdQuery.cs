@@ -2,6 +2,7 @@ using Application.Common.Exceptions;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
 using System.Linq;
 using System.Threading;
@@ -14,16 +15,19 @@ namespace Application.Features.Invoices.Queries
     public class GetInvoiceByIdQueryHandler : IRequestHandler<GetInvoiceByIdQuery, InvoiceDto>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetInvoiceByIdQueryHandler(IUnitOfWork unitOfWork)
+        public GetInvoiceByIdQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<InvoiceDto> Handle(GetInvoiceByIdQuery request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var invoice = await _unitOfWork.Invoices.GetWithDetailsAsync(request.InvoiceID);
-            if (invoice == null || invoice.IsDeleted)
+            if (invoice == null || invoice.IsDeleted || invoice.LabID != labId)
                 throw new NotFoundException(nameof(Invoice), request.InvoiceID);
 
             return new InvoiceDto

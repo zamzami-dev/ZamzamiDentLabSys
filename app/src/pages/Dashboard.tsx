@@ -122,6 +122,7 @@ export default function Dashboard() {
             { key: 'payables', value: balances.totalPayables, icon: FileText, color: 'text-rose-500', bg: 'bg-rose-500/10' },
             { key: 'cashOnHand', value: balances.totalCashOnHand, icon: Banknote, color: 'text-blue-500', bg: 'bg-blue-500/10' },
             { key: 'custodyOutstanding', value: balances.totalCustodyOutstanding, icon: Briefcase, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+            { key: 'salariesDue', value: balances.totalSalariesDue, icon: Users, color: 'text-violet-500', bg: 'bg-violet-500/10' },
           ].map((stat) => {
             const Icon = stat.icon;
             return (

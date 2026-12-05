@@ -33,8 +33,9 @@ namespace Application.Features.Invoices.Commands
         public async Task<int> Handle(RecordPaymentCommand request, CancellationToken cancellationToken)
         {
             var data = request.Data;
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var invoice = await _unitOfWork.Invoices.GetByIdAsync(data.InvoiceID);
-            if (invoice == null || invoice.IsDeleted)
+            if (invoice == null || invoice.IsDeleted || invoice.LabID != labId)
                 throw new NotFoundException(nameof(Invoice), data.InvoiceID);
 
             if (data.Amount <= 0)

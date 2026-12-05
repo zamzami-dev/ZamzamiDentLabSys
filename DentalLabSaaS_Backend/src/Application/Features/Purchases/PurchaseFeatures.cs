@@ -133,7 +133,8 @@ namespace Application.Features.Purchases
         {
             var data = request.Data;
             var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(data.PurchaseID);
-            if (purchase == null) throw new NotFoundException(nameof(Purchase), data.PurchaseID);
+            if (purchase == null || purchase.LabID != data.LabID)
+                throw new NotFoundException(nameof(Purchase), data.PurchaseID);
             if (purchase.Status != PurchaseStatus.Draft)
                 throw new ValidationException(new[] { "Only draft purchases can be edited." });
 
@@ -175,7 +176,7 @@ namespace Application.Features.Purchases
         }
     }
 
-    public record DeletePurchaseCommand(int PurchaseID) : IRequest<bool>;
+    public record DeletePurchaseCommand(int PurchaseID, int LabID) : IRequest<bool>;
 
     public class DeletePurchaseCommandHandler : IRequestHandler<DeletePurchaseCommand, bool>
     {
@@ -186,7 +187,8 @@ namespace Application.Features.Purchases
         public async Task<bool> Handle(DeletePurchaseCommand request, CancellationToken cancellationToken)
         {
             var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(request.PurchaseID);
-            if (purchase == null) throw new NotFoundException(nameof(Purchase), request.PurchaseID);
+            if (purchase == null || purchase.LabID != request.LabID)
+                throw new NotFoundException(nameof(Purchase), request.PurchaseID);
             if (purchase.Status != PurchaseStatus.Draft)
                 throw new ValidationException(new[] { "Only draft purchases can be deleted. Cancel a received purchase instead." });
 
@@ -198,7 +200,7 @@ namespace Application.Features.Purchases
         }
     }
 
-    public record ReceivePurchaseCommand(int PurchaseID, int? UserID = null) : IRequest<bool>;
+    public record ReceivePurchaseCommand(int PurchaseID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class ReceivePurchaseCommandHandler : IRequestHandler<ReceivePurchaseCommand, bool>
     {
@@ -209,7 +211,8 @@ namespace Application.Features.Purchases
         public async Task<bool> Handle(ReceivePurchaseCommand request, CancellationToken cancellationToken)
         {
             var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(request.PurchaseID);
-            if (purchase == null) throw new NotFoundException(nameof(Purchase), request.PurchaseID);
+            if (purchase == null || purchase.LabID != request.LabID)
+                throw new NotFoundException(nameof(Purchase), request.PurchaseID);
             if (purchase.Status == PurchaseStatus.Received)
                 throw new ValidationException(new[] { "This purchase has already been received." });
             if (purchase.Status == PurchaseStatus.Cancelled)
@@ -260,7 +263,7 @@ namespace Application.Features.Purchases
         }
     }
 
-    public record CancelPurchaseCommand(int PurchaseID, int? UserID = null) : IRequest<bool>;
+    public record CancelPurchaseCommand(int PurchaseID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class CancelPurchaseCommandHandler : IRequestHandler<CancelPurchaseCommand, bool>
     {
@@ -271,7 +274,8 @@ namespace Application.Features.Purchases
         public async Task<bool> Handle(CancelPurchaseCommand request, CancellationToken cancellationToken)
         {
             var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(request.PurchaseID);
-            if (purchase == null) throw new NotFoundException(nameof(Purchase), request.PurchaseID);
+            if (purchase == null || purchase.LabID != request.LabID)
+                throw new NotFoundException(nameof(Purchase), request.PurchaseID);
             if (purchase.Status == PurchaseStatus.Cancelled) return false;
 
             var hasPayments = await _unitOfWork.Repository<PurchasePayment>()
@@ -294,7 +298,15 @@ namespace Application.Features.Purchases
                             $"Cannot cancel: stock of '{material.MaterialName}' is already consumed (on hand {material.QtyOnHand}, needed {item.Qty})."
                         });
 
-                    material.QtyOnHand -= item.Qty;
+                    // Reverse the weighted-average cost that was applied when the
+                    // purchase was received so the remaining stock keeps its value.
+                    var remainingQty = material.QtyOnHand - item.Qty;
+                    var remainingValue = (material.QtyOnHand * material.UnitCost) -
+                                         (item.Qty * item.UnitCost);
+                    if (remainingQty > 0 && remainingValue >= 0)
+                        material.UnitCost = remainingValue / remainingQty;
+
+                    material.QtyOnHand = remainingQty;
                     material.UpdatedAt = DateTime.UtcNow;
                     await _unitOfWork.Repository<Material>().UpdateAsync(material);
 
@@ -325,6 +337,7 @@ namespace Application.Features.Purchases
     public record AddPurchasePaymentCommandData
     {
         public int PurchaseID { get; set; }
+        public int LabID { get; set; }
         public decimal Amount { get; set; }
         public int Method { get; set; } = 1;
         public string? Reference { get; set; }
@@ -345,7 +358,8 @@ namespace Application.Features.Purchases
         {
             var data = request.Data;
             var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(data.PurchaseID);
-            if (purchase == null) throw new NotFoundException(nameof(Purchase), data.PurchaseID);
+            if (purchase == null || purchase.LabID != data.LabID)
+                throw new NotFoundException(nameof(Purchase), data.PurchaseID);
             if (purchase.Status != PurchaseStatus.Received)
                 throw new ValidationException(new[] { "Payments can only be recorded for received purchases." });
             if (data.Amount <= 0)
@@ -430,7 +444,7 @@ namespace Application.Features.Purchases
         public async Task<IEnumerable<PurchaseListItemDto>> Handle(GetPurchasesQuery request, CancellationToken cancellationToken)
         {
             var purchases = await _unitOfWork.Repository<Purchase>()
-                .FindAsync(p => p.LabID == request.LabID);
+                .FindAsync(p => p.LabID == request.LabID && !p.IsDeleted);
             var query = purchases.AsQueryable();
 
             if (request.SupplierID.HasValue)
@@ -450,11 +464,13 @@ namespace Application.Features.Purchases
                     (p.InvoiceNumber ?? "").ToLowerInvariant().Contains(term));
             }
 
+            var pageNumber = Math.Max(1, request.Page);
+            var pageSize = Math.Clamp(request.PageSize, 1, 200);
             var page = query
                 .OrderByDescending(p => p.PurchaseDate)
                 .ThenByDescending(p => p.PurchaseID)
-                .Skip((request.Page - 1) * request.PageSize)
-                .Take(request.PageSize)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToList();
 
             var suppliers = (await _unitOfWork.Repository<Supplier>().GetAllAsync())
@@ -483,7 +499,7 @@ namespace Application.Features.Purchases
         }
     }
 
-    public record GetPurchaseByIdQuery(int PurchaseID) : IRequest<PurchaseDetailDto?>;
+    public record GetPurchaseByIdQuery(int PurchaseID, int LabID) : IRequest<PurchaseDetailDto?>;
 
     public class GetPurchaseByIdQueryHandler : IRequestHandler<GetPurchaseByIdQuery, PurchaseDetailDto?>
     {
@@ -494,7 +510,7 @@ namespace Application.Features.Purchases
         public async Task<PurchaseDetailDto?> Handle(GetPurchaseByIdQuery request, CancellationToken cancellationToken)
         {
             var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(request.PurchaseID);
-            if (purchase == null) return null;
+            if (purchase == null || purchase.LabID != request.LabID) return null;
 
             var supplier = await _unitOfWork.Repository<Supplier>().GetByIdAsync(purchase.SupplierID);
             var items = await _unitOfWork.Repository<PurchaseItem>().FindAsync(i => i.PurchaseID == purchase.PurchaseID);
@@ -538,7 +554,7 @@ namespace Application.Features.Purchases
         }
     }
 
-    public record GetPurchasePaymentsQuery(int PurchaseID) : IRequest<IEnumerable<PurchasePaymentDto>>;
+    public record GetPurchasePaymentsQuery(int PurchaseID, int LabID) : IRequest<IEnumerable<PurchasePaymentDto>>;
 
     public class GetPurchasePaymentsQueryHandler : IRequestHandler<GetPurchasePaymentsQuery, IEnumerable<PurchasePaymentDto>>
     {
@@ -548,6 +564,9 @@ namespace Application.Features.Purchases
 
         public async Task<IEnumerable<PurchasePaymentDto>> Handle(GetPurchasePaymentsQuery request, CancellationToken cancellationToken)
         {
+            var purchase = await _unitOfWork.Repository<Purchase>().GetByIdAsync(request.PurchaseID);
+            if (purchase == null || purchase.LabID != request.LabID) return Enumerable.Empty<PurchasePaymentDto>();
+
             var payments = await _unitOfWork.Repository<PurchasePayment>()
                 .FindAsync(p => p.PurchaseID == request.PurchaseID);
             var accounts = (await _unitOfWork.Repository<CashAccount>().GetAllAsync())
@@ -567,6 +586,71 @@ namespace Application.Features.Purchases
                     CashTransactionID = p.CashTransactionID,
                     PaymentDate = p.PaymentDate.ToString("yyyy-MM-dd")
                 }).ToList();
+        }
+    }
+
+    public record DeletePurchasePaymentCommand(
+        int PurchasePaymentID, int PurchaseID, int LabID, int? UserID = null) : IRequest<bool>;
+
+    public class DeletePurchasePaymentCommandHandler
+        : IRequestHandler<DeletePurchasePaymentCommand, bool>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public DeletePurchasePaymentCommandHandler(IUnitOfWork unitOfWork) => _unitOfWork = unitOfWork;
+
+        public async Task<bool> Handle(DeletePurchasePaymentCommand request, CancellationToken cancellationToken)
+        {
+            var payment = await _unitOfWork.Repository<PurchasePayment>()
+                .GetByIdAsync(request.PurchasePaymentID);
+            if (payment == null || payment.LabID != request.LabID ||
+                payment.PurchaseID != request.PurchaseID)
+                throw new NotFoundException(nameof(PurchasePayment), request.PurchasePaymentID);
+
+            var purchase = await _unitOfWork.Repository<Purchase>()
+                .GetByIdAsync(payment.PurchaseID);
+            if (purchase == null || purchase.LabID != request.LabID)
+                throw new NotFoundException(nameof(Purchase), payment.PurchaseID);
+
+            // Posted cash movements are immutable: reverse the original payment.
+            var original = payment.CashTransactionID.HasValue
+                ? await _unitOfWork.Repository<CashTransaction>().GetByIdAsync(payment.CashTransactionID.Value)
+                : null;
+            if (original != null)
+            {
+                await _unitOfWork.Repository<CashTransaction>().AddAsync(new CashTransaction
+                {
+                    LabID = original.LabID,
+                    CashAccountID = original.CashAccountID,
+                    TransactionDate = DateTime.UtcNow,
+                    Direction = CashDirection.In,
+                    Amount = original.Amount,
+                    Category = CashTransactionCategory.Adjustment,
+                    PartyType = original.PartyType,
+                    PartyID = original.PartyID,
+                    PartyName = original.PartyName,
+                    Reference = original.Reference,
+                    Description = $"Deletion of purchase payment #{payment.PurchasePaymentID}",
+                    SourceType = "PurchasePaymentDelete",
+                    SourceID = payment.PurchasePaymentID,
+                    CreatedByUserID = request.UserID
+                });
+            }
+
+            purchase.AmountPaid = Math.Max(0, purchase.AmountPaid - payment.Amount);
+            var total = purchase.SubTotal + purchase.TaxAmount;
+            purchase.PaymentStatus = purchase.AmountPaid <= 0
+                ? PaymentStatus.Unpaid
+                : purchase.AmountPaid >= total ? PaymentStatus.Paid : PaymentStatus.PartiallyPaid;
+            purchase.UpdatedAt = DateTime.UtcNow;
+            await _unitOfWork.Repository<Purchase>().UpdateAsync(purchase);
+
+            payment.IsDeleted = true;
+            payment.DeletedAt = DateTime.UtcNow;
+            await _unitOfWork.Repository<PurchasePayment>().UpdateAsync(payment);
+
+            await _unitOfWork.SaveChangesAsync();
+            return true;
         }
     }
 }

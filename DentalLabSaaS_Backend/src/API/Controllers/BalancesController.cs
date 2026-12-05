@@ -1,3 +1,4 @@
+using API.Extensions;
 using API.Filters;
 using Application.DTOs;
 using Application.Features.Balances;
@@ -29,7 +30,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(BalanceSummaryDto), 200)]
         public async Task<ActionResult<BalanceSummaryDto>> Summary([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetBalanceSummaryQuery(id.Value)));
         }
@@ -39,7 +40,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<ClinicBalanceDto>), 200)]
         public async Task<ActionResult<IEnumerable<ClinicBalanceDto>>> Clinics([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetClinicBalancesQuery(id.Value)));
         }
@@ -49,7 +50,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<SupplierBalanceDto>), 200)]
         public async Task<ActionResult<IEnumerable<SupplierBalanceDto>>> Suppliers([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetSupplierBalancesQuery(id.Value)));
         }
@@ -59,7 +60,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<CashBalanceDto>), 200)]
         public async Task<ActionResult<IEnumerable<CashBalanceDto>>> Cash([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetCashBalancesQuery(id.Value)));
         }
@@ -69,7 +70,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<CustodyBalanceDto>), 200)]
         public async Task<ActionResult<IEnumerable<CustodyBalanceDto>>> Custody([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetCustodyBalancesQuery(id.Value)));
         }
@@ -79,7 +80,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(IEnumerable<SalaryBalanceDto>), 200)]
         public async Task<ActionResult<IEnumerable<SalaryBalanceDto>>> Salaries([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetSalaryBalancesQuery(id.Value)));
         }
@@ -89,7 +90,7 @@ namespace API.Controllers
         [ProducesResponseType(typeof(BalancesOverviewDto), 200)]
         public async Task<ActionResult<BalancesOverviewDto>> Overview([FromQuery] int? labId = null)
         {
-            var id = labId ?? _currentUser.LabId;
+            var id = _currentUser.ResolveLabId(labId);
             if (!id.HasValue) return Forbid();
             return Ok(await _mediator.Send(new GetBalancesOverviewQuery(id.Value)));
         }

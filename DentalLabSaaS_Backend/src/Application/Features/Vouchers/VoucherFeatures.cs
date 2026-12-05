@@ -94,7 +94,7 @@ namespace Application.Features.Vouchers
         public string? PartyName { get; set; }
     }
 
-    public record UpdateVoucherCommand(UpdateVoucherCommandData Data) : IRequest<bool>;
+    public record UpdateVoucherCommand(UpdateVoucherCommandData Data, int LabID) : IRequest<bool>;
 
     public class UpdateVoucherCommandHandler : IRequestHandler<UpdateVoucherCommand, bool>
     {
@@ -106,7 +106,8 @@ namespace Application.Features.Vouchers
         {
             var data = request.Data;
             var voucher = await _unitOfWork.Repository<Voucher>().GetByIdAsync(data.VoucherID);
-            if (voucher == null) throw new NotFoundException(nameof(Voucher), data.VoucherID);
+            if (voucher == null || voucher.LabID != request.LabID)
+                throw new NotFoundException(nameof(Voucher), data.VoucherID);
             if (voucher.Status != "Draft")
                 throw new ValidationException(new[] { "Only draft vouchers can be edited." });
 
@@ -135,7 +136,7 @@ namespace Application.Features.Vouchers
         }
     }
 
-    public record DeleteVoucherCommand(int VoucherID) : IRequest<bool>;
+    public record DeleteVoucherCommand(int VoucherID, int LabID) : IRequest<bool>;
 
     public class DeleteVoucherCommandHandler : IRequestHandler<DeleteVoucherCommand, bool>
     {
@@ -146,7 +147,8 @@ namespace Application.Features.Vouchers
         public async Task<bool> Handle(DeleteVoucherCommand request, CancellationToken cancellationToken)
         {
             var voucher = await _unitOfWork.Repository<Voucher>().GetByIdAsync(request.VoucherID);
-            if (voucher == null) throw new NotFoundException(nameof(Voucher), request.VoucherID);
+            if (voucher == null || voucher.LabID != request.LabID)
+                throw new NotFoundException(nameof(Voucher), request.VoucherID);
             if (voucher.Status != "Draft")
                 throw new ValidationException(new[] { "Only draft vouchers can be deleted. Cancel a posted voucher instead." });
 
@@ -158,7 +160,7 @@ namespace Application.Features.Vouchers
         }
     }
 
-    public record PostVoucherCommand(int VoucherID, int? UserID = null) : IRequest<bool>;
+    public record PostVoucherCommand(int VoucherID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class PostVoucherCommandHandler : IRequestHandler<PostVoucherCommand, bool>
     {
@@ -169,7 +171,8 @@ namespace Application.Features.Vouchers
         public async Task<bool> Handle(PostVoucherCommand request, CancellationToken cancellationToken)
         {
             var voucher = await _unitOfWork.Repository<Voucher>().GetByIdAsync(request.VoucherID);
-            if (voucher == null) throw new NotFoundException(nameof(Voucher), request.VoucherID);
+            if (voucher == null || voucher.LabID != request.LabID)
+                throw new NotFoundException(nameof(Voucher), request.VoucherID);
             if (voucher.Status != "Draft")
                 throw new ValidationException(new[] { "Only draft vouchers can be posted." });
 
@@ -207,7 +210,7 @@ namespace Application.Features.Vouchers
         }
     }
 
-    public record CancelVoucherCommand(int VoucherID, int? UserID = null) : IRequest<bool>;
+    public record CancelVoucherCommand(int VoucherID, int LabID, int? UserID = null) : IRequest<bool>;
 
     public class CancelVoucherCommandHandler : IRequestHandler<CancelVoucherCommand, bool>
     {
@@ -218,7 +221,8 @@ namespace Application.Features.Vouchers
         public async Task<bool> Handle(CancelVoucherCommand request, CancellationToken cancellationToken)
         {
             var voucher = await _unitOfWork.Repository<Voucher>().GetByIdAsync(request.VoucherID);
-            if (voucher == null) throw new NotFoundException(nameof(Voucher), request.VoucherID);
+            if (voucher == null || voucher.LabID != request.LabID)
+                throw new NotFoundException(nameof(Voucher), request.VoucherID);
             if (voucher.Status == "Cancelled") return false;
 
             if (voucher.Status == "Posted" && voucher.CashTransactionID.HasValue)
@@ -328,7 +332,7 @@ namespace Application.Features.Vouchers
         }
     }
 
-    public record GetVoucherByIdQuery(int VoucherID) : IRequest<VoucherDto?>;
+    public record GetVoucherByIdQuery(int VoucherID, int LabID) : IRequest<VoucherDto?>;
 
     public class GetVoucherByIdQueryHandler : IRequestHandler<GetVoucherByIdQuery, VoucherDto?>
     {
@@ -339,7 +343,7 @@ namespace Application.Features.Vouchers
         public async Task<VoucherDto?> Handle(GetVoucherByIdQuery request, CancellationToken cancellationToken)
         {
             var voucher = await _unitOfWork.Repository<Voucher>().GetByIdAsync(request.VoucherID);
-            if (voucher == null) return null;
+            if (voucher == null || voucher.LabID != request.LabID) return null;
 
             var account = await _unitOfWork.Repository<CashAccount>().GetByIdAsync(voucher.CashAccountID);
 
