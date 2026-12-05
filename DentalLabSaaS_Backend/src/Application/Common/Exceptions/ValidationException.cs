@@ -20,5 +20,15 @@ namespace Application.Common.Exceptions
                 .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
                 .ToDictionary(failureGroup => failureGroup.Key, failureGroup => failureGroup.ToArray());
         }
+
+        /// <summary>Simple constructor for handlers that only need to return plain messages.</summary>
+        public ValidationException(IEnumerable<string> messages)
+            : this()
+        {
+            Errors = new Dictionary<string, string[]>
+            {
+                [string.Empty] = messages.ToArray()
+            };
+        }
     }
 }

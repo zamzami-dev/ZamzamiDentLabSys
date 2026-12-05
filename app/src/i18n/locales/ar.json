@@ -386,6 +386,7 @@
   },
   "cash": {
     "title": "الصندوق",
+    "account": "الحساب النقدي",
     "newAccount": "حساب جديد",
     "editAccount": "تعديل الحساب",
     "accountName": "اسم الحساب",
@@ -564,10 +565,40 @@
 "vouchers": {
     "title": "السندات",
     "reload": "تحديث",
-    "postSuccess": "تم posting السند بنجاح",
+    "postSuccess": "تم ترحيل السند بنجاح",
     "cancelSuccess": "تم إلغاء السند بنجاح",
-    "post": "post",
-    "cancel": "إلغاء"
+    "post": "ترحيل",
+    "cancel": "إلغاء",
+    "receipt": "قبض",
+    "payment": "صرف",
+    "partyName": "الطرف",
+    "number": "الرقم",
+    "newVoucher": "سند جديد"
+  },
+  "expenses": {
+    "title": "المصروفات",
+    "newExpense": "مصروف جديد"
+  },
+  "salaries": {
+    "title": "الرواتب",
+    "newSalary": "راتب جديد",
+    "paySalary": "صرف الراتب",
+    "pay": "صرف",
+    "employee": "الموظف",
+    "year": "السنة",
+    "month": "الشهر",
+    "period": "الفترة",
+    "basicSalary": "الراتب الأساسي",
+    "allowances": "البدلات",
+    "deductions": "الخصومات",
+    "netAmount": "الصافي",
+    "types": {
+      "baseSalary": "راتب أساسي",
+      "allowance": "بدل",
+      "deduction": "خصم",
+      "bonus": "مكافأة",
+      "overtime": "عمل إضافي"
+    }
   },
   "common": {
     "save": "حفظ",

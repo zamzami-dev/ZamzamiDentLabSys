@@ -386,6 +386,7 @@
   },
   "cash": {
     "title": "Cash",
+    "account": "Cash Account",
     "newAccount": "New Account",
     "editAccount": "Edit Account",
     "accountName": "Account Name",
@@ -568,7 +569,37 @@
     "postSuccess": "Voucher posted successfully",
     "cancelSuccess": "Voucher cancelled successfully",
     "post": "Post",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "receipt": "Receipt",
+    "payment": "Payment",
+    "partyName": "Party",
+    "number": "Number",
+    "newVoucher": "New Voucher"
+  },
+  "expenses": {
+    "title": "Expenses",
+    "newExpense": "New Expense"
+  },
+  "salaries": {
+    "title": "Salaries",
+    "newSalary": "New Salary Payment",
+    "paySalary": "Pay Salary",
+    "pay": "Pay",
+    "employee": "Employee",
+    "year": "Year",
+    "month": "Month",
+    "period": "Period",
+    "basicSalary": "Basic Salary",
+    "allowances": "Allowances",
+    "deductions": "Deductions",
+    "netAmount": "Net Amount",
+    "types": {
+      "baseSalary": "Base Salary",
+      "allowance": "Allowance",
+      "deduction": "Deduction",
+      "bonus": "Bonus",
+      "overtime": "Overtime"
+    }
   },
   "common": {
     "save": "Save",

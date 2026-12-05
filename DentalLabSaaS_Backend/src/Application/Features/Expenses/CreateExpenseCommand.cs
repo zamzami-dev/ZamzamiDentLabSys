@@ -20,6 +20,7 @@ namespace Application.Features.Expenses.Commands
         public int CashAccountID { get; set; }
         public string? Notes { get; set; }
         public DateTime ExpenseDate { get; set; } = DateTime.UtcNow;
+        public int? UserID { get; set; }
     }
 
     public record CreateExpenseCommand(CreateExpenseCommandData Data) : IRequest<int>;
@@ -37,11 +38,18 @@ namespace Application.Features.Expenses.Commands
         {
             var data = request.Data;
 
+            if (data.Amount <= 0)
+                throw new ValidationException(new[] { "Expense amount must be greater than zero." });
+
             var category = await _unitOfWork.Repository<ExpenseCategory>().GetByIdAsync(data.ExpenseCategoryID);
             if (category == null) throw new NotFoundException(nameof(ExpenseCategory), data.ExpenseCategoryID);
 
             var lab = await _unitOfWork.Repository<Lab>().GetByIdAsync(data.LabID);
             if (lab == null) throw new NotFoundException(nameof(Lab), data.LabID);
+
+            var cashAccount = await _unitOfWork.Repository<CashAccount>().GetByIdAsync(data.CashAccountID);
+            if (cashAccount == null || cashAccount.LabID != data.LabID)
+                throw new NotFoundException(nameof(CashAccount), data.CashAccountID);
 
             var expense = new Expense
             {
@@ -50,7 +58,7 @@ namespace Application.Features.Expenses.Commands
                 Amount = data.Amount,
                 Reference = data.Reference,
                 ExpenseDate = data.ExpenseDate,
-                Status = ExpenseStatus.Pending,
+                Status = ExpenseStatus.Paid,
                 SupplierID = data.SupplierID,
                 CashAccountID = data.CashAccountID,
                 Notes = data.Notes
@@ -60,30 +68,28 @@ namespace Application.Features.Expenses.Commands
             await _unitOfWork.SaveChangesAsync();
 
             // Create corresponding cash transaction
-            var cashAccount = await _unitOfWork.Repository<CashAccount>().GetByIdAsync((int)data.CashAccountID);
-            if (cashAccount != null)
+            var transaction = new CashTransaction
             {
-                var transaction = new CashTransaction
-                {
-                    LabID = data.LabID,
-                    CashAccountID = (int)data.CashAccountID,
-                    TransactionDate = data.ExpenseDate,
-                    Direction = CashDirection.Out,
-                    Amount = data.Amount,
-                    Category = CashTransactionCategory.Expense,
-                    PartyType = category.Type.ToString().Contains("Rent") ? PartyType.Supplier : PartyType.Other,
-                    PartyID = data.SupplierID,
-                    PartyName = data.SupplierID.HasValue ? (await _unitOfWork.Repository<Supplier>().GetByIdAsync(data.SupplierID.Value))?.SupplierName ?? "" : "",
-                    Reference = data.Reference,
-                    Description = "Expense payment",
-                    SourceType = "Expense",
-                    SourceID = expense.ExpenseID,
-                    CreatedByUserID = 1 // TODO: Get from current user
-                };
+                LabID = data.LabID,
+                CashAccountID = data.CashAccountID,
+                TransactionDate = data.ExpenseDate,
+                Direction = CashDirection.Out,
+                Amount = data.Amount,
+                Category = CashTransactionCategory.Expense,
+                PartyType = data.SupplierID.HasValue ? PartyType.Supplier : PartyType.Other,
+                PartyID = data.SupplierID,
+                PartyName = data.SupplierID.HasValue
+                    ? (await _unitOfWork.Repository<Supplier>().GetByIdAsync(data.SupplierID.Value))?.SupplierName ?? ""
+                    : "",
+                Reference = data.Reference,
+                Description = "Expense payment",
+                SourceType = "Expense",
+                SourceID = expense.ExpenseID,
+                CreatedByUserID = data.UserID
+            };
 
-                await _unitOfWork.Repository<CashTransaction>().AddAsync(transaction);
-                await _unitOfWork.SaveChangesAsync();
-            }
+            await _unitOfWork.Repository<CashTransaction>().AddAsync(transaction);
+            await _unitOfWork.SaveChangesAsync();
 
             return expense.ExpenseID;
         }

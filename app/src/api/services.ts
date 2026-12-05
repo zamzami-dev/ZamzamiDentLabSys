@@ -65,6 +65,7 @@ import type {
   CreateTransferPayload,
   TransferGroupDto,
   UpdateCashAccountCommandData,
+  ExpenseCategoryDto,
 } from './types';
 
 function data<T>(promise: Promise<{ data: T }>): Promise<T> {
@@ -262,23 +263,72 @@ export const cashService = {
 
 export const expensesService = {
   list: (labId: number, params: { categoryId?: number; search?: string; page?: number; pageSize?: number } = {}) =>
-    data(api.get<PaginatedList<ExpenseDto>>('/Expenses', { params: { labId, ...params } })),
-  create: (payload: { reference: string; amount: number; categoryId: number; labId: number }) =>
-    data(api.post<number>('/Expenses', payload)),
+    data(api.get<ExpenseDto[]>('/Expenses', { params: { labId, ...params } })),
+  categories: (labId: number) =>
+    data(api.get<ExpenseCategoryDto[]>('/Expenses/categories', { params: { labId } })),
+  create: (payload: {
+    reference: string;
+    amount: number;
+    expenseCategoryID: number;
+    supplierID?: number;
+    labId: number;
+    cashAccountID: number;
+    notes?: string;
+    expenseDate: string;
+  }) => data(api.post<number>('/Expenses', payload)),
+  cancel: (expenseID: number) => data(api.post<boolean>(`/Expenses/${expenseID}/cancel`)),
 };
 
 export const salariesService = {
-  list: (labId: number, params: { employeeId?: number; search?: string; page?: number; pageSize?: number } = {}) =>
-    data(api.get<PaginatedList<SalaryPaymentDto>>('/Salaries', { params: { labId, ...params } })),
-  create: (payload: { employeeID: number; paymentType: string; periodYear: number; periodMonth: number; basicSalary: number; allowances: number; deductions: number; netAmount: number; paymentDate: string; labId: number }) =>
-    data(api.post<number>('/Salaries', payload)),
+  list: (labId: number, params: { employeeId?: number; periodYear?: number; periodMonth?: number; search?: string; page?: number; pageSize?: number } = {}) =>
+    data(api.get<SalaryPaymentDto[]>('/Salaries', { params: { labId, ...params } })),
+  create: (payload: {
+    labID: number;
+    employeeID: number;
+    paymentType: number;
+    periodYear: number;
+    periodMonth: number;
+    basicSalary: number;
+    allowances: number;
+    deductions: number;
+    netAmount: number;
+    paymentDate: string;
+    cashAccountID: number;
+    notes?: string;
+  }) => data(api.post<number>('/Salaries', payload)),
+  pay: (salaryPaymentID: number, payload: { cashAccountID: number; paymentDate?: string }) =>
+    data(api.post<boolean>(`/Salaries/${salaryPaymentID}/pay`, payload)),
+  cancel: (salaryPaymentID: number) => data(api.post<boolean>(`/Salaries/${salaryPaymentID}/cancel`)),
 };
 
 export const vouchersService = {
   list: (labId: number, params: { type?: string; status?: string; search?: string; page?: number; pageSize?: number } = {}) =>
-    data(api.get<PaginatedList<VoucherDto>>('/Vouchers', { params: { labId, ...params } })),
-  create: (payload: { type: string; amount: number; reference?: string; description?: string; labId: number }) =>
-    data(api.post<number>('/Vouchers', payload)),
+    data(api.get<VoucherDto[]>('/Vouchers', { params: { labId, ...params } })),
+  getById: (voucherID: number) => data(api.get<VoucherDto>(`/Vouchers/${voucherID}`)),
+  create: (payload: {
+    labID: number;
+    type: string;
+    amount: number;
+    reference?: string;
+    description?: string;
+    notes?: string;
+    cashAccountID: number;
+    voucherDate: string;
+    partyType?: string;
+    partyName?: string;
+  }) => data(api.post<number>('/Vouchers', payload)),
+  update: (voucherID: number, payload: {
+    type: string;
+    amount: number;
+    reference?: string;
+    description?: string;
+    notes?: string;
+    cashAccountID: number;
+    voucherDate: string;
+    partyType?: string;
+    partyName?: string;
+  }) => data(api.put<boolean>(`/Vouchers/${voucherID}`, payload)),
+  delete: (voucherID: number) => data(api.delete<boolean>(`/Vouchers/${voucherID}`)),
   post: (voucherID: number) => data(api.post<boolean>(`/Vouchers/${voucherID}/post`)),
   cancel: (voucherID: number) => data(api.post<boolean>(`/Vouchers/${voucherID}/cancel`)),
 };

@@ -17,7 +17,8 @@ namespace Domain.Enums
         Pending = 1,
         Approved = 2,
         Rejected = 3,
-        Paid = 4
+        Paid = 4,
+        Cancelled = 5
     }
 
     /// <summary>نوع العهد - Type of custody.</summary>
@@ -51,7 +52,8 @@ namespace Domain.Enums
     {
         Pending = 1,
         Paid = 2,
-        Settled = 3
+        Settled = 3,
+        Cancelled = 4
     }
 
     /// <summary>نوع السند - Document type for vouchers.</summary>

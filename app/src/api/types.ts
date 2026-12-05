@@ -849,11 +849,26 @@ export interface SalaryPaymentDto {
 
 export interface VoucherDto {
   voucherID: number;
+  voucherNumber: string;
   type: string;
   amount: number;
   reference?: string | null;
   description?: string | null;
   notes?: string | null;
+  partyType?: string | null;
+  partyID?: number | null;
+  partyName?: string | null;
+  cashAccountID: number;
+  cashAccountName: string;
+  cashTransactionID?: number | null;
   voucherDate: string;
   status: string;
+}
+
+export interface ExpenseCategoryDto {
+  expenseCategoryID: number;
+  name: string;
+  type: string;
+  defaultAmount: number;
+  isActive: boolean;
 }
