@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>عرض سعر — DentalLab Pro</title>
+<style>
+  :root{
+    --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+    --brand:#0e7490; --brand2:#0891b2; --accent:#f0fdfa;
+    --ok:#047857; --warn:#b45309;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+    color:var(--ink); background:#fff; line-height:1.75; font-size:14px;
+  }
+  .page{max-width:900px;margin:0 auto;padding:32px 40px;}
+  /* Cover */
+  .cover{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    background:linear-gradient(135deg,#0e7490 0%,#155e75 55%,#0f172a 100%);
+    color:#fff; padding:64px 56px; position:relative; overflow:hidden;
+  }
+  .cover .badge{
+    display:inline-block; border:1px solid rgba(255,255,255,.4); border-radius:999px;
+    padding:4px 14px; font-size:12px; letter-spacing:.5px; width:fit-content; margin-bottom:24px;
+  }
+  .cover h1{font-size:46px;margin:0 0 8px;font-weight:800;letter-spacing:-.5px;}
+  .cover h2{font-size:22px;margin:0 0 32px;font-weight:400;color:#cffafe;}
+  .cover .logo{
+    width:64px;height:64px;border-radius:16px;background:rgba(255,255,255,.12);
+    display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:28px;
+  }
+  .cover .meta{
+    margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;
+    border-top:1px solid rgba(255,255,255,.25);padding-top:28px;font-size:13.5px;
+  }
+  .cover .meta .k{color:#a5f3fc;font-size:12px;display:block;}
+  .cover .meta .v{font-weight:600;}
+  .cover .price{
+    margin-top:36px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);
+    border-radius:16px;padding:22px 28px;width:fit-content;
+  }
+  .cover .price .lbl{font-size:13px;color:#a5f3fc;}
+  .cover .price .amt{font-size:40px;font-weight:800;letter-spacing:-1px;}
+  .cover .price .sub{font-size:12px;color:#cffafe;}
+  .cover .foot{margin-top:auto;padding-top:40px;font-size:12px;color:#a5f3fc;}
+
+  /* Sections */
+  h2.sec{
+    font-size:20px;margin:36px 0 14px;padding-bottom:8px;border-bottom:3px solid var(--brand2);
+    color:var(--brand);display:flex;align-items:center;gap:10px;
+  }
+  h2.sec .n{
+    background:var(--brand);color:#fff;width:30px;height:30px;border-radius:8px;
+    display:inline-flex;align-items:center;justify-content:center;font-size:15px;flex:none;
+  }
+  h3{font-size:15.5px;margin:22px 0 8px;color:#0f172a;}
+  p{margin:8px 0;}
+  .lead{color:var(--muted);font-size:14.5px;}
+  .muted{color:var(--muted);}
+  .small{font-size:12px;}
+  strong{color:#0f172a;}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:13px;}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:right;vertical-align:top;}
+  thead th{background:var(--accent);color:#0e7490;font-weight:700;}
+  tbody tr:nth-child(even){background:#f8fafc;}
+  td.num,th.num{text-align:left;direction:ltr;font-variant-numeric:tabular-nums;}
+  tfoot td{font-weight:800;background:#e0f2fe;border-top:2px solid var(--brand2);}
+
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:16px 0;}
+  .card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;}
+  .card.highlight{border:2px solid var(--brand2);background:var(--accent);}
+  .card h4{margin:0 0 6px;font-size:15px;color:var(--brand);}
+  .card ul{margin:6px 0 0;padding-right:18px;}
+  .card li{margin:3px 0;font-size:13px;}
+  .pill{display:inline-block;background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;border-radius:999px;padding:2px 10px;font-size:11.5px;margin-left:4px;}
+  .callout{border-right:4px solid var(--brand2);background:var(--accent);padding:12px 16px;border-radius:8px;margin:14px 0;font-size:13px;}
+  .callout.warn{border-color:var(--warn);background:#fffbeb;}
+
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;}
+  .kpi .box{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;}
+  .kpi .box .num{font-size:20px;font-weight:800;color:var(--brand);}
+  .kpi .box .lbl{font-size:11.5px;color:var(--muted);}
+
+  ol.clean,ul.clean{padding-right:20px;}
+  ol.clean li,ul.clean li{margin:5px 0;}
+  .check{color:var(--ok);font-weight:700;}
+  .cross{color:#b91c1c;font-weight:700;}
+
+  .sign{width:100%;border-collapse:collapse;margin-top:16px;}
+  .sign td{height:56px;}
+
+  footer.doc{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;text-align:center;}
+
+  @media print{
+    @page{size:A4;margin:14mm 12mm;}
+    body{font-size:11.5px;}
+    .page{max-width:none;padding:0;}
+    .cover{min-height:0;height:auto;padding:40px 34px;border-radius:0;page-break-after:always;}
+    .cover h1{font-size:36px;}
+    h2.sec{page-break-after:avoid;}
+    table,.card,.callout{page-break-inside:avoid;}
+    thead th{background:#ecfeff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  @media (max-width:640px){
+    .cover{padding:40px 24px;} .cover h1{font-size:32px;}
+    .cover .meta,.cards,.kpi{grid-template-columns:1fr;}
+    .page{padding:20px 16px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <div class="logo">🦷</div>
+  <span class="badge">عرض سعر رسمي · PRICE QUOTATION</span>
+  <h1>DentalLab Pro</h1>
+  <h2>نظام إدارة مختبرات الأسنان — متعدد المستأجرين (SaaS / On‑Premise)</h2>
+
+  <div class="price">
+    <div class="lbl">قيمة النظام (سعر العرض)</div>
+    <div class="amt">$59,500</div>
+    <div class="sub">دولار أمريكي · تسليم كامل للكود المصدري</div>
+  </div>
+
+  <div class="meta">
+    <div><span class="k">رقم العرض</span><span class="v">DLP-2026-001</span></div>
+    <div><span class="k">التاريخ</span><span class="v">5 ديسمبر 2026</span></div>
+    <div><span class="k">العميل</span><span class="v">____________________</span></div>
+    <div><span class="k">صلاحية العرض</span><span class="v">30 يومًا</span></div>
+    <div><span class="k">مدة التنفيذ المرجعية</span><span class="v">14 – 18 أسبوعًا</span></div>
+    <div><span class="k">العملة</span><span class="v">USD</span></div>
+  </div>
+
+  <div class="foot">وثيقة سرية — موجّهة للعميل المذكور أعلاه فقط.</div>
+</section>
+
+<!-- ======================= BODY ======================= -->
+<div class="page">
+
+  <h2 class="sec"><span class="n">1</span> ملخص تنفيذي</h2>
+  <p class="lead">
+    <strong>DentalLab Pro</strong> نظام متكامل لإدارة مختبرات تقنية الأسنان، مبني بمعمارية حديثة
+    (Clean Architecture + CQRS) وواجهة عربية/إنجليزية بدعم كامل لاتجاه RTL. يغطي النظام دورة العمل
+    الكاملة: استقبال طلبات الأطباء والعيادات، الإنتاج ومراحل العمل ومراقبة الجودة، الفوترة والتحصيل
+    والخزينة والتقارير، مع نظام صلاحيات دقيق متعدد المستأجرين.
+  </p>
+
+  <div class="kpi">
+    <div class="box"><div class="num">19</div><div class="lbl">شاشة تشغيلية</div></div>
+    <div class="box"><div class="num">109</div><div class="lbl">نقطة API</div></div>
+    <div class="box"><div class="num">33+</div><div class="lbl">جدول قاعدة بيانات</div></div>
+    <div class="box"><div class="num">~44K</div><div class="lbl">سطر كود</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>البند</th><th>القيمة</th></tr></thead>
+    <tbody>
+      <tr><td>نطاق التسليم</td><td>19 شاشة تشغيلية ضمن 16 حزمة وظيفية جاهزة للإنتاج</td></tr>
+      <tr><td>واجهات API</td><td>109 نقطة نهاية على 24 متحكمًا</td></tr>
+      <tr><td>قاعدة البيانات</td><td>+33 جدولًا و3 ترحيلات (EF Core Migrations)</td></tr>
+      <tr><td>حجم الكود</td><td>~29,000 سطر Backend + ~15,500 سطر Frontend</td></tr>
+      <tr><td>الواجهة</td><td>19 شاشة، 53 مكوّن واجهة، عربي/إنجليزي RTL</td></tr>
+      <tr><td>الأدوار والصلاحيات</td><td>6 أدوار، ~90 صلاحية على 26 وحدة</td></tr>
+      <tr><td><strong>قيمة التطوير (سعر العرض)</strong></td><td><strong>59,500 دولار أمريكي</strong></td></tr>
+      <tr><td>قيمة الاستبدال السوقية التقديرية</td><td>85,000 – 110,000 دولار</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="n">2</span> نطاق العمل — الوحدات المشمولة</h2>
+  <table>
+    <thead><tr><th>#</th><th>الوحدة</th><th>أبرز الوظائف</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><strong>لوحة التحكم</strong></td><td>مؤشرات الحالات (إجمالي/نشطة/مكتملة/متأخرة)، عدد العيادات والأطباء والمرضى، إيرادات اليوم والشهر، الرصيد المستحق، قيمة المخزون، تنبيهات النواقص، توزيع الحالات، رسم الإيرادات الشهرية، أحدث الحالات، الفواتير المتأخرة.</td></tr>
+      <tr><td>2</td><td><strong>بوابة الطلبات (Requests)</strong></td><td>استقبال طلبات العيادات والأطباء، بنود متعددة (منتج + أرقام الأسنان + لون VITA + كمية + سعر)، مرفقات (صور/PDF/STL حتى 20 ميجا)، أولوية وتاريخ تسليم، قبول يحوّل الطلب تلقائيًا إلى حالة إنتاج، رفض مع سبب، إلغاء، تعديل، بحث وفلترة.</td></tr>
+      <tr><td>3</td><td><strong>الحالات الإنتاجية (Cases)</strong></td><td>دورة حياة الحالة، بنود متعددة، 6 مراحل عمل مع إسناد الفنيين، فحص جودة (QC) ناجح/فاشل، حالات (مستلمة/قيد التنفيذ/إعادة عمل/فحص/جاهزة/مسلّمة/ملغاة)، أولويات، تكلفة وسعر، إعادة العمل.</td></tr>
+      <tr><td>4</td><td><strong>العيادات والأطباء والمرضى</strong></td><td>إدارة كاملة (CRUD)، حدود الائتمان وشروط السداد والرقم الضريبي للعيادة، أرصدة العيادات، بيانات الأطباء والمرضى والتخصصات.</td></tr>
+      <tr><td>5</td><td><strong>المنتجات والخدمات</strong></td><td>المنتجات، التصنيفات، وحدات القياس، قائمة المواد (BOM) مع حساب تكلفة المواد، السعر الأساسي، مدة التنفيذ، متطلب اللون.</td></tr>
+      <tr><td>6</td><td><strong>المخزون والمواد</strong></td><td>المواد والموردون ووحدات القياس، حركات (إدخال/إخراج/تعديل/إرجاع/تالف)، تنبيهات النواقص، سجل الحركات، قيمة المخزون.</td></tr>
+      <tr><td>7</td><td><strong>الفواتير والمدفوعات</strong></td><td>فواتير ببنود وضريبة وخصم، مدفوعات بطرق متعددة (نقد/تحويل/شيك/بطاقة)، أرصدة، حالات (مدفوعة/جزئية/متأخرة/ملغاة)، مزامنة تلقائية مع الخزينة.</td></tr>
+      <tr><td>8</td><td><strong>الخزينة (Cash)</strong></td><td>حسابات نقدية وبنكية، حركات واردة/صادرة، تحويلات بين الحسابات، ملخص (نقد/بنك/الإجمالي).</td></tr>
+      <tr><td>9</td><td><strong>الفنيون ومراحل العمل</strong></td><td>الفنيون (تخصص، أجر ساعي، تاريخ التعيين)، مراحل العمل (مدة افتراضية، مؤشر فحص جودة، ترتيب).</td></tr>
+      <tr><td>10</td><td><strong>التقارير</strong></td><td>لوحة المؤشرات، الإيرادات الشهرية، أعمار ديون العيادات (AR)، أداء الفنيين.</td></tr>
+      <tr><td>11</td><td><strong>المستخدمون والأدوار والصلاحيات</strong></td><td>مصادقة JWT، 6 أدوار جاهزة، ~90 صلاحية دقيقة على 26 وحدة، مصفوفة صلاحيات، حماية من حذف الذات، حماية آخر مدير، تغيير كلمة المرور.</td></tr>
+      <tr><td>12</td><td><strong>الإعدادات</strong></td><td>بيانات المختبر والشعار وخطة الاشتراك واللغة وكلمة المرور.</td></tr>
+      <tr><td>13</td><td><strong>تعدد المستأجرين (Multi‑Tenant)</strong></td><td>عزل بيانات كل مختبر عبر معرّف المختبر على مستوى الاستعلامات والصلاحيات.</td></tr>
+      <tr><td>14</td><td><strong>ثنائي اللغة (AR/EN)</strong></td><td>ترجمة كاملة للواجهة والرسائل مع تبديل RTL/LTR فوري.</td></tr>
+      <tr><td>15</td><td><strong>الأمان</strong></td><td>تشفير كلمات المرور، JWT، صلاحيات على مستوى كل Endpoint، سجلات تدقيق.</td></tr>
+      <tr><td>16</td><td><strong>النشر والتشغيل</strong></td><td>Docker Compose (SQL Server + API + Nginx)، ملفات Dockerfile، خط CI (GitHub Actions)، توثيق Swagger.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="n">3</span> تفصيل الكلفة</h2>
+  <p class="small muted">الأساس: 32 دولارًا/ساعة كمعدل مختلط يشمل التحليل، التطوير، الاختبار، والنشر.</p>
+  <table>
+    <thead><tr><th>#</th><th>البند</th><th class="num">الساعات</th><th class="num">القيمة (USD)</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>تحليل المتطلبات وتصميم تجربة/واجهة المستخدم</td><td class="num">120</td><td class="num">3,840</td></tr>
+      <tr><td>2</td><td>المعمارية وتصميم قاعدة البيانات والترحيلات</td><td class="num">100</td><td class="num">3,200</td></tr>
+      <tr><td>3</td><td>المصادقة، تعدد المستأجرين، الأدوار والصلاحيات</td><td class="num">120</td><td class="num">3,840</td></tr>
+      <tr><td>4</td><td>لوحة التحكم والتقارير</td><td class="num">90</td><td class="num">2,880</td></tr>
+      <tr><td>5</td><td>بوابة الطلبات (Requests) والمرفقات</td><td class="num">140</td><td class="num">4,480</td></tr>
+      <tr><td>6</td><td>الحالات الإنتاجية ومراحل العمل وفحص الجودة</td><td class="num">160</td><td class="num">5,120</td></tr>
+      <tr><td>7</td><td>العيادات والأطباء والمرضى</td><td class="num">110</td><td class="num">3,520</td></tr>
+      <tr><td>8</td><td>المنتجات والتصنيفات والوحدات وBOM</td><td class="num">120</td><td class="num">3,840</td></tr>
+      <tr><td>9</td><td>المواد والموردون والمخزون</td><td class="num">140</td><td class="num">4,480</td></tr>
+      <tr><td>10</td><td>الفواتير والمدفوعات والخزينة</td><td class="num">150</td><td class="num">4,800</td></tr>
+      <tr><td>11</td><td>الفنيون ومراحل العمل</td><td class="num">60</td><td class="num">1,920</td></tr>
+      <tr><td>12</td><td>المستخدمون والأدوار والصلاحيات</td><td class="num">90</td><td class="num">2,880</td></tr>
+      <tr><td>13</td><td>الإعدادات والتعريب AR/EN وRTL</td><td class="num">80</td><td class="num">2,560</td></tr>
+      <tr><td>14</td><td>نظام التصميم والمكوّنات المشتركة و19 شاشة</td><td class="num">140</td><td class="num">4,480</td></tr>
+      <tr><td>15</td><td>ضمان الجودة والاختبارات وUAT وإصلاح الأخطاء</td><td class="num">160</td><td class="num">5,120</td></tr>
+      <tr><td>16</td><td>DevOps (Docker/Nginx/CI) والنشر والتوثيق</td><td class="num">80</td><td class="num">2,560</td></tr>
+    </tbody>
+    <tfoot>
+      <tr><td colspan="2">الإجمالي</td><td class="num">1,860</td><td class="num">59,520</td></tr>
+      <tr><td colspan="2">السعر المعروض (مُقرّب)</td><td class="num">—</td><td class="num">59,500</td></tr>
+    </tfoot>
+  </table>
+
+  <div class="callout">
+    <strong>قيمة الاستبدال السوقية:</strong> إعادة بناء هذا النظام من الصفر لدى وكالة برمجيات بأسعار السوق
+    (45–60 دولارًا/ساعة) تتجاوز <strong>85,000 – 110,000 دولار</strong>. السعر المعروض يعكس خصمًا مباشرًا
+    لعدم وجود هامش وسيط.
+  </div>
+
+  <h2 class="sec"><span class="n">4</span> خيارات التسعير</h2>
+  <div class="cards">
+    <div class="card highlight">
+      <h4>الخيار (أ) — شراء كامل <span class="pill">موصى به</span></h4>
+      <ul>
+        <li><strong>59,500 دولار</strong> على دفعات (البند 5).</li>
+        <li>الكود المصدري الكامل وقاعدة البيانات.</li>
+        <li>التوثيق ونشر واحد على بيئة العميل.</li>
+        <li>انتقال الملكية الفكرية بعد السداد الكامل.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>الخيار (ب) — اشتراك سنوي (SaaS)</h4>
+      <ul>
+        <li>تأسيس: 2,500 دولار (مرة واحدة).</li>
+        <li><strong>Basic:</strong> 399 دولارًا/شهر — حتى 5 مستخدمين.</li>
+        <li><strong>Pro:</strong> 799 دولارًا/شهر — حتى 20 مستخدمًا (موصى به).</li>
+        <li><strong>Enterprise:</strong> 1,499 دولارًا/شهر — غير محدود/فروع.</li>
+        <li>الفاتورة السنوية = شهران مجانًا.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="n">5</span> جدول الدفعات (الخيار أ)</h2>
+  <table>
+    <thead><tr><th>المرحلة</th><th class="num">النسبة</th><th class="num">القيمة (USD)</th></tr></thead>
+    <tbody>
+      <tr><td>توقيع العقد</td><td class="num">30%</td><td class="num">17,850</td></tr>
+      <tr><td>تسليم UAT وقبول الوظائف</td><td class="num">30%</td><td class="num">17,850</td></tr>
+      <tr><td>الإطلاق التشغيلي (Go‑Live)</td><td class="num">30%</td><td class="num">17,850</td></tr>
+      <tr><td>بعد 30 يومًا من القبول النهائي</td><td class="num">10%</td><td class="num">5,950</td></tr>
+    </tbody>
+    <tfoot><tr><td>الإجمالي</td><td class="num">100%</td><td class="num">59,500</td></tr></tfoot>
+  </table>
+
+  <h2 class="sec"><span class="n">6</span> الضمان والدعم</h2>
+  <ul class="clean">
+    <li><span class="check">✔</span> <strong>ضمان مجاني 90 يومًا</strong> بعد الإطلاق: إصلاح أي خلل برمجي بدون مقابل.</li>
+    <li><span class="check">✔</span> <strong>صيانة سنوية اختيارية:</strong> 18% من قيمة العقد = <strong>10,700 دولار/سنة</strong>، وتشمل التحديثات الأمنية، دعمًا فنيًا (استجابة ≤ 24 ساعة)، و20 ساعة تحسينات سنوية.</li>
+    <li><span class="check">✔</span> <strong>استضافة مُدارة اختيارية:</strong> 450 دولارًا/شهر (سيرفر + نسخ احتياطي + مراقبة).</li>
+    <li><span class="check">✔</span> <strong>تدريب:</strong> جلستان افتراضيتان (فريق المختبر + فريق الإدارة) مشمولتان.</li>
+  </ul>
+
+  <h2 class="sec"><span class="n">7</span> إضافات اختيارية (المرحلة الثانية)</h2>
+  <table>
+    <thead><tr><th>الإضافة</th><th>الوصف</th><th class="num">الساعات</th><th class="num">القيمة (USD)</th></tr></thead>
+    <tbody>
+      <tr><td>المصروفات</td><td>تصنيفات ومصروفات وربط بالخزينة</td><td class="num">80</td><td class="num">2,560</td></tr>
+      <tr><td>الرواتب</td><td>مسير رواتب وبدلات وخصومات وصرف</td><td class="num">100</td><td class="num">3,200</td></tr>
+      <tr><td>السندات</td><td>سندات قبض/صرف وترحيل وإلغاء</td><td class="num">80</td><td class="num">2,560</td></tr>
+      <tr><td>المشتريات</td><td>أوامر شراء واستلام ودفعات الموردين</td><td class="num">120</td><td class="num">3,840</td></tr>
+      <tr><td>العُهد والسلف</td><td>عُهد الموظفين والتسويات</td><td class="num">60</td><td class="num">1,920</td></tr>
+      <tr><td>الإشعارات</td><td>بريد/SMS/واتساب وتنبيهات فورية</td><td class="num">60</td><td class="num">1,920</td></tr>
+      <tr><td>تطبيق جوال</td><td>iOS/Android (React Native)</td><td class="num">—</td><td class="num">عرض منفصل</td></tr>
+      <tr><td>تكامل بوابة دفع</td><td>مدى/فيزا/ماستر</td><td class="num">—</td><td class="num">عرض منفصل</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="n">8</span> الافتراضات والاستثناءات</h2>
+  <div class="cards">
+    <div class="card">
+      <h4><span class="check">✔</span> مشمول</h4>
+      <ul>
+        <li>بيئة تطوير واختبار وبيئة إنتاج واحدة.</li>
+        <li>ترحيل بيانات أساسية عبر قوالب Excel.</li>
+        <li>توثيق فني (Swagger) ودليل مستخدم مختصر.</li>
+        <li>نشر Docker ونظام CI.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4><span class="cross">✘</span> غير مشمول</h4>
+      <ul>
+        <li>تكاليف الاستضافة وتراخيص SQL Server.</li>
+        <li>أجهزة الطباعة الحرارية والماسحات.</li>
+        <li>تكامل أنظمة خارجية (ERP/محاسبة/تأمين).</li>
+        <li>تعديلات بعد قبول UAT خارج النطاق.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="n">9</span> المخرجات (Deliverables)</h2>
+  <ol class="clean">
+    <li>الكود المصدري الكامل (Backend + Frontend) في مستودع Git.</li>
+    <li>سكربتات قاعدة البيانات والترحيلات (EF Core Migrations).</li>
+    <li>حزمة النشر (Docker Compose + Nginx + ملفات البيئة).</li>
+    <li>وثائق API عبر Swagger.</li>
+    <li>دليل تشغيل ونشر + دليل مستخدم مختصر.</li>
+    <li>جلستا تدريب مسجلتان.</li>
+  </ol>
+
+  <h2 class="sec"><span class="n">10</span> المكدّس التقني</h2>
+  <table>
+    <thead><tr><th>الطبقة</th><th>التقنيات</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Backend</strong></td><td>.NET 8 · ASP.NET Core Web API · EF Core 8 · SQL Server · Clean Architecture + CQRS (MediatR) · FluentValidation · AutoMapper · ASP.NET Identity · JWT</td></tr>
+      <tr><td><strong>Frontend</strong></td><td>React 19 · TypeScript · Vite 7 · Tailwind CSS · shadcn/ui (Radix) · React Router 7 · i18next (AR/EN + RTL) · Axios · Recharts</td></tr>
+      <tr><td><strong>Infra</strong></td><td>Docker · Nginx · GitHub Actions CI · Swagger</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sec"><span class="n">11</span> الشروط التجارية</h2>
+  <ul class="clean">
+    <li>صلاحية العرض: <strong>30 يومًا</strong>.</li>
+    <li>مدة التنفيذ المرجعية: <strong>14–18 أسبوعًا</strong> من الدفعة الأولى وتثبيت المتطلبات.</li>
+    <li>الأسعار بالدولار الأمريكي، غير شاملة الضرائب المحلية إن وُجدت.</li>
+    <li>أي تعديل على النطاق يُقدّر ويُعتمد كتابيًا قبل التنفيذ.</li>
+    <li>الدعم بعد الضمان بموجب عقد صيانة منفصل.</li>
+  </ul>
+
+  <h2 class="sec"><span class="n">12</span> قبول العرض</h2>
+  <table class="sign">
+    <thead><tr><th>الطرف</th><th>الاسم</th><th>التوقيع</th><th>التاريخ</th></tr></thead>
+    <tbody>
+      <tr><td>العميل</td><td></td><td></td><td></td></tr>
+      <tr><td>مقدّم الخدمة</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <footer class="doc">
+    DentalLab Pro · عرض سعر DLP-2026-001 · 5 ديسمبر 2026 · وثيقة سرية
+  </footer>
+</div>
+
+</body>
+</html>
