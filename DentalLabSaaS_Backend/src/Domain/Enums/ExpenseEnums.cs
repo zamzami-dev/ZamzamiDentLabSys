@@ -32,9 +32,17 @@ namespace Domain.Enums
     /// <summary>حالة العهد - Custody status.</summary>
     public enum CustodyStatus
     {
-        Active = 1,
-        Settled = 2,
-        Returned = 3
+        Open = 1,
+        PartiallySettled = 2,
+        Closed = 3,
+        Cancelled = 4
+    }
+
+    /// <summary>نوع الموظف - Employee source for salary/custody records.</summary>
+    public enum EmployeeType
+    {
+        Technician = 1,
+        User = 2
     }
 
     /// <summary>نوع_payment الموظف - Employee payment type.</summary>

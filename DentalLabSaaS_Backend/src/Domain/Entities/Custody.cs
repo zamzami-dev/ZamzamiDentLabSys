@@ -12,11 +12,12 @@ namespace Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int CustodyID { get; set; }
         public int LabID { get; set; }
+        public string CustodyNumber { get; set; } = string.Empty;
         public int? EmployeeID { get; set; }
         public CustodyType Type { get; set; } = CustodyType.Cash;
         public decimal Amount { get; set; }
         public string? Purpose { get; set; }
-        public CustodyStatus Status { get; set; } = CustodyStatus.Active;
+        public CustodyStatus Status { get; set; } = CustodyStatus.Open;
         public int CashAccountID { get; set; }
         public int? CashTransactionID { get; set; }
         public string? Notes { get; set; }

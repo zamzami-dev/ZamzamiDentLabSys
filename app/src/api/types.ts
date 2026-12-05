@@ -531,6 +531,7 @@ export interface TechnicianDto {
   fullName: string;
   specialization?: string | null;
   hourlyRate: number;
+  monthlySalary: number;
   phone?: string | null;
   email?: string | null;
   isActive: boolean;
@@ -544,6 +545,7 @@ export interface TechnicianPayload {
   lastName: string;
   specialization?: string | null;
   hourlyRate: number;
+  monthlySalary: number;
   phone?: string | null;
   email?: string | null;
   hiredAt?: string | null;
@@ -644,6 +646,7 @@ export interface UserListDto {
   createdAt: string;
   linkedEntityID?: number | null;
   linkedEntityType?: string | null;
+  monthlySalary: number;
 }
 
 export interface CreateUserPayload {
@@ -655,6 +658,7 @@ export interface CreateUserPayload {
   isActive: boolean;
   linkedEntityID?: number | null;
   linkedEntityType?: string | null;
+  monthlySalary: number;
 }
 
 export interface UpdateUserPayload {
@@ -665,6 +669,7 @@ export interface UpdateUserPayload {
   newPassword?: string | null;
   linkedEntityID?: number | null;
   linkedEntityType?: string | null;
+  monthlySalary: number;
 }
 
 export interface RoleDto {
@@ -835,6 +840,9 @@ export interface ExpenseDto {
 
 export interface SalaryPaymentDto {
   salaryPaymentID: number;
+  employeeID: number;
+  employeeType: string;
+  employeeName: string;
   paymentType: string;
   periodYear: number;
   periodMonth: number;
@@ -845,6 +853,14 @@ export interface SalaryPaymentDto {
   paymentDate: string;
   status: string;
   notes: string;
+}
+
+export interface SalaryEmployeeDto {
+  employeeType: number;
+  employeeID: number;
+  employeeName: string;
+  monthlySalary: number;
+  isActive: boolean;
 }
 
 export interface VoucherDto {
@@ -937,4 +953,112 @@ export interface SupplierStatementDto {
   balance: number;
   purchases: SupplierStatementLineDto[];
   payments: PurchasePaymentDto[];
+}
+
+export interface CustodySettlementDto {
+  settlementID: number;
+  custodyID: number;
+  amountSpent: number;
+  amountReturned: number;
+  expenseCategoryID?: number | null;
+  expenseCategoryName?: string | null;
+  cashAccountID?: number | null;
+  cashAccountName?: string | null;
+  cashTransactionID?: number | null;
+  settlementDate: string;
+  notes?: string | null;
+}
+
+export interface CustodyDto {
+  custodyID: number;
+  custodyNumber: string;
+  employeeID?: number | null;
+  employeeName: string;
+  amount: number;
+  purpose?: string | null;
+  status: string;
+  cashAccountID: number;
+  cashAccountName: string;
+  cashTransactionID?: number | null;
+  custodyDate: string;
+  notes?: string | null;
+  totalSpent: number;
+  totalReturned: number;
+  remaining: number;
+  settlements: CustodySettlementDto[];
+}
+
+export interface CustodyEmployeeDto {
+  employeeID: number;
+  employeeName: string;
+}
+
+export interface BalanceSummaryDto {
+  totalReceivables: number;
+  totalPayables: number;
+  totalCash: number;
+  totalBank: number;
+  totalCashOnHand: number;
+  totalCustodyOutstanding: number;
+  totalSalariesDue: number;
+  netPosition: number;
+}
+
+export interface ClinicBalanceDto {
+  clinicID: number;
+  clinicName: string;
+  totalBilled: number;
+  totalPaid: number;
+  balance: number;
+  current: number;
+  days31To60: number;
+  days61To90: number;
+  over90: number;
+}
+
+export interface SupplierBalanceDto {
+  supplierID: number;
+  supplierName: string;
+  totalPurchases: number;
+  totalPaid: number;
+  balance: number;
+  current: number;
+  days31To60: number;
+  days61To90: number;
+  over90: number;
+}
+
+export interface CashBalanceDto {
+  cashAccountID: number;
+  name: string;
+  type: string;
+  openingBalance: number;
+  currentBalance: number;
+}
+
+export interface CustodyBalanceDto {
+  custodyID: number;
+  custodyNumber: string;
+  employeeID?: number | null;
+  employeeName: string;
+  amount: number;
+  totalSpent: number;
+  totalReturned: number;
+  remaining: number;
+  status: string;
+  custodyDate: string;
+}
+
+export interface SalaryBalanceDto {
+  employeeID: number;
+  employeeType: string;
+  employeeName: string;
+  pendingCount: number;
+  totalDue: number;
+}
+
+export interface BalancesOverviewDto {
+  summary: BalanceSummaryDto;
+  clinics: ClinicBalanceDto[];
+  suppliers: SupplierBalanceDto[];
 }

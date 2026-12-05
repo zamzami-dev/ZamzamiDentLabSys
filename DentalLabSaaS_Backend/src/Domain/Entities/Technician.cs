@@ -18,6 +18,7 @@ namespace Domain.Entities
         public string LastName { get; set; } = string.Empty;
         public string? Specialization { get; set; }
         public decimal HourlyRate { get; set; } = 0;
+        public decimal MonthlySalary { get; set; } = 0;
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public bool IsActive { get; set; } = true;

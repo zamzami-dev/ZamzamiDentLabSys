@@ -375,6 +375,7 @@ export function mapTechnician(dto: TechnicianDto): Technician {
     phone: dto.phone ?? '',
     email: dto.email ?? '',
     hourlyRate: dto.hourlyRate,
+    monthlySalary: dto.monthlySalary ?? 0,
     hiredAt: formatDate(dto.hiredAt),
     status: dto.isActive ? 'active' : 'inactive',
     activeCases: dto.activeCases,

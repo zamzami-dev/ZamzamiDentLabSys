@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
@@ -37,6 +38,9 @@ namespace Application.Features.Salaries.Commands
                 throw new NotFoundException(nameof(CashAccount), request.CashAccountID);
 
             var paymentDate = request.PaymentDate ?? DateTime.UtcNow;
+            var employeeName = await EmployeeNameResolver.ResolveAsync(
+                _unitOfWork, salary.LabID, salary.EmployeeType, salary.EmployeeID)
+                ?? $"Employee {salary.EmployeeID}";
 
             var transaction = new CashTransaction
             {
@@ -48,7 +52,7 @@ namespace Application.Features.Salaries.Commands
                 Category = CashTransactionCategory.Salary,
                 PartyType = PartyType.Employee,
                 PartyID = salary.EmployeeID,
-                PartyName = $"Employee {salary.EmployeeID}",
+                PartyName = employeeName,
                 Reference = $"Salary {salary.PeriodYear}/{salary.PeriodMonth:D2}",
                 Description = "Salary payment",
                 SourceType = "SalaryPayment",

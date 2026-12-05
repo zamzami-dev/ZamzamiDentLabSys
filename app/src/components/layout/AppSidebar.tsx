@@ -29,6 +29,8 @@ import {
   Banknote,
   Receipt,
   ShoppingCart,
+  HandCoins,
+  Scale,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -47,6 +49,8 @@ const navItems = [
   { path: '/materials', icon: TestTube, labelKey: 'nav.materials' },
   { path: '/suppliers', icon: Truck, labelKey: 'nav.suppliers' },
   { path: '/purchases', icon: ShoppingCart, labelKey: 'nav.purchases' },
+  { path: '/custody', icon: HandCoins, labelKey: 'nav.custody' },
+  { path: '/balances', icon: Scale, labelKey: 'nav.balances' },
   { path: '/inventory', icon: Warehouse, labelKey: 'nav.inventory' },
   { path: '/invoices', icon: FileText, labelKey: 'nav.invoices' },
   { path: '/payments', icon: CreditCard, labelKey: 'nav.payments' },

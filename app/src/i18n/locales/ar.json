@@ -20,6 +20,8 @@
     "salaries": "الرواتب",
     "vouchers": "السندات",
     "purchases": "المشتريات",
+    "custody": "العهد",
+    "balances": "الأرصدة",
     "cash": "الصندوق",
     "technicians": "الفنيين",
     "workStages": "مراحل العمل",
@@ -46,6 +48,12 @@
       "revenue": "الإيرادات",
       "pendingInvoices": "الفواتير المعلقة",
       "lowStock": "مواد منخفضة المخزون"
+    },
+    "financial": {
+      "receivables": "المستحقات لنا",
+      "payables": "المستحقات علينا",
+      "cashOnHand": "النقد المتاح",
+      "custodyOutstanding": "العهد القائمة"
     },
     "charts": {
       "casesOverview": "نظرة عامة على الحالات",
@@ -593,6 +601,11 @@
     "allowances": "البدلات",
     "deductions": "الخصومات",
     "netAmount": "الصافي",
+    "generate": "توليد رواتب الشهر",
+    "generateTitle": "توليد رواتب شهر",
+    "generated": "تم توليد {{count}} سجل راتب.",
+    "technician": "فني",
+    "user": "مستخدم",
     "types": {
       "baseSalary": "راتب أساسي",
       "allowance": "بدل",
@@ -633,6 +646,66 @@
       "4": "بطاقة ائتمان",
       "5": "أونلاين",
       "6": "أخرى"
+    }
+  },
+  "custody": {
+    "title": "العهد",
+    "newCustody": "عهدة جديدة",
+    "number": "الرقم",
+    "employee": "الموظف",
+    "purpose": "الغرض",
+    "settle": "تسوية",
+    "spent": "المصروف",
+    "returned": "المرتجع",
+    "remaining": "المتبقي",
+    "amountSpent": "المبلغ المصروف",
+    "amountReturned": "المبلغ المرتجع",
+    "expenseCategory": "بند المصروف",
+    "settlementNegative": "لا يمكن أن تكون مبالغ التسوية سالبة.",
+    "settlementEmpty": "أدخل مبلغًا للصرف أو الإرجاع.",
+    "settlementExceeds": "التسوية تتجاوز رصيد العهدة المتبقي.",
+    "categoryRequired": "اختر بند مصروف عند الصرف من العهدة.",
+    "statuses": {
+      "Open": "مفتوحة",
+      "PartiallySettled": "مسوّاة جزئيًا",
+      "Closed": "مغلقة",
+      "Cancelled": "ملغاة"
+    }
+  },
+  "balances": {
+    "title": "الأرصدة",
+    "subtitle": "أرصدة مستخرجة من الفواتير والمشتريات ودفتر الصندوق والعهد والرواتب.",
+    "cards": {
+      "receivables": "المستحقات لنا",
+      "payables": "المستحقات علينا",
+      "cashOnHand": "النقد المتاح",
+      "custodyOutstanding": "العهد القائمة",
+      "salariesDue": "رواتب مستحقة",
+      "netPosition": "صافي المركز"
+    },
+    "tabs": {
+      "clinics": "العيادات",
+      "suppliers": "الموردون",
+      "cash": "حسابات الصندوق",
+      "custody": "العهد",
+      "salaries": "الرواتب"
+    },
+    "clinic": "العيادة",
+    "supplier": "المورد",
+    "billed": "المفوتر",
+    "purchases": "المشتريات",
+    "paid": "المدفوع",
+    "balance": "الرصيد",
+    "type": "النوع",
+    "openingBalance": "الرصيد الافتتاحي",
+    "currentBalance": "الرصيد الحالي",
+    "pendingCount": "عدد المعلّق",
+    "totalDue": "إجمالي المستحق",
+    "aging": {
+      "current": "حالي",
+      "days31To60": "31-60 يومًا",
+      "days61To90": "61-90 يومًا",
+      "over90": "أكثر من 90 يومًا"
     }
   },
   "common": {
@@ -684,6 +757,7 @@
     "turnaroundDays": "أيام التنفيذ",
     "requiresShade": "يتطلب درجة لون",
     "hourlyRate": "أجر الساعة",
+    "monthlySalary": "الراتب الشهري",
     "hiredAt": "تاريخ التعيين",
     "defaultDuration": "المدة الافتراضية (دقيقة)",
     "qcStage": "مرحلة فحص الجودة",

@@ -14,6 +14,7 @@ namespace Application.Features.Salaries.Commands
     {
         public int LabID { get; set; }
         public int EmployeeID { get; set; }
+        public EmployeeType EmployeeType { get; set; } = EmployeeType.Technician;
         public SalaryPaymentType PaymentType { get; set; } = SalaryPaymentType.BaseSalary;
         public int PeriodYear { get; set; }
         public int PeriodMonth { get; set; }
@@ -50,6 +51,7 @@ namespace Application.Features.Salaries.Commands
             var duplicate = await _unitOfWork.Repository<SalaryPayment>().ExistsAsync(s =>
                 s.LabID == data.LabID &&
                 s.EmployeeID == data.EmployeeID &&
+                s.EmployeeType == data.EmployeeType &&
                 s.PeriodYear == data.PeriodYear &&
                 s.PeriodMonth == data.PeriodMonth &&
                 s.PaymentType == data.PaymentType &&
@@ -61,6 +63,7 @@ namespace Application.Features.Salaries.Commands
             {
                 LabID = data.LabID,
                 EmployeeID = data.EmployeeID,
+                EmployeeType = data.EmployeeType,
                 PaymentType = data.PaymentType,
                 PeriodYear = data.PeriodYear,
                 PeriodMonth = data.PeriodMonth,

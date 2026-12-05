@@ -43,6 +43,7 @@ import type {
   RoleDto,
   RolePayload,
   SalaryPaymentDto,
+  SalaryEmployeeDto,
   ShadeDto,
   StockAlertDto,
   SupplierDto,
@@ -70,6 +71,15 @@ import type {
   PurchaseDetailDto,
   PurchasePaymentDto,
   SupplierStatementDto,
+  CustodyDto,
+  CustodyEmployeeDto,
+  BalanceSummaryDto,
+  ClinicBalanceDto,
+  SupplierBalanceDto,
+  CashBalanceDto,
+  CustodyBalanceDto,
+  SalaryBalanceDto,
+  BalancesOverviewDto,
 } from './types';
 
 function data<T>(promise: Promise<{ data: T }>): Promise<T> {
@@ -321,6 +331,7 @@ export const salariesService = {
   create: (payload: {
     labID: number;
     employeeID: number;
+    employeeType: number;
     paymentType: number;
     periodYear: number;
     periodMonth: number;
@@ -332,6 +343,10 @@ export const salariesService = {
     cashAccountID: number;
     notes?: string;
   }) => data(api.post<number>('/Salaries', payload)),
+  employees: (labId: number) =>
+    data(api.get<SalaryEmployeeDto[]>('/Salaries/employees', { params: { labId } })),
+  generate: (year: number, month: number) =>
+    data(api.post<number>('/Salaries/generate', { year, month })),
   pay: (salaryPaymentID: number, payload: { cashAccountID: number; paymentDate?: string }) =>
     data(api.post<boolean>(`/Salaries/${salaryPaymentID}/pay`, payload)),
   cancel: (salaryPaymentID: number) => data(api.post<boolean>(`/Salaries/${salaryPaymentID}/cancel`)),
@@ -380,6 +395,45 @@ export const reportsService = {
   dashboard: (labId: number) => data(api.get<DashboardReportDto>(`/Reports/dashboard/${labId}`)),
   revenue: (labId: number, from: string, to: string, groupBy = 'month') =>
     data(api.get<RevenueReportDto[]>(`/Reports/revenue/${labId}`, { params: { from, to, groupBy } })),
+};
+
+export const custodyService = {
+  list: (
+    labId: number,
+    params: { status?: string; employeeId?: number; search?: string; page?: number; pageSize?: number } = {},
+  ) =>
+    data(api.get<CustodyDto[]>('/Custody', { params: { labId, ...params } })),
+  getById: (id: number) => data(api.get<CustodyDto>(`/Custody/${id}`)),
+  employees: (labId: number) =>
+    data(api.get<CustodyEmployeeDto[]>('/Custody/employees', { params: { labId } })),
+  create: (payload: {
+    labID: number;
+    employeeID?: number;
+    amount: number;
+    purpose?: string;
+    cashAccountID: number;
+    custodyDate: string;
+    notes?: string;
+  }) => data(api.post<number>('/Custody', payload)),
+  settle: (id: number, payload: {
+    amountSpent: number;
+    amountReturned: number;
+    expenseCategoryID?: number;
+    cashAccountID?: number;
+    settlementDate: string;
+    notes?: string;
+  }) => data(api.post<number>(`/Custody/${id}/settlements`, payload)),
+  cancel: (id: number) => data(api.post<boolean>(`/Custody/${id}/cancel`)),
+};
+
+export const balancesService = {
+  summary: (labId: number) => data(api.get<BalanceSummaryDto>('/Balances/summary', { params: { labId } })),
+  clinics: (labId: number) => data(api.get<ClinicBalanceDto[]>('/Balances/clinics', { params: { labId } })),
+  suppliers: (labId: number) => data(api.get<SupplierBalanceDto[]>('/Balances/suppliers', { params: { labId } })),
+  cash: (labId: number) => data(api.get<CashBalanceDto[]>('/Balances/cash', { params: { labId } })),
+  custody: (labId: number) => data(api.get<CustodyBalanceDto[]>('/Balances/custody', { params: { labId } })),
+  salaries: (labId: number) => data(api.get<SalaryBalanceDto[]>('/Balances/salaries', { params: { labId } })),
+  overview: (labId: number) => data(api.get<BalancesOverviewDto>('/Balances/overview', { params: { labId } })),
 };
 
 export const labsService = {

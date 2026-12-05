@@ -20,6 +20,8 @@
     "salaries": "Salaries",
     "vouchers": "Vouchers",
     "purchases": "Purchases",
+    "custody": "Custody",
+    "balances": "Balances",
     "cash": "Cash",
     "technicians": "Technicians",
     "workStages": "Work Stages",
@@ -46,6 +48,12 @@
       "revenue": "Revenue",
       "pendingInvoices": "Pending Invoices",
       "lowStock": "Low Stock Items"
+    },
+    "financial": {
+      "receivables": "Receivables",
+      "payables": "Payables",
+      "cashOnHand": "Cash on Hand",
+      "custodyOutstanding": "Custody Outstanding"
     },
     "charts": {
       "casesOverview": "Cases Overview",
@@ -594,6 +602,11 @@
     "allowances": "Allowances",
     "deductions": "Deductions",
     "netAmount": "Net Amount",
+    "generate": "Generate Monthly Salaries",
+    "generateTitle": "Generate Salaries for a Month",
+    "generated": "{{count}} salary record(s) generated.",
+    "technician": "Technician",
+    "user": "User",
     "types": {
       "baseSalary": "Base Salary",
       "allowance": "Allowance",
@@ -634,6 +647,66 @@
       "4": "Credit Card",
       "5": "Online",
       "6": "Other"
+    }
+  },
+  "custody": {
+    "title": "Custody",
+    "newCustody": "New Custody",
+    "number": "Number",
+    "employee": "Employee",
+    "purpose": "Purpose",
+    "settle": "Settle",
+    "spent": "Spent",
+    "returned": "Returned",
+    "remaining": "Remaining",
+    "amountSpent": "Amount spent",
+    "amountReturned": "Amount returned",
+    "expenseCategory": "Expense Category",
+    "settlementNegative": "Settlement amounts cannot be negative.",
+    "settlementEmpty": "Enter an amount to spend or return.",
+    "settlementExceeds": "Settlement exceeds the remaining custody balance.",
+    "categoryRequired": "Select an expense category when spending from custody.",
+    "statuses": {
+      "Open": "Open",
+      "PartiallySettled": "Partially Settled",
+      "Closed": "Closed",
+      "Cancelled": "Cancelled"
+    }
+  },
+  "balances": {
+    "title": "Balances",
+    "subtitle": "Derived balances from invoices, purchases, the cash ledger, custody and salaries.",
+    "cards": {
+      "receivables": "Receivables",
+      "payables": "Payables",
+      "cashOnHand": "Cash on Hand",
+      "custodyOutstanding": "Custody Outstanding",
+      "salariesDue": "Salaries Due",
+      "netPosition": "Net Position"
+    },
+    "tabs": {
+      "clinics": "Clinics",
+      "suppliers": "Suppliers",
+      "cash": "Cash Accounts",
+      "custody": "Custody",
+      "salaries": "Salaries"
+    },
+    "clinic": "Clinic",
+    "supplier": "Supplier",
+    "billed": "Billed",
+    "purchases": "Purchases",
+    "paid": "Paid",
+    "balance": "Balance",
+    "type": "Type",
+    "openingBalance": "Opening Balance",
+    "currentBalance": "Current Balance",
+    "pendingCount": "Pending Count",
+    "totalDue": "Total Due",
+    "aging": {
+      "current": "Current",
+      "days31To60": "31-60 days",
+      "days61To90": "61-90 days",
+      "over90": "Over 90 days"
     }
   },
   "common": {
@@ -685,6 +758,7 @@
     "turnaroundDays": "Turnaround Days",
     "requiresShade": "Requires Shade",
     "hourlyRate": "Hourly Rate",
+    "monthlySalary": "Monthly Salary",
     "hiredAt": "Hired At",
     "defaultDuration": "Default Duration (min)",
     "qcStage": "QC Stage",

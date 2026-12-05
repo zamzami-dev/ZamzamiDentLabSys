@@ -13,6 +13,7 @@ namespace Domain.Entities
         public int SalaryPaymentID { get; set; }
         public int LabID { get; set; }
         public int EmployeeID { get; set; }
+        public EmployeeType EmployeeType { get; set; } = EmployeeType.Technician;
         public SalaryPaymentType PaymentType { get; set; } = SalaryPaymentType.BaseSalary;
         public int PeriodYear { get; set; }
         public int PeriodMonth { get; set; }

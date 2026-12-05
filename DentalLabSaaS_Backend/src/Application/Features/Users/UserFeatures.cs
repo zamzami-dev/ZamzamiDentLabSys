@@ -56,7 +56,8 @@ namespace Application.Features.Users
                 LastLogin = u.LastLogin,
                 CreatedAt = u.CreatedAt,
                 LinkedEntityID = u.LinkedEntityID,
-                LinkedEntityType = u.LinkedEntityType
+                LinkedEntityType = u.LinkedEntityType,
+                MonthlySalary = u.MonthlySalary
             }).ToList();
         }
 
@@ -83,6 +84,7 @@ namespace Application.Features.Users
         public bool IsActive { get; set; } = true;
         public int? LinkedEntityID { get; set; }
         public string? LinkedEntityType { get; set; }
+        public decimal MonthlySalary { get; set; }
     }
 
     public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, int>
@@ -147,6 +149,7 @@ namespace Application.Features.Users
                 IsActive = data.IsActive,
                 LinkedEntityID = data.LinkedEntityID,
                 LinkedEntityType = data.LinkedEntityType,
+                MonthlySalary = data.MonthlySalary,
                 CreatedAt = now,
                 UpdatedAt = now
             };
@@ -182,6 +185,7 @@ namespace Application.Features.Users
         public string? NewPassword { get; set; }
         public int? LinkedEntityID { get; set; }
         public string? LinkedEntityType { get; set; }
+        public decimal MonthlySalary { get; set; }
     }
 
     public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, bool>
@@ -241,6 +245,7 @@ namespace Application.Features.Users
             target.IsActive = data.IsActive;
             target.LinkedEntityID = data.LinkedEntityID;
             target.LinkedEntityType = data.LinkedEntityType;
+            target.MonthlySalary = data.MonthlySalary;
             target.UpdatedAt = now;
 
             if (!string.IsNullOrWhiteSpace(data.NewPassword))

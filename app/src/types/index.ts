@@ -159,6 +159,7 @@ export interface Technician {
   phone: string;
   email: string;
   hourlyRate: number;
+  monthlySalary: number;
   hiredAt: string;
   status: 'active' | 'inactive';
   activeCases: number;

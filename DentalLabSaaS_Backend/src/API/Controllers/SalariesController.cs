@@ -44,6 +44,27 @@ namespace API.Controllers
                 id.Value, employeeId, periodYear, periodMonth, search, page, pageSize)));
         }
 
+        [HttpGet("employees")]
+        [Permission("salaries.view")]
+        [ProducesResponseType(typeof(IEnumerable<SalaryEmployeeDto>), 200)]
+        public async Task<ActionResult<IEnumerable<SalaryEmployeeDto>>> GetEmployees([FromQuery] int? labId = null)
+        {
+            var id = labId ?? _currentUser.LabId;
+            if (!id.HasValue) return Forbid();
+            return Ok(await _mediator.Send(new GetSalaryEmployeesQuery(id.Value)));
+        }
+
+        [HttpPost("generate")]
+        [Permission("salaries.create")]
+        [ProducesResponseType(typeof(int), 200)]
+        public async Task<ActionResult<int>> Generate([FromBody] GenerateSalariesBody body)
+        {
+            var labId = _currentUser.LabId;
+            if (!labId.HasValue) return Forbid();
+            return Ok(await _mediator.Send(new GenerateSalariesCommand(
+                labId.Value, body.Year, body.Month, _currentUser.UserId)));
+        }
+
         [HttpPost]
         [Permission("salaries.create")]
         [ProducesResponseType(typeof(int), 200)]
@@ -75,5 +96,11 @@ namespace API.Controllers
     {
         public int CashAccountID { get; set; }
         public DateTime? PaymentDate { get; set; }
+    }
+
+    public class GenerateSalariesBody
+    {
+        public int Year { get; set; }
+        public int Month { get; set; }
     }
 }
