@@ -12,7 +12,9 @@ namespace Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int SalaryPaymentID { get; set; }
         public int LabID { get; set; }
+        public string SalaryNumber { get; set; } = string.Empty;
         public int EmployeeID { get; set; }
+        public EmployeeType EmployeeType { get; set; } = EmployeeType.Technician;
         public SalaryPaymentType PaymentType { get; set; } = SalaryPaymentType.BaseSalary;
         public int PeriodYear { get; set; }
         public int PeriodMonth { get; set; }
@@ -22,8 +24,8 @@ namespace Domain.Entities
         public decimal NetAmount { get; set; }
         public SalaryPaymentStatus Status { get; set; } = SalaryPaymentStatus.Pending;
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
-        public decimal CashAccountID { get; set; }
-        public decimal? CashTransactionID { get; set; }
+        public int CashAccountID { get; set; }
+        public int? CashTransactionID { get; set; }
         public string? Notes { get; set; }
         public bool IsDeleted { get; set; }
         public DateTime? DeletedAt { get; set; }

@@ -33,10 +33,17 @@ namespace Application.Features.Expenses.Queries
             var expenses = await _unitOfWork.Repository<Expense>()
                 .FindAsync(e => e.LabID == request.LabID && !e.IsDeleted);
 
+            var categories = (await _unitOfWork.Repository<ExpenseCategory>()
+                .FindAsync(c => c.LabID == request.LabID))
+                .ToDictionary(c => c.ExpenseCategoryID, c => c.Name);
+            var suppliers = (await _unitOfWork.Repository<Supplier>()
+                .FindAsync(s => s.LabID == request.LabID))
+                .ToDictionary(s => s.SupplierID, s => s.SupplierName);
+
             var items = expenses
                 .Where(e => !request.CategoryID.HasValue || e.ExpenseCategoryID == request.CategoryID.Value)
                 .Where(e => string.IsNullOrWhiteSpace(request.SearchTerm) ||
-                    e.Reference!.ToLowerInvariant().Contains(request.SearchTerm.ToLowerInvariant()))
+                    (e.Reference ?? string.Empty).ToLowerInvariant().Contains(request.SearchTerm.ToLowerInvariant()))
                 .OrderByDescending(e => e.ExpenseDate)
                 .Select(e => new ExpenseDto
                 {
@@ -44,9 +51,10 @@ namespace Application.Features.Expenses.Queries
                     Reference = e.Reference ?? "",
                     Amount = e.Amount,
                     Date = e.ExpenseDate.ToString("yyyy-MM-dd"),
-                    CategoryName = e.ExpenseCategory?.Name ?? "",
+                    CategoryName = categories.TryGetValue(e.ExpenseCategoryID, out var categoryName) ? categoryName : "",
                     Status = e.Status.ToString(),
-                    SupplierName = e.Supplier?.SupplierName ?? "",
+                    SupplierName = e.SupplierID.HasValue &&
+                        suppliers.TryGetValue(e.SupplierID.Value, out var supplierName) ? supplierName : "",
                 })
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)

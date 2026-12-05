@@ -19,6 +19,7 @@ namespace Application.DTOs
         public DateTime CreatedAt { get; set; }
         public int? LinkedEntityID { get; set; }
         public string? LinkedEntityType { get; set; }
+        public decimal MonthlySalary { get; set; }
     }
 
     /// <summary>Role row, including the permission keys assigned to it.</summary>

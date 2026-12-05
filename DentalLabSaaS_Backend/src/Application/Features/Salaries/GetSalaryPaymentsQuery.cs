@@ -1,6 +1,8 @@
+using Application.Common.Services;
 using Application.DTOs;
 using Application.Features.Salaries.Queries;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using MediatR;
 using System;
@@ -18,7 +20,8 @@ namespace Application.Features.Salaries.Queries
         int? PeriodMonth = null,
         string? SearchTerm = null,
         int Page = 1,
-        int PageSize = 25)
+        int PageSize = 25,
+        string? Status = null)
         : IRequest<IEnumerable<SalaryPaymentDto>>;
 
     public class GetSalaryPaymentsQueryHandler : IRequestHandler<GetSalaryPaymentsQuery, IEnumerable<SalaryPaymentDto>>
@@ -35,6 +38,9 @@ namespace Application.Features.Salaries.Queries
             var salaries = await _unitOfWork.Repository<SalaryPayment>()
                 .FindAsync(e => e.LabID == request.LabID && !e.IsDeleted);
 
+            var technicianNames = await EmployeeNameResolver.GetTechnicianNamesAsync(_unitOfWork, request.LabID);
+            var userNames = await EmployeeNameResolver.GetUserNamesAsync(_unitOfWork, request.LabID);
+
             var query = salaries.AsQueryable();
 
             if (request.EmployeeID.HasValue)
@@ -46,14 +52,25 @@ namespace Application.Features.Salaries.Queries
             if (request.PeriodMonth.HasValue)
                 query = query.Where(e => e.PeriodMonth == request.PeriodMonth.Value);
 
+            if (!string.IsNullOrWhiteSpace(request.Status) &&
+                Enum.TryParse<SalaryPaymentStatus>(request.Status, true, out var status))
+                query = query.Where(e => e.Status == status);
+
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
-                query = query.Where(e => e.Notes!.ToLowerInvariant().Contains(request.SearchTerm.ToLowerInvariant()));
+                query = query.Where(e => (e.Notes ?? string.Empty).ToLowerInvariant().Contains(request.SearchTerm.ToLowerInvariant()));
 
             var items = query
                 .OrderByDescending(e => e.PaymentDate)
+                .AsEnumerable()
                 .Select(e => new SalaryPaymentDto
                 {
                     SalaryPaymentID = e.SalaryPaymentID,
+                    SalaryNumber = e.SalaryNumber,
+                    EmployeeID = e.EmployeeID,
+                    EmployeeType = e.EmployeeType.ToString(),
+                    EmployeeName = e.EmployeeType == EmployeeType.Technician
+                        ? (technicianNames.TryGetValue(e.EmployeeID, out var technicianName) ? technicianName : string.Empty)
+                        : (userNames.TryGetValue(e.EmployeeID, out var userName) ? userName : string.Empty),
                     PaymentType = e.PaymentType.ToString(),
                     PeriodYear = e.PeriodYear,
                     PeriodMonth = e.PeriodMonth,

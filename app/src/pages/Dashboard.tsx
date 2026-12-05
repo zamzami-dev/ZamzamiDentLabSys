@@ -4,7 +4,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { reportsService } from '@/api/services';
+import { reportsService, balancesService } from '@/api/services';
 import { mapDashboardStats, mapStatusBreakdown, mapMonthlyRevenue, mapRecentActivity } from '@/api/mappers';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import {
@@ -16,6 +16,7 @@ import {
   FileText,
   DollarSign,
   Package,
+  Banknote,
 } from 'lucide-react';
 import {
   BarChart,
@@ -49,6 +50,11 @@ export default function Dashboard() {
   const to = new Date(now.getFullYear(), 11, 31).toISOString();
   const { data: revenue } = useAsyncData(
     async () => await reportsService.revenue(labId, from, to, 'month'),
+    [labId],
+  );
+
+  const { data: balances } = useAsyncData(
+    async () => await balancesService.summary(labId),
     [labId],
   );
 
@@ -107,6 +113,37 @@ export default function Dashboard() {
           );
         })}
       </div>
+
+      {/* Financial KPIs */}
+      {balances && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { key: 'receivables', value: balances.totalReceivables, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+            { key: 'payables', value: balances.totalPayables, icon: FileText, color: 'text-rose-500', bg: 'bg-rose-500/10' },
+            { key: 'cashOnHand', value: balances.totalCashOnHand, icon: Banknote, color: 'text-blue-500', bg: 'bg-blue-500/10' },
+            { key: 'custodyOutstanding', value: balances.totalCustodyOutstanding, icon: Briefcase, color: 'text-amber-500', bg: 'bg-amber-500/10' },
+          ].map((stat) => {
+            const Icon = stat.icon;
+            return (
+              <Card key={stat.key} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <div className={cn('flex items-start gap-3', isRTL ? 'flex-row-reverse' : '')}>
+                    <div className={cn('p-2 rounded-lg', stat.bg)}>
+                      <Icon className={cn('w-5 h-5', stat.color)} />
+                    </div>
+                    <div className={isRTL ? 'text-right' : ''}>
+                      <p className="text-2xl font-bold">${stat.value.toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t(`dashboard.financial.${stat.key}`)}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
 
       {/* Charts Row 1 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

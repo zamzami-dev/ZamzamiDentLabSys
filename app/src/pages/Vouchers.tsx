@@ -1,146 +1,198 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Button, message } from 'antd';
-import { vouchersService } from '../api/services';
-import type { VoucherDto, PaginatedList } from '../api/types';
+import { Button } from '@/components/ui/button';
+import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { vouchersService, cashService } from '@/api/services';
+import { getErrorMessage } from '@/api/client';
+import { useAuth } from '@/auth/AuthContext';
+import type { VoucherDto, CashAccountDto } from '@/api/types';
 
-const VouchersPage: React.FC = () => {
+export default function Vouchers() {
   const { t } = useTranslation();
-  const [vouchers, setVouchers] = useState<VoucherDto[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [filters, setFilters] = useState<{ type?: string; status?: string; search?: string }>({});
+  const { user } = useAuth();
+  const labId = user?.labID ?? 1;
 
-  const loadVouchers = async () => {
+  const [items, setItems] = useState<VoucherDto[]>([]);
+  const [accounts, setAccounts] = useState<CashAccountDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [typeFilter, setTypeFilter] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const load = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const response = await vouchersService.list(1, { page, pageSize, ...filters });
-      setVouchers(response.items);
-      setPage(response.page);
-      setPageSize(response.pageSize);
-    } catch (error) {
-      message.error(t('errors.loadFailed'));
+      const [list, accs] = await Promise.all([
+        vouchersService.list(labId, { type: typeFilter || undefined, pageSize: 100 }),
+        cashService.accounts(labId, true),
+      ]);
+      setItems(Array.isArray(list) ? list : []);
+      setAccounts(Array.isArray(accs) ? accs : []);
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
-  const handlePost = async (id: number) => {
-    try {
-      await vouchersService.post(id);
-      message.success(t('vouchers.postSuccess'));
-      loadVouchers();
-    } catch (error) {
-      message.error(t('errors.operationFailed'));
-    }
-  };
-
-  const handleCancel = async (id: number) => {
-    try {
-      await vouchersService.cancel(id);
-      message.success(t('vouchers.cancelSuccess'));
-      loadVouchers();
-    } catch (error) {
-      message.error(t('errors.operationFailed'));
-    }
-  };
-
   useEffect(() => {
-    loadVouchers();
-  }, [page, pageSize, filters]);
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [labId, typeFilter]);
+
+  const accountOptions = useMemo(
+    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${a.type})` })),
+    [accounts],
+  );
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  const fields: FieldDef[] = [
+    {
+      name: 'type',
+      label: t('common.type'),
+      type: 'select',
+      required: true,
+      options: [
+        { value: 'Receipt', label: t('vouchers.receipt') },
+        { value: 'Payment', label: t('vouchers.payment') },
+      ],
+    },
+    { name: 'amount', label: t('common.amount'), type: 'number', required: true, min: 0.01, step: '0.01' },
+    {
+      name: 'cashAccountID',
+      label: t('cash.account'),
+      type: 'select',
+      required: true,
+      options: accountOptions,
+    },
+    { name: 'voucherDate', label: t('common.date'), type: 'date', required: true },
+    { name: 'partyName', label: t('vouchers.partyName') },
+    { name: 'reference', label: t('common.reference') },
+    { name: 'description', label: t('common.description'), type: 'textarea' },
+  ];
+
+  const handleCreate = async (values: Record<string, unknown>) => {
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      await vouchersService.create({
+        labID: labId,
+        type: String(values.type),
+        amount: Number(values.amount),
+        cashAccountID: Number(values.cashAccountID),
+        voucherDate: String(values.voucherDate || today),
+        partyName: values.partyName ? String(values.partyName) : undefined,
+        reference: values.reference ? String(values.reference) : undefined,
+        description: values.description ? String(values.description) : undefined,
+      });
+      setDialogOpen(false);
+      await load();
+    } catch (err) {
+      setFormError(getErrorMessage(err));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const runAction = async (action: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await action();
+      await load();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    }
+  };
 
   return (
-    <div className="page-wrapper">
-      <div className="page-title">
-        <h1>{t('vouchers.title')}</h1>
-        <Button
-          type="primary"
-          style={{ marginBottom: 16 }}
-          onClick={loadVouchers}
-          disabled={loading}
-        >
-          {loading ? t('common.loading') : t('vouchers.reload')}
-        </Button>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">{t('nav.vouchers')}</h1>
+        <div className="flex items-center gap-2">
+          <select
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+          >
+            <option value="">{t('common.type')}: {t('common.all')}</option>
+            <option value="Receipt">{t('vouchers.receipt')}</option>
+            <option value="Payment">{t('vouchers.payment')}</option>
+          </select>
+          <Button onClick={() => setDialogOpen(true)}>{t('common.add')}</Button>
+        </div>
       </div>
 
-      {loading ? (
-        <div>{t('common.loadingData')}</div>
-      ) : (
-        <div className="ant-table-wrapper">
-          <Table
-            dataSource={vouchers}
-            columns={[
-              {
-                title: t('voucher.voucherID'),
-                dataIndex: 'voucherID',
-                key: 'voucherID',
-              },
-              {
-                title: t('voucher.type'),
-                dataIndex: 'type',
-                key: 'type',
-              },
-              {
-                title: t('voucher.amount'),
-                dataIndex: 'amount',
-                key: 'amount',
-              },
-              {
-                title: t('voucher.reference'),
-                dataIndex: 'reference',
-                key: 'reference',
-              },
-              {
-                title: t('voucher.status'),
-                dataIndex: 'status',
-                key: 'status',
-              },
-              {
-                title: t('voucher.voucherDate'),
-                dataIndex: 'voucherDate',
-                key: 'voucherDate',
-              },
-              {
-                title: t('common.actions'),
-                render: (text: any, record: VoucherDto) => (
-                  <React.Fragment>
-                    {record.Status !== 'Posted' && (
-                      <Button
-                        size="small"
-                        primary
-                        onClick={() => handlePost(record.VoucherID)}
-                      >
-                        {t('vouchers.post')}
-                      </Button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      {actionError && <p className="text-sm text-destructive">{actionError}</p>}
+
+      <div className="rounded-lg border bg-card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="border-b bg-muted/50">
+            <tr>
+              <th className="p-3 text-start">{t('vouchers.number')}</th>
+              <th className="p-3 text-start">{t('common.type')}</th>
+              <th className="p-3 text-start">{t('common.amount')}</th>
+              <th className="p-3 text-start">{t('cash.account')}</th>
+              <th className="p-3 text-start">{t('vouchers.partyName')}</th>
+              <th className="p-3 text-start">{t('common.date')}</th>
+              <th className="p-3 text-start">{t('common.status')}</th>
+              <th className="p-3 text-start">{t('common.actions')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr><td className="p-4" colSpan={8}>{t('common.loading')}</td></tr>
+            ) : items.length === 0 ? (
+              <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
+            ) : items.map((v) => (
+              <tr key={v.voucherID} className="border-b last:border-0">
+                <td className="p-3 font-mono">{v.voucherNumber}</td>
+                <td className="p-3">{v.type === 'Receipt' ? t('vouchers.receipt') : t('vouchers.payment')}</td>
+                <td className="p-3">{v.amount}</td>
+                <td className="p-3">{v.cashAccountName}</td>
+                <td className="p-3">{v.partyName || '-'}</td>
+                <td className="p-3">{v.voucherDate}</td>
+                <td className="p-3">{v.status}</td>
+                <td className="p-3">
+                  <div className="flex flex-wrap gap-2">
+                    {v.status === 'Draft' && (
+                      <>
+                        <Button size="sm" onClick={() => void runAction(() => vouchersService.post(v.voucherID))}>
+                          {t('vouchers.post')}
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={() => void runAction(() => vouchersService.delete(v.voucherID))}>
+                          {t('common.delete')}
+                        </Button>
+                      </>
                     )}
-                    {record.Status !== 'Cancelled' && (
-                      <Button
-                        size="small"
-                        danger
-                        onClick={() => handleCancel(record.VoucherID)}
-                      >
+                    {v.status === 'Posted' && (
+                      <Button size="sm" variant="outline" onClick={() => void runAction(() => vouchersService.cancel(v.voucherID))}>
                         {t('vouchers.cancel')}
                       </Button>
                     )}
-                    <Button
-                      size="small"
-                      default
-                      onClick={() => window.alert(t('common.viewDetail'))}
-                    >
-                      {t('common.view')}
-                    </Button>
-                  </React.Fragment>
-                ),
-              },
-            ]}
-            pagination={false}
-            loading={loading}
-          />
-        </div>
-      )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <EntityFormDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        title={t('vouchers.newVoucher')}
+        fields={fields}
+        initialValues={{ type: 'Payment', voucherDate: today }}
+        onSubmit={handleCreate}
+        submitting={submitting}
+        error={formError}
+      />
     </div>
   );
-};
-
-export default VouchersPage;
+}

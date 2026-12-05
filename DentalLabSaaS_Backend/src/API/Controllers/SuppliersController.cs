@@ -68,5 +68,13 @@ namespace API.Controllers
         {
             return Ok(await _mediator.Send(new DeleteSupplierCommand(id)));
         }
+
+        [HttpGet("{id}/statement")]
+        [Permission("suppliers.view")]
+        [ProducesResponseType(typeof(SupplierStatementDto), 200)]
+        public async Task<ActionResult<SupplierStatementDto>> GetStatement(int id)
+        {
+            return Ok(await _mediator.Send(new GetSupplierStatementQuery(id)));
+        }
     }
 }

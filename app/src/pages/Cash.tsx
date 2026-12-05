@@ -4,14 +4,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
-import { Plus, Search, ArrowLeftRight, Banknote } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { cashService } from '@/api/services';
-import type { CashAccountDto, CashTransactionDto, CashSummaryDto, UpdateCashAccountCommandData } from '@/api/types';
-import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
-import { LoadingState, ErrorState } from '@/components/common/AsyncState';
+import type { CashAccountDto, CashTransactionDto, CashSummaryDto } from '@/api/types';
+import { ErrorState } from '@/components/common/AsyncState';
 import { getErrorMessage } from '@/api/client';
 
 export default function Cash() {
@@ -43,11 +40,6 @@ export default function Cash() {
   const totalCash = summaryData?.totalCash ?? 0;
   const totalBank = summaryData?.totalBank ?? 0;
   const total = summaryData?.total ?? 0;
-
-  const accountOptions = accountsData?.map((a) => ({
-    value: a.cashAccountID,
-    label: t('cash.accountTypes.' + a.type.toLowerCase()) + ' - ' + a.name,
-  })) ?? [];
 
   // --- RTL class ---
   const rtlClass = isRTL ? 'rtl' : '';
@@ -113,14 +105,14 @@ export default function Cash() {
             <Card>
               <CardContent>
                 <Table>
-                  <TableHead>
+                  <TableHeader>
                     <TableRow>
-                      <TableHeader>{t('cash.accountName')}</TableHeader>
-                      <TableHeader>{t('cash.accountType')}</TableHeader>
-                      <TableHeader>{t('cash.currentBalance')}</TableHeader>
-                      <TableHeader>{t('common.actions')}</TableHeader>
+                      <TableHead>{t('cash.accountName')}</TableHead>
+                      <TableHead>{t('cash.accountType')}</TableHead>
+                      <TableHead>{t('cash.currentBalance')}</TableHead>
+                      <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
-                  </TableHead>
+                  </TableHeader>
                   <TableBody>
                     {accountsData!.map((account) => (
                       <TableRow key={account.cashAccountID}>
@@ -128,7 +120,7 @@ export default function Cash() {
                         <TableCell>{t('cash.accountTypes.' + account.type.toLowerCase())}</TableCell>
                         <TableCell>{account.currentBalance}</TableCell>
                         <TableCell>
-                          <Button variant="link" size="small">
+                          <Button variant="link" size="sm">
                             {t('common.edit')}
                           </Button>
                         </TableCell>

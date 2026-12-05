@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261204231515_Phase3features")]
-    partial class Phase3features
+    [Migration("20261204234327_Phase3_Expenses_Salaries_Vouchers")]
+    partial class Phase3_Expenses_Salaries_Vouchers
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -584,9 +584,6 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("nvarchar(10)");
 
-                    b.Property<int?>("ExpenseID")
-                        .HasColumnType("int");
-
                     b.Property<int>("LabID")
                         .HasColumnType("int");
 
@@ -624,8 +621,6 @@ namespace Infrastructure.Migrations
                     b.HasKey("CashTransactionID");
 
                     b.HasIndex("CreatedByUserID");
-
-                    b.HasIndex("ExpenseID");
 
                     b.HasIndex("CashAccountID", "TransactionDate");
 
@@ -724,22 +719,14 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("CashAccountID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashAccountID1")
+                    b.Property<int>("CashAccountID")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("CashAccountIDNavigation")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("CashTransactionID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashTransactionID1")
+                    b.Property<int?>("CashTransactionID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -779,9 +766,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("CustodyID");
 
-                    b.HasIndex("CashAccountID1");
+                    b.HasIndex("CashAccountID");
 
-                    b.HasIndex("CashTransactionID1");
+                    b.HasIndex("CashTransactionID");
 
                     b.HasIndex("LabID", "CustodyDate");
 
@@ -804,19 +791,14 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("CashAccountID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                    b.Property<int?>("CashAccountID")
+                        .HasColumnType("int");
 
                     b.Property<decimal?>("CashAccountIDNavigation")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("CashTransactionID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashTransactionID1")
+                    b.Property<int?>("CashTransactionID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -845,7 +827,7 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("SettlementID");
 
-                    b.HasIndex("CashTransactionID1");
+                    b.HasIndex("CashTransactionID");
 
                     b.HasIndex("ExpenseCategoryID");
 
@@ -954,21 +936,13 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("CashAccountID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashAccountID1")
+                    b.Property<int>("CashAccountID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("CustodyID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CustodyID1")
+                    b.Property<int?>("CustodyID")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -1007,9 +981,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("ExpenseID");
 
-                    b.HasIndex("CashAccountID1");
+                    b.HasIndex("CashAccountID");
 
-                    b.HasIndex("CustodyID1");
+                    b.HasIndex("CustodyID");
 
                     b.HasIndex("ExpenseCategoryID");
 
@@ -1874,22 +1848,14 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("CashAccountID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashAccountID1")
+                    b.Property<int>("CashAccountID")
                         .HasColumnType("int");
 
                     b.Property<decimal?>("CashAccountIDNavigation")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal?>("CashTransactionID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashTransactionID1")
+                    b.Property<int?>("CashTransactionID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -1921,9 +1887,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("PurchasePaymentID");
 
-                    b.HasIndex("CashAccountID1");
+                    b.HasIndex("CashAccountID");
 
-                    b.HasIndex("CashTransactionID1");
+                    b.HasIndex("CashTransactionID");
 
                     b.HasIndex("LabID", "PurchaseID");
 
@@ -2055,18 +2021,10 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("CashAccountID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashAccountID1")
+                    b.Property<int>("CashAccountID")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("CashTransactionID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashTransactionID1")
+                    b.Property<int?>("CashTransactionID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2117,9 +2075,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("SalaryPaymentID");
 
-                    b.HasIndex("CashAccountID1");
+                    b.HasIndex("CashAccountID");
 
-                    b.HasIndex("CashTransactionID1");
+                    b.HasIndex("CashTransactionID");
 
                     b.HasIndex("LabID", "PeriodYear", "PeriodMonth");
 
@@ -2418,18 +2376,10 @@ namespace Infrastructure.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<decimal>("CashAccountID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashAccountID1")
+                    b.Property<int>("CashAccountID")
                         .HasColumnType("int");
 
-                    b.Property<decimal?>("CashTransactionID")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int?>("CashTransactionID1")
+                    b.Property<int?>("CashTransactionID")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedAt")
@@ -2470,9 +2420,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("VoucherID");
 
-                    b.HasIndex("CashAccountID1");
+                    b.HasIndex("CashAccountID");
 
-                    b.HasIndex("CashTransactionID1");
+                    b.HasIndex("CashTransactionID");
 
                     b.HasIndex("LabID", "VoucherDate");
 
@@ -2862,10 +2812,6 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CreatedByUserID")
                         .OnDelete(DeleteBehavior.SetNull);
 
-                    b.HasOne("Domain.Entities.Expense", null)
-                        .WithMany("CashTransactions")
-                        .HasForeignKey("ExpenseID");
-
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
                         .HasForeignKey("LabID")
@@ -2894,11 +2840,13 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.CashAccount", "CashAccount")
                         .WithMany()
-                        .HasForeignKey("CashAccountID1");
+                        .HasForeignKey("CashAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Domain.Entities.CashTransaction", "CashTransaction")
                         .WithMany()
-                        .HasForeignKey("CashTransactionID1");
+                        .HasForeignKey("CashTransactionID");
 
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
@@ -2917,7 +2865,7 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.CashTransaction", "CashTransaction")
                         .WithMany()
-                        .HasForeignKey("CashTransactionID1");
+                        .HasForeignKey("CashTransactionID");
 
                     b.HasOne("Domain.Entities.Custody", "Custody")
                         .WithMany("Settlements")
@@ -2957,11 +2905,13 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.CashAccount", "CashAccount")
                         .WithMany()
-                        .HasForeignKey("CashAccountID1");
+                        .HasForeignKey("CashAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Domain.Entities.Custody", "Custody")
                         .WithMany()
-                        .HasForeignKey("CustodyID1");
+                        .HasForeignKey("CustodyID");
 
                     b.HasOne("Domain.Entities.ExpenseCategory", "ExpenseCategory")
                         .WithMany("Expenses")
@@ -3269,11 +3219,13 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.CashAccount", "CashAccount")
                         .WithMany()
-                        .HasForeignKey("CashAccountID1");
+                        .HasForeignKey("CashAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Domain.Entities.CashTransaction", "CashTransaction")
                         .WithMany()
-                        .HasForeignKey("CashTransactionID1");
+                        .HasForeignKey("CashTransactionID");
 
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
@@ -3324,11 +3276,13 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.CashAccount", "CashAccount")
                         .WithMany()
-                        .HasForeignKey("CashAccountID1");
+                        .HasForeignKey("CashAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Domain.Entities.CashTransaction", "CashTransaction")
                         .WithMany()
-                        .HasForeignKey("CashTransactionID1");
+                        .HasForeignKey("CashTransactionID");
 
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
@@ -3403,11 +3357,13 @@ namespace Infrastructure.Migrations
                 {
                     b.HasOne("Domain.Entities.CashAccount", "CashAccount")
                         .WithMany()
-                        .HasForeignKey("CashAccountID1");
+                        .HasForeignKey("CashAccountID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Domain.Entities.CashTransaction", "CashTransaction")
                         .WithMany()
-                        .HasForeignKey("CashTransactionID1");
+                        .HasForeignKey("CashTransactionID");
 
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
@@ -3548,11 +3504,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Dentist", b =>
                 {
                     b.Navigation("Cases");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Expense", b =>
-                {
-                    b.Navigation("CashTransactions");
                 });
 
             modelBuilder.Entity("Domain.Entities.ExpenseCategory", b =>

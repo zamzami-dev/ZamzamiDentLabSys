@@ -95,20 +95,4 @@ namespace Application.DTOs
         public decimal UnitCost { get; set; }
         public decimal LineTotal { get; set; }
     }
-
-    public class CreatePurchaseCommand
-    {
-        public int SupplierID { get; set; }
-        public string? InvoiceNumber { get; set; }
-        public decimal TaxAmount { get; set; } = 0;
-        public string? Notes { get; set; }
-        public List<CreatePurchaseItemCommand> Items { get; set; } = new();
-    }
-
-    public class CreatePurchaseItemCommand
-    {
-        public int MaterialID { get; set; }
-        public decimal Qty { get; set; }
-        public decimal UnitCost { get; set; }
-    }
 }

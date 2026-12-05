@@ -15,8 +15,8 @@ namespace Domain.Entities
         public int ExpenseCategoryID { get; set; }
         public int? SupplierID { get; set; }
         public decimal Amount { get; set; }
-        public decimal CashAccountID { get; set; }
-        public decimal CustodyID { get; set; }
+        public int CashAccountID { get; set; }
+        public int? CustodyID { get; set; }
         public DateTime ExpenseDate { get; set; } = DateTime.UtcNow;
         public string? Reference { get; set; }
         public string? Notes { get; set; }
@@ -30,6 +30,5 @@ namespace Domain.Entities
         public Supplier? Supplier { get; set; }
         public CashAccount? CashAccount { get; set; }
         public Custody? Custody { get; set; }
-        public ICollection<CashTransaction> CashTransactions { get; set; } = new List<CashTransaction>();
     }
 }

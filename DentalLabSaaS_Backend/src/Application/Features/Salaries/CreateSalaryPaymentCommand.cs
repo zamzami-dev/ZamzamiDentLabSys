@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Services;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
@@ -14,6 +15,7 @@ namespace Application.Features.Salaries.Commands
     {
         public int LabID { get; set; }
         public int EmployeeID { get; set; }
+        public EmployeeType EmployeeType { get; set; } = EmployeeType.Technician;
         public SalaryPaymentType PaymentType { get; set; } = SalaryPaymentType.BaseSalary;
         public int PeriodYear { get; set; }
         public int PeriodMonth { get; set; }
@@ -22,7 +24,7 @@ namespace Application.Features.Salaries.Commands
         public decimal Deductions { get; set; }
         public decimal NetAmount { get; set; }
         public DateTime PaymentDate { get; set; } = DateTime.UtcNow;
-        public decimal CashAccountID { get; set; }
+        public int CashAccountID { get; set; }
         public string? Notes { get; set; }
     }
 
@@ -44,10 +46,30 @@ namespace Application.Features.Salaries.Commands
             var lab = await _unitOfWork.Repository<Lab>().GetByIdAsync(data.LabID);
             if (lab == null) throw new NotFoundException(nameof(Lab), data.LabID);
 
+            if (data.NetAmount <= 0)
+                throw new ValidationException(new[] { "Net salary amount must be greater than zero." });
+
+            var duplicate = await _unitOfWork.Repository<SalaryPayment>().ExistsAsync(s =>
+                s.LabID == data.LabID &&
+                s.EmployeeID == data.EmployeeID &&
+                s.EmployeeType == data.EmployeeType &&
+                s.PeriodYear == data.PeriodYear &&
+                s.PeriodMonth == data.PeriodMonth &&
+                s.PaymentType == data.PaymentType &&
+                s.Status != SalaryPaymentStatus.Cancelled);
+            if (duplicate)
+                throw new ValidationException(new[] { "A salary payment already exists for this employee, period and type." });
+
             var salaryPayment = new SalaryPayment
             {
                 LabID = data.LabID,
+                SalaryNumber = await DocumentNumberGenerator.NextAsync(
+                    _unitOfWork, data.LabID,
+                    $"Salary-{data.PeriodMonth:00}",
+                    $"SAL-{data.PeriodYear}-{data.PeriodMonth:00}",
+                    data.PeriodYear),
                 EmployeeID = data.EmployeeID,
+                EmployeeType = data.EmployeeType,
                 PaymentType = data.PaymentType,
                 PeriodYear = data.PeriodYear,
                 PeriodMonth = data.PeriodMonth,
@@ -63,32 +85,6 @@ namespace Application.Features.Salaries.Commands
 
             await _unitOfWork.Repository<SalaryPayment>().AddAsync(salaryPayment);
             await _unitOfWork.SaveChangesAsync();
-
-            // Create corresponding cash transaction
-            var cashAccount = await _unitOfWork.Repository<CashAccount>().GetByIdAsync((int)data.CashAccountID);
-            if (cashAccount != null)
-            {
-                var transaction = new CashTransaction
-                {
-                    LabID = data.LabID,
-                    CashAccountID = (int)data.CashAccountID,
-                    TransactionDate = data.PaymentDate,
-                    Direction = CashDirection.Out,
-                    Amount = data.NetAmount,
-                    Category = CashTransactionCategory.Salary,
-                    PartyType = PartyType.Employee,
-                    PartyID = data.EmployeeID,
-                    PartyName = $"Employee {data.EmployeeID}",
-                    Reference = $"Salary {data.PeriodYear}/{data.PeriodMonth:D2}",
-                    Description = "Salary payment",
-                    SourceType = "SalaryPayment",
-                    SourceID = salaryPayment.SalaryPaymentID,
-                    CreatedByUserID = 1 // TODO: Get from current user
-                };
-
-                await _unitOfWork.Repository<CashTransaction>().AddAsync(transaction);
-                await _unitOfWork.SaveChangesAsync();
-            }
 
             return salaryPayment.SalaryPaymentID;
         }

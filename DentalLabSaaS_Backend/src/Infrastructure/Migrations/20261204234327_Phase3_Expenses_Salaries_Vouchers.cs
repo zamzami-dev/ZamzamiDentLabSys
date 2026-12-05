@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -6,17 +6,11 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class Phase3features : Migration
+    public partial class Phase3_Expenses_Salaries_Vouchers : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
-                name: "ExpenseID",
-                table: "CashTransactions",
-                type: "int",
-                nullable: true);
-
             migrationBuilder.CreateTable(
                 name: "Custodies",
                 columns: table => new
@@ -29,15 +23,13 @@ namespace Infrastructure.Migrations
                     Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     Purpose = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
-                    CashAccountID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CashTransactionID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    CashAccountID = table.Column<int>(type: "int", nullable: false),
+                    CashTransactionID = table.Column<int>(type: "int", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CustodyDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CashAccountIDNavigation = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
-                    CashAccountID1 = table.Column<int>(type: "int", nullable: true),
-                    CashTransactionID1 = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -45,13 +37,14 @@ namespace Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Custodies", x => x.CustodyID);
                     table.ForeignKey(
-                        name: "FK_Custodies_CashAccounts_CashAccountID1",
-                        column: x => x.CashAccountID1,
+                        name: "FK_Custodies_CashAccounts_CashAccountID",
+                        column: x => x.CashAccountID,
                         principalTable: "CashAccounts",
-                        principalColumn: "CashAccountID");
+                        principalColumn: "CashAccountID",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Custodies_CashTransactions_CashTransactionID1",
-                        column: x => x.CashTransactionID1,
+                        name: "FK_Custodies_CashTransactions_CashTransactionID",
+                        column: x => x.CashTransactionID,
                         principalTable: "CashTransactions",
                         principalColumn: "CashTransactionID");
                     table.ForeignKey(
@@ -59,7 +52,7 @@ namespace Infrastructure.Migrations
                         column: x => x.LabID,
                         principalTable: "Labs",
                         principalColumn: "LabID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -86,7 +79,7 @@ namespace Infrastructure.Migrations
                         column: x => x.LabID,
                         principalTable: "Labs",
                         principalColumn: "LabID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -100,14 +93,12 @@ namespace Infrastructure.Migrations
                     Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     Method = table.Column<int>(type: "int", nullable: false),
                     Reference = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CashAccountID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CashTransactionID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    CashAccountID = table.Column<int>(type: "int", nullable: false),
+                    CashTransactionID = table.Column<int>(type: "int", nullable: true),
                     PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     CashAccountIDNavigation = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
-                    CashAccountID1 = table.Column<int>(type: "int", nullable: true),
-                    CashTransactionID1 = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -115,13 +106,14 @@ namespace Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_PurchasePayments", x => x.PurchasePaymentID);
                     table.ForeignKey(
-                        name: "FK_PurchasePayments_CashAccounts_CashAccountID1",
-                        column: x => x.CashAccountID1,
+                        name: "FK_PurchasePayments_CashAccounts_CashAccountID",
+                        column: x => x.CashAccountID,
                         principalTable: "CashAccounts",
-                        principalColumn: "CashAccountID");
+                        principalColumn: "CashAccountID",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_PurchasePayments_CashTransactions_CashTransactionID1",
-                        column: x => x.CashTransactionID1,
+                        name: "FK_PurchasePayments_CashTransactions_CashTransactionID",
+                        column: x => x.CashTransactionID,
                         principalTable: "CashTransactions",
                         principalColumn: "CashTransactionID");
                     table.ForeignKey(
@@ -129,7 +121,7 @@ namespace Infrastructure.Migrations
                         column: x => x.LabID,
                         principalTable: "Labs",
                         principalColumn: "LabID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -149,13 +141,11 @@ namespace Infrastructure.Migrations
                     NetAmount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     PaymentDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CashAccountID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CashTransactionID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    CashAccountID = table.Column<int>(type: "int", nullable: false),
+                    CashTransactionID = table.Column<int>(type: "int", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CashAccountID1 = table.Column<int>(type: "int", nullable: true),
-                    CashTransactionID1 = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -163,13 +153,14 @@ namespace Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_SalaryPayments", x => x.SalaryPaymentID);
                     table.ForeignKey(
-                        name: "FK_SalaryPayments_CashAccounts_CashAccountID1",
-                        column: x => x.CashAccountID1,
+                        name: "FK_SalaryPayments_CashAccounts_CashAccountID",
+                        column: x => x.CashAccountID,
                         principalTable: "CashAccounts",
-                        principalColumn: "CashAccountID");
+                        principalColumn: "CashAccountID",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_SalaryPayments_CashTransactions_CashTransactionID1",
-                        column: x => x.CashTransactionID1,
+                        name: "FK_SalaryPayments_CashTransactions_CashTransactionID",
+                        column: x => x.CashTransactionID,
                         principalTable: "CashTransactions",
                         principalColumn: "CashTransactionID");
                     table.ForeignKey(
@@ -177,7 +168,7 @@ namespace Infrastructure.Migrations
                         column: x => x.LabID,
                         principalTable: "Labs",
                         principalColumn: "LabID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -192,14 +183,12 @@ namespace Infrastructure.Migrations
                     Reference = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    CashAccountID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CashTransactionID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    CashAccountID = table.Column<int>(type: "int", nullable: false),
+                    CashTransactionID = table.Column<int>(type: "int", nullable: true),
                     VoucherDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CashAccountID1 = table.Column<int>(type: "int", nullable: true),
-                    CashTransactionID1 = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -207,13 +196,14 @@ namespace Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Vouchers", x => x.VoucherID);
                     table.ForeignKey(
-                        name: "FK_Vouchers_CashAccounts_CashAccountID1",
-                        column: x => x.CashAccountID1,
+                        name: "FK_Vouchers_CashAccounts_CashAccountID",
+                        column: x => x.CashAccountID,
                         principalTable: "CashAccounts",
-                        principalColumn: "CashAccountID");
+                        principalColumn: "CashAccountID",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Vouchers_CashTransactions_CashTransactionID1",
-                        column: x => x.CashTransactionID1,
+                        name: "FK_Vouchers_CashTransactions_CashTransactionID",
+                        column: x => x.CashTransactionID,
                         principalTable: "CashTransactions",
                         principalColumn: "CashTransactionID");
                     table.ForeignKey(
@@ -221,7 +211,7 @@ namespace Infrastructure.Migrations
                         column: x => x.LabID,
                         principalTable: "Labs",
                         principalColumn: "LabID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateTable(
@@ -235,13 +225,12 @@ namespace Infrastructure.Migrations
                     AmountSpent = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     AmountReturned = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     ExpenseCategoryID = table.Column<int>(type: "int", nullable: true),
-                    CashAccountID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
-                    CashTransactionID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
+                    CashAccountID = table.Column<int>(type: "int", nullable: true),
+                    CashTransactionID = table.Column<int>(type: "int", nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     SettlementDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CashAccountIDNavigation = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
-                    CashTransactionID1 = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -249,8 +238,8 @@ namespace Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_CustodySettlements", x => x.SettlementID);
                     table.ForeignKey(
-                        name: "FK_CustodySettlements_CashTransactions_CashTransactionID1",
-                        column: x => x.CashTransactionID1,
+                        name: "FK_CustodySettlements_CashTransactions_CashTransactionID",
+                        column: x => x.CashTransactionID,
                         principalTable: "CashTransactions",
                         principalColumn: "CashTransactionID");
                     table.ForeignKey(
@@ -276,16 +265,14 @@ namespace Infrastructure.Migrations
                     ExpenseCategoryID = table.Column<int>(type: "int", nullable: false),
                     SupplierID = table.Column<int>(type: "int", nullable: true),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CashAccountID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    CustodyID = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
+                    CashAccountID = table.Column<int>(type: "int", nullable: false),
+                    CustodyID = table.Column<int>(type: "int", nullable: true),
                     ExpenseDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Reference = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
                     Notes = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Status = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    CashAccountID1 = table.Column<int>(type: "int", nullable: true),
-                    CustodyID1 = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -293,13 +280,14 @@ namespace Infrastructure.Migrations
                 {
                     table.PrimaryKey("PK_Expenses", x => x.ExpenseID);
                     table.ForeignKey(
-                        name: "FK_Expenses_CashAccounts_CashAccountID1",
-                        column: x => x.CashAccountID1,
+                        name: "FK_Expenses_CashAccounts_CashAccountID",
+                        column: x => x.CashAccountID,
                         principalTable: "CashAccounts",
-                        principalColumn: "CashAccountID");
+                        principalColumn: "CashAccountID",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Expenses_Custodies_CustodyID1",
-                        column: x => x.CustodyID1,
+                        name: "FK_Expenses_Custodies_CustodyID",
+                        column: x => x.CustodyID,
                         principalTable: "Custodies",
                         principalColumn: "CustodyID");
                     table.ForeignKey(
@@ -313,7 +301,7 @@ namespace Infrastructure.Migrations
                         column: x => x.LabID,
                         principalTable: "Labs",
                         principalColumn: "LabID",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                     table.ForeignKey(
                         name: "FK_Expenses_Suppliers_SupplierID",
                         column: x => x.SupplierID,
@@ -322,19 +310,14 @@ namespace Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_CashTransactions_ExpenseID",
-                table: "CashTransactions",
-                column: "ExpenseID");
+                name: "IX_Custodies_CashAccountID",
+                table: "Custodies",
+                column: "CashAccountID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Custodies_CashAccountID1",
+                name: "IX_Custodies_CashTransactionID",
                 table: "Custodies",
-                column: "CashAccountID1");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Custodies_CashTransactionID1",
-                table: "Custodies",
-                column: "CashTransactionID1");
+                column: "CashTransactionID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Custodies_LabID_CustodyDate",
@@ -342,9 +325,9 @@ namespace Infrastructure.Migrations
                 columns: new[] { "LabID", "CustodyDate" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_CustodySettlements_CashTransactionID1",
+                name: "IX_CustodySettlements_CashTransactionID",
                 table: "CustodySettlements",
-                column: "CashTransactionID1");
+                column: "CashTransactionID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_CustodySettlements_CustodyID_SettlementDate",
@@ -364,14 +347,14 @@ namespace Infrastructure.Migrations
                 filter: "[IsDeleted] = 0");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Expenses_CashAccountID1",
+                name: "IX_Expenses_CashAccountID",
                 table: "Expenses",
-                column: "CashAccountID1");
+                column: "CashAccountID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Expenses_CustodyID1",
+                name: "IX_Expenses_CustodyID",
                 table: "Expenses",
-                column: "CustodyID1");
+                column: "CustodyID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Expenses_ExpenseCategoryID",
@@ -389,14 +372,14 @@ namespace Infrastructure.Migrations
                 column: "SupplierID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PurchasePayments_CashAccountID1",
+                name: "IX_PurchasePayments_CashAccountID",
                 table: "PurchasePayments",
-                column: "CashAccountID1");
+                column: "CashAccountID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PurchasePayments_CashTransactionID1",
+                name: "IX_PurchasePayments_CashTransactionID",
                 table: "PurchasePayments",
-                column: "CashTransactionID1");
+                column: "CashTransactionID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchasePayments_LabID_PurchaseID",
@@ -404,14 +387,14 @@ namespace Infrastructure.Migrations
                 columns: new[] { "LabID", "PurchaseID" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_SalaryPayments_CashAccountID1",
+                name: "IX_SalaryPayments_CashAccountID",
                 table: "SalaryPayments",
-                column: "CashAccountID1");
+                column: "CashAccountID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_SalaryPayments_CashTransactionID1",
+                name: "IX_SalaryPayments_CashTransactionID",
                 table: "SalaryPayments",
-                column: "CashTransactionID1");
+                column: "CashTransactionID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_SalaryPayments_LabID_PeriodYear_PeriodMonth",
@@ -419,35 +402,24 @@ namespace Infrastructure.Migrations
                 columns: new[] { "LabID", "PeriodYear", "PeriodMonth" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Vouchers_CashAccountID1",
+                name: "IX_Vouchers_CashAccountID",
                 table: "Vouchers",
-                column: "CashAccountID1");
+                column: "CashAccountID");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Vouchers_CashTransactionID1",
+                name: "IX_Vouchers_CashTransactionID",
                 table: "Vouchers",
-                column: "CashTransactionID1");
+                column: "CashTransactionID");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Vouchers_LabID_VoucherDate",
                 table: "Vouchers",
                 columns: new[] { "LabID", "VoucherDate" });
-
-            migrationBuilder.AddForeignKey(
-                name: "FK_CashTransactions_Expenses_ExpenseID",
-                table: "CashTransactions",
-                column: "ExpenseID",
-                principalTable: "Expenses",
-                principalColumn: "ExpenseID");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropForeignKey(
-                name: "FK_CashTransactions_Expenses_ExpenseID",
-                table: "CashTransactions");
-
             migrationBuilder.DropTable(
                 name: "CustodySettlements");
 
@@ -468,14 +440,6 @@ namespace Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "ExpenseCategories");
-
-            migrationBuilder.DropIndex(
-                name: "IX_CashTransactions_ExpenseID",
-                table: "CashTransactions");
-
-            migrationBuilder.DropColumn(
-                name: "ExpenseID",
-                table: "CashTransactions");
         }
     }
 }

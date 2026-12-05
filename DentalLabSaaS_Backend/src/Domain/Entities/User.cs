@@ -20,6 +20,7 @@ namespace Domain.Entities
         public int RoleId { get; set; } 
         public int? LinkedEntityID { get; set; }
         public string? LinkedEntityType { get; set; }
+        public decimal MonthlySalary { get; set; } = 0;
         public DateTime? LastLogin { get; set; }
         public bool IsActive { get; set; } = true;
         public bool IsDeleted { get; set; } = false;

@@ -24,6 +24,7 @@ namespace Infrastructure.Persistence.Seeds
                 await EnsureShadesAsync(context);
                 await EnsureUnitsAsync(context);
                 await EnsureCashAccountsAsync(context);
+                await EnsureExpenseCategoriesAsync(context);
                 await MigratePaymentsToCashAsync(context);
                 await EnsureClinicBalancesAsync(context);
                 await EnsurePortalUsersAsync(context);
@@ -330,6 +331,7 @@ namespace Infrastructure.Persistence.Seeds
             await EnsureShadesAsync(context);
             await EnsurePortalUsersAsync(context);
             await EnsureCashAccountsAsync(context);
+            await EnsureExpenseCategoriesAsync(context);
             await MigratePaymentsToCashAsync(context);
             await SeedCaseRequestsAsync(context, lab, clinics, dentists, patients, products, cases, users);
         }
@@ -808,6 +810,48 @@ namespace Infrastructure.Persistence.Seeds
                         OpeningBalance = 0,
                         IsActive = true
                     });
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Ensures each lab has the default expense categories. Custody settlement requires a
+        /// category whenever cash is spent, and a brand-new lab would otherwise have none.
+        /// </summary>
+        public static async Task EnsureExpenseCategoriesAsync(ApplicationDbContext context)
+        {
+            var labs = await context.Labs.Where(l => !l.IsDeleted).ToListAsync();
+            var labIdsWithCategories = await context.ExpenseCategories
+                .Select(c => c.LabID)
+                .Distinct()
+                .ToListAsync();
+
+            var defaults = new (string Name, ExpenseCategoryType Type)[]
+            {
+                ("Rent", ExpenseCategoryType.Rent),
+                ("Utilities", ExpenseCategoryType.Utilities),
+                ("Supplies", ExpenseCategoryType.Supplies),
+                ("Travel", ExpenseCategoryType.Travel),
+                ("Equipment", ExpenseCategoryType.Equipment),
+                ("Other", ExpenseCategoryType.Other)
+            };
+
+            foreach (var lab in labs)
+            {
+                if (labIdsWithCategories.Contains(lab.LabID)) continue;
+
+                foreach (var (name, type) in defaults)
+                {
+                    context.ExpenseCategories.Add(new ExpenseCategory
+                    {
+                        LabID = lab.LabID,
+                        Name = name,
+                        Type = type,
+                        DefaultAmount = 0,
+                        IsActive = true
+                    });
+                }
             }
 
             await context.SaveChangesAsync();
