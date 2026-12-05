@@ -22,6 +22,9 @@ import Roles from '@/pages/Roles';
 import Permissions from '@/pages/Permissions';
 import Settings from '@/pages/Settings';
 import Cash from '@/pages/Cash';
+import Expenses from '@/pages/Expenses';
+import Salaries from '@/pages/Salaries';
+import Vouchers from '@/pages/Vouchers';
 
 export default function App() {
   return (
@@ -41,6 +44,9 @@ export default function App() {
           <Route path="/inventory" element={<Inventory />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/payments" element={<Payments />} />
+          <Route path="/expenses" element={<Expenses />} />
+          <Route path="/salaries" element={<Salaries />} />
+          <Route path="/vouchers" element={<Vouchers />} />
           <Route path="/cash" element={<Cash />} />
           <Route path="/technicians" element={<Technicians />} />
           <Route path="/work-stages" element={<WorkStages />} />

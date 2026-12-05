@@ -1,141 +1,66 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Button, message } from 'antd';
 import { salariesService } from '../api/services';
-import type { SalaryPaymentDto, PaginatedList } from '../api/types';
+import type { SalaryPaymentDto } from '../api/types';
+import { Button } from '@/components/ui/button';
 
-const SalariesPage: React.FC = () => {
+export default function Salaries() {
   const { t } = useTranslation();
-  const [salaries, setSalaries] = useState<SalaryPaymentDto[]>([]);
+  const [items, setItems] = useState<SalaryPaymentDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [filters, setFilters] = useState<{ employeeId?: number; search?: string }>({});
 
-  const loadSalaries = async () => {
+  const load = async () => {
     setLoading(true);
     try {
-      const response = await salariesService.list(1, { page, pageSize, ...filters });
-      setSalaries(response.items);
-      setPage(response.page);
-      setPageSize(response.pageSize);
-    } catch (error) {
-      message.error(t('errors.loadFailed'));
+      const res = await salariesService.list(1, { page: 1, pageSize: 25 });
+      setItems(res.items ?? []);
+    } catch {
+      setItems([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (window.confirm(t('common.confirmDelete'))) {
-      // TODO: implement delete
-    }
-  };
-
-  useEffect(() => {
-    loadSalaries();
-  }, [page, pageSize, filters]);
+  useEffect(() => { void load(); }, []);
 
   return (
-    <div className="page-wrapper">
-      <div className="page-title">
-        <h1>{t('salaries.title')}</h1>
-        <Button
-          type="primary"
-          style={{ marginBottom: 16 }}
-          onClick={loadSalaries}
-          disabled={loading}
-        >
-          {loading ? t('common.loading') : t('salaries.reload')}
-        </Button>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t('nav.salaries')}</h1>
+        <Button onClick={() => void load()} disabled={loading}>{t('common.refresh', { defaultValue: 'Refresh' })}</Button>
       </div>
-
-      {loading ? (
-        <div>{t('common.loadingData')}</div>
-      ) : (
-        <div className="ant-table-wrapper">
-          <Table
-            dataSource={salaries}
-            columns={[
-              {
-                title: t('salary.salaryPaymentID'),
-                dataIndex: 'salaryPaymentID',
-                key: 'salaryPaymentID',
-              },
-              {
-                title: t('salary.paymentType'),
-                dataIndex: 'paymentType',
-                key: 'paymentType',
-              },
-              {
-                title: t('salary.periodYear'),
-                dataIndex: 'periodYear',
-                key: 'periodYear',
-              },
-              {
-                title: t('salary.periodMonth'),
-                dataIndex: 'periodMonth',
-                key: 'periodMonth',
-              },
-              {
-                title: t('salary.basicSalary'),
-                dataIndex: 'basicSalary',
-                key: 'basicSalary',
-              },
-              {
-                title: t('salary.allowances'),
-                dataIndex: 'allowances',
-                key: 'allowances',
-              },
-              {
-                title: t('salary.deductions'),
-                dataIndex: 'deductions',
-                key: 'deductions',
-              },
-              {
-                title: t('salary.netAmount'),
-                dataIndex: 'netAmount',
-                key: 'netAmount',
-              },
-              {
-                title: t('salary.paymentDate'),
-                dataIndex: 'paymentDate',
-                key: 'paymentDate',
-              },
-              {
-                title: t('salary.status'),
-                dataIndex: 'status',
-                key: 'status',
-              },
-              {
-                title: t('common.actions'),
-                render: (text: any, record: SalaryPaymentDto) => (
-                  <React.Fragment>
-                    <Button
-                      size="small"
-                      danger
-                      onClick={() => handleDelete(record.salaryPaymentID)}
-                    >
-                      {t('common.delete')}
-                    </Button>
-                    <Button
-                      size="small"
-                      default
-                      onClick={() => window.alert(t('common.viewDetail'))}
-                    >
-                      {t('common.view')}
-                    </Button>
-                  </React.Fragment>
-                ),
-              },
-            ]}
-            pagination={false}
-            loading={loading}
-          />
+      <div className="rounded-lg border bg-card">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/50">
+              <tr>
+                <th className="p-3 text-start">{t('common.id', { defaultValue: 'ID' })}</th>
+                <th className="p-3 text-start">{t('common.type', { defaultValue: 'Type' })}</th>
+                <th className="p-3 text-start">{t('common.period', { defaultValue: 'Period' })}</th>
+                <th className="p-3 text-start">{t('common.amount', { defaultValue: 'Net' })}</th>
+                <th className="p-3 text-start">{t('common.date', { defaultValue: 'Date' })}</th>
+                <th className="p-3 text-start">{t('common.status', { defaultValue: 'Status' })}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td className="p-4" colSpan={6}>{t('common.loading')}</td></tr>
+              ) : items.length === 0 ? (
+                <tr><td className="p-4 text-muted-foreground" colSpan={6}>{t('common.noData')}</td></tr>
+              ) : items.map((s) => (
+                <tr key={s.salaryPaymentID} className="border-b last:border-0">
+                  <td className="p-3">{s.salaryPaymentID}</td>
+                  <td className="p-3">{s.paymentType}</td>
+                  <td className="p-3">{s.periodYear}/{String(s.periodMonth).padStart(2, '0')}</td>
+                  <td className="p-3">{s.netAmount}</td>
+                  <td className="p-3">{s.paymentDate}</td>
+                  <td className="p-3">{s.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
     </div>
   );
-};
-
-export default SalariesPage;
+}

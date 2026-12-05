@@ -1,146 +1,79 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Button, message } from 'antd';
 import { vouchersService } from '../api/services';
-import type { VoucherDto, PaginatedList } from '../api/types';
+import type { VoucherDto } from '../api/types';
+import { Button } from '@/components/ui/button';
 
-const VouchersPage: React.FC = () => {
+export default function Vouchers() {
   const { t } = useTranslation();
-  const [vouchers, setVouchers] = useState<VoucherDto[]>([]);
+  const [items, setItems] = useState<VoucherDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [filters, setFilters] = useState<{ type?: string; status?: string; search?: string }>({});
 
-  const loadVouchers = async () => {
+  const load = async () => {
     setLoading(true);
     try {
-      const response = await vouchersService.list(1, { page, pageSize, ...filters });
-      setVouchers(response.items);
-      setPage(response.page);
-      setPageSize(response.pageSize);
-    } catch (error) {
-      message.error(t('errors.loadFailed'));
+      const res = await vouchersService.list(1, { page: 1, pageSize: 25 });
+      setItems(res.items ?? []);
+    } catch {
+      setItems([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handlePost = async (id: number) => {
-    try {
-      await vouchersService.post(id);
-      message.success(t('vouchers.postSuccess'));
-      loadVouchers();
-    } catch (error) {
-      message.error(t('errors.operationFailed'));
-    }
+  useEffect(() => { void load(); }, []);
+
+  const postVoucher = async (id: number) => {
+    await vouchersService.post(id);
+    await load();
   };
 
-  const handleCancel = async (id: number) => {
-    try {
-      await vouchersService.cancel(id);
-      message.success(t('vouchers.cancelSuccess'));
-      loadVouchers();
-    } catch (error) {
-      message.error(t('errors.operationFailed'));
-    }
+  const cancelVoucher = async (id: number) => {
+    await vouchersService.cancel(id);
+    await load();
   };
-
-  useEffect(() => {
-    loadVouchers();
-  }, [page, pageSize, filters]);
 
   return (
-    <div className="page-wrapper">
-      <div className="page-title">
-        <h1>{t('vouchers.title')}</h1>
-        <Button
-          type="primary"
-          style={{ marginBottom: 16 }}
-          onClick={loadVouchers}
-          disabled={loading}
-        >
-          {loading ? t('common.loading') : t('vouchers.reload')}
-        </Button>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t('nav.vouchers')}</h1>
+        <Button onClick={() => void load()} disabled={loading}>{t('common.refresh', { defaultValue: 'Refresh' })}</Button>
       </div>
-
-      {loading ? (
-        <div>{t('common.loadingData')}</div>
-      ) : (
-        <div className="ant-table-wrapper">
-          <Table
-            dataSource={vouchers}
-            columns={[
-              {
-                title: t('voucher.voucherID'),
-                dataIndex: 'voucherID',
-                key: 'voucherID',
-              },
-              {
-                title: t('voucher.type'),
-                dataIndex: 'type',
-                key: 'type',
-              },
-              {
-                title: t('voucher.amount'),
-                dataIndex: 'amount',
-                key: 'amount',
-              },
-              {
-                title: t('voucher.reference'),
-                dataIndex: 'reference',
-                key: 'reference',
-              },
-              {
-                title: t('voucher.status'),
-                dataIndex: 'status',
-                key: 'status',
-              },
-              {
-                title: t('voucher.voucherDate'),
-                dataIndex: 'voucherDate',
-                key: 'voucherDate',
-              },
-              {
-                title: t('common.actions'),
-                render: (text: any, record: VoucherDto) => (
-                  <React.Fragment>
-                    {record.Status !== 'Posted' && (
-                      <Button
-                        size="small"
-                        primary
-                        onClick={() => handlePost(record.VoucherID)}
-                      >
-                        {t('vouchers.post')}
-                      </Button>
-                    )}
-                    {record.Status !== 'Cancelled' && (
-                      <Button
-                        size="small"
-                        danger
-                        onClick={() => handleCancel(record.VoucherID)}
-                      >
-                        {t('vouchers.cancel')}
-                      </Button>
-                    )}
-                    <Button
-                      size="small"
-                      default
-                      onClick={() => window.alert(t('common.viewDetail'))}
-                    >
-                      {t('common.view')}
-                    </Button>
-                  </React.Fragment>
-                ),
-              },
-            ]}
-            pagination={false}
-            loading={loading}
-          />
+      <div className="rounded-lg border bg-card">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/50">
+              <tr>
+                <th className="p-3 text-start">{t('common.id', { defaultValue: 'ID' })}</th>
+                <th className="p-3 text-start">{t('common.type', { defaultValue: 'Type' })}</th>
+                <th className="p-3 text-start">{t('common.amount', { defaultValue: 'Amount' })}</th>
+                <th className="p-3 text-start">{t('common.date', { defaultValue: 'Date' })}</th>
+                <th className="p-3 text-start">{t('common.status', { defaultValue: 'Status' })}</th>
+                <th className="p-3 text-start">{t('common.actions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td className="p-4" colSpan={6}>{t('common.loading')}</td></tr>
+              ) : items.length === 0 ? (
+                <tr><td className="p-4 text-muted-foreground" colSpan={6}>{t('common.noData')}</td></tr>
+              ) : items.map((v) => (
+                <tr key={v.voucherID} className="border-b last:border-0">
+                  <td className="p-3">{v.voucherID}</td>
+                  <td className="p-3">{v.type}</td>
+                  <td className="p-3">{v.amount}</td>
+                  <td className="p-3">{v.voucherDate}</td>
+                  <td className="p-3">{v.status}</td>
+                  <td className="p-3 flex gap-2">
+                    {v.status !== 'Posted' && <Button size="sm" onClick={() => void postVoucher(v.voucherID)}>{t('vouchers.post', { defaultValue: 'Post' })}</Button>}
+                    {v.status !== 'Cancelled' && <Button size="sm" variant="outline" onClick={() => void cancelVoucher(v.voucherID)}>{t('common.cancel')}</Button>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
     </div>
   );
-};
-
-export default VouchersPage;
+}

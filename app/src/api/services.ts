@@ -64,10 +64,6 @@ import type {
   CreateCashAccountPayload,
   CreateTransferPayload,
   TransferGroupDto,
-  CashAccountType,
-  CashDirection,
-  CashTransactionCategory,
-  PartyType,
   UpdateCashAccountCommandData,
 } from './types';
 

@@ -16,7 +16,7 @@ namespace Domain.Entities
         public string? Reference { get; set; }
         public string? Description { get; set; }
         public string? Notes { get; set; }
-        public int CashAccountID { get; set; }
+            public int CashAccountID { get; set; }
         public int? CashTransactionID { get; set; }
         public DateTime VoucherDate { get; set; } = DateTime.UtcNow;
         public string Status { get; set; } = "Draft"; // Draft/Posted/Cancelled

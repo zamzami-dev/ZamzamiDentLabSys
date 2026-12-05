@@ -1,127 +1,66 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Table, Button, Tag, message } from 'antd';
 import { expensesService } from '../api/services';
-import type { ExpenseDto, PaginatedList } from '../api/types';
+import type { ExpenseDto } from '../api/types';
+import { Button } from '@/components/ui/button';
 
-const ExpensesPage: React.FC = () => {
+export default function Expenses() {
   const { t } = useTranslation();
-  const [expenses, setExpenses] = useState<ExpenseDto[]>([]);
+  const [items, setItems] = useState<ExpenseDto[]>([]);
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  const [filters, setFilters] = useState<{ categoryId?: number; search?: string }>({});
 
-  const loadExpenses = async () => {
+  const load = async () => {
     setLoading(true);
     try {
-      const response = await expensesService.list(1, { page, pageSize, ...filters });
-      setExpenses(response.items);
-      setPage(response.page);
-      setPageSize(response.pageSize);
-    } catch (error) {
-      message.error(t('errors.loadFailed'));
+      const res = await expensesService.list(1, { page: 1, pageSize: 25 });
+      setItems(res.items ?? []);
+    } catch {
+      setItems([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = async (id: number) => {
-    if (window.confirm(t('common.confirmDelete'))) {
-      // TODO: implement delete
-    }
-  };
-
-  useEffect(() => {
-    loadExpenses();
-  }, [page, pageSize, filters]);
+  useEffect(() => { void load(); }, []);
 
   return (
-    <div className="page-wrapper">
-      <div className="page-title">
-        <h1>{t('expenses.title')}</h1>
-        <Button
-          type="primary"
-          style={{ marginBottom: 16 }}
-          onClick={loadExpenses}
-          disabled={loading}
-        >
-          {loading ? t('common.loading') : t('expenses.reload')}
-        </Button>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t('nav.expenses')}</h1>
+        <Button onClick={() => void load()} disabled={loading}>{t('common.refresh', { defaultValue: 'Refresh' })}</Button>
       </div>
-
-      {loading ? (
-        <div>{t('common.loadingData')}</div>
-      ) : (
-        <div className="ant-table-wrapper">
-          <Table
-            dataSource={expenses}
-            columns={[
-              {
-                title: t('expense.expenseID'),
-                dataIndex: 'expenseID',
-                key: 'expenseID',
-              },
-              {
-                title: t('expense.reference'),
-                dataIndex: 'reference',
-                key: 'reference',
-              },
-              {
-                title: t('expense.amount'),
-                dataIndex: 'amount',
-                key: 'amount',
-              },
-              {
-                title: t('expense.date'),
-                dataIndex: 'date',
-                key: 'date',
-              },
-              {
-                title: t('expense.categoryName'),
-                dataIndex: 'categoryName',
-                key: 'categoryName',
-              },
-              {
-                title: t('expense.status'),
-                dataIndex: 'status',
-                key: 'status',
-              },
-              {
-                title: t('expense.supplierName'),
-                dataIndex: 'supplierName',
-                key: 'supplierName',
-              },
-              {
-                title: t('common.actions'),
-                render: (text: any, record: ExpenseDto) => (
-                  <React.Fragment>
-                    <Button
-                      size="small"
-                      danger
-                      onClick={() => handleDelete(record.expenseID)}
-                    >
-                      {t('common.delete')}
-                    </Button>
-                    <Button
-                      size="small"
-                      default
-                      onClick={() => window.alert(t('common.viewDetail'))}
-                    >
-                      {t('common.view')}
-                    </Button>
-                  </React.Fragment>
-                ),
-              },
-            ]
-            }
-            pagination={false}
-            loading={loading}
-          />
+      <div className="rounded-lg border bg-card">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b bg-muted/50">
+              <tr>
+                <th className="p-3 text-start">{t('common.id', { defaultValue: 'ID' })}</th>
+                <th className="p-3 text-start">{t('common.reference', { defaultValue: 'Reference' })}</th>
+                <th className="p-3 text-start">{t('common.amount', { defaultValue: 'Amount' })}</th>
+                <th className="p-3 text-start">{t('common.date', { defaultValue: 'Date' })}</th>
+                <th className="p-3 text-start">{t('common.category', { defaultValue: 'Category' })}</th>
+                <th className="p-3 text-start">{t('common.status', { defaultValue: 'Status' })}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td className="p-4" colSpan={6}>{t('common.loading')}</td></tr>
+              ) : items.length === 0 ? (
+                <tr><td className="p-4 text-muted-foreground" colSpan={6}>{t('common.noData')}</td></tr>
+              ) : items.map((e) => (
+                <tr key={e.expenseID} className="border-b last:border-0">
+                  <td className="p-3">{e.expenseID}</td>
+                  <td className="p-3">{e.reference}</td>
+                  <td className="p-3">{e.amount}</td>
+                  <td className="p-3">{e.date}</td>
+                  <td className="p-3">{e.categoryName}</td>
+                  <td className="p-3">{e.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+      </div>
     </div>
   );
-};
-
-export default ExpensesPage;
+}

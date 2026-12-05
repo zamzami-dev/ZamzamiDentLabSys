@@ -26,8 +26,8 @@ import {
   UserCog,
   ShieldCheck,
   KeyRound,
-  Cash,
-  Gift,
+  Banknote,
+  Receipt,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -48,10 +48,10 @@ const navItems = [
   { path: '/inventory', icon: Warehouse, labelKey: 'nav.inventory' },
   { path: '/invoices', icon: FileText, labelKey: 'nav.invoices' },
   { path: '/payments', icon: CreditCard, labelKey: 'nav.payments' },
-  { path: '/expenses', icon: FileText, labelKey: 'nav.expenses' },
+  { path: '/expenses', icon: Receipt, labelKey: 'nav.expenses' },
   { path: '/salaries', icon: Users, labelKey: 'nav.salaries' },
-  { path: '/vouchers', icon: Gift, labelKey: 'nav.vouchers' },
-  { path: '/cash', icon: Cash, labelKey: 'nav.cash' },
+  { path: '/vouchers', icon: FileText, labelKey: 'nav.vouchers' },
+  { path: '/cash', icon: Banknote, labelKey: 'nav.cash' },
   { path: '/technicians', icon: Wrench, labelKey: 'nav.technicians' },
   { path: '/work-stages', icon: GitBranch, labelKey: 'nav.workStages' },
   { path: '/users', icon: UserCog, labelKey: 'nav.users', adminOnly: true },
