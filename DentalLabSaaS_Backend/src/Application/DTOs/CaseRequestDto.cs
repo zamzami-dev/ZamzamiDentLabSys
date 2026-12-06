@@ -117,5 +117,8 @@ namespace Application.DTOs
         public int? TechnicianID { get; set; }
         public string? Remarks { get; set; }
         public bool? QCPassed { get; set; }
+        public bool IsRework { get; set; }
+        public Domain.Enums.FaultSide? FaultSide { get; set; }
+        public decimal? ReworkFactor { get; set; }
     }
 }

@@ -40,6 +40,7 @@ namespace Infrastructure
             services.AddScoped<ICurrentUserService, CurrentUserService>();
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IJwtService, JwtService>();
+            services.AddScoped<IBackupService, SqlBackupService>();
 
             // Email Service (configured from settings)
             services.AddScoped<IEmailService>(provider =>

@@ -1,2 +1,6 @@
 .playwright-mcp/
 
+
+# Local database backups
+DentalLabSaaS_Backend/src/API/backups/
+**/backups/*.bak

@@ -18,6 +18,11 @@ namespace Application.DTOs
         public UserDto User { get; set; } = new();
     }
 
+    public class RefreshTokenRequest
+    {
+        public string RefreshToken { get; set; } = string.Empty;
+    }
+
     public class UserDto
     {
         public int UserID { get; set; }

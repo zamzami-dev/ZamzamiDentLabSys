@@ -49,10 +49,13 @@ namespace Infrastructure.Repositories
                 .Include(c => c.Clinic)
                 .Include(c => c.Dentist)
                 .Include(c => c.Patient)
+                .Include(c => c.CaseType)
                 .Include(c => c.CaseItems).ThenInclude(i => i.Product)
                 .Include(c => c.CaseItems).ThenInclude(i => i.Shade)
                 .Include(c => c.CaseSteps).ThenInclude(s => s.StageType)
                 .Include(c => c.CaseSteps).ThenInclude(s => s.Technician)
+                .Include(c => c.StageLogs).ThenInclude(l => l.StageType)
+                .Include(c => c.StageLogs).ThenInclude(l => l.Technician)
                 .FirstOrDefaultAsync(c => c.CaseID == caseId && !c.IsDeleted);
         }
 

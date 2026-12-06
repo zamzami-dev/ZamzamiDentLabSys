@@ -2,6 +2,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace Infrastructure.Services
@@ -19,6 +20,16 @@ namespace Infrastructure.Services
 
         public async Task SendNotificationAsync(int labId, int? userId, NotificationType type, string title, string body, string? relatedEntity = null, int? relatedId = null)
         {
+            // Respect an explicit in-app opt-out before persisting the notification.
+            if (userId.HasValue)
+            {
+                var preference = (await _unitOfWork.Repository<NotificationPreference>()
+                    .FindAsync(p => p.UserID == userId.Value && p.Type == type))
+                    .FirstOrDefault();
+                if (preference != null && !preference.InAppEnabled)
+                    return;
+            }
+
             var notification = new Notification
             {
                 LabID = labId,
@@ -35,26 +46,38 @@ namespace Infrastructure.Services
             await _unitOfWork.SaveChangesAsync();
         }
 
-        public async Task MarkAsReadAsync(int notificationId)
+        public async Task<bool> MarkAsReadAsync(int notificationId, int? labId = null, int? userId = null)
         {
             var notification = await _unitOfWork.Repository<Notification>().GetByIdAsync(notificationId);
-            if (notification != null)
+            if (notification == null) return false;
+
+            if (labId.HasValue && notification.LabID.HasValue && notification.LabID.Value != labId.Value)
+                return false;
+            if (notification.UserID.HasValue && userId.HasValue && notification.UserID.Value != userId.Value)
+                return false;
+
+            if (!notification.IsRead)
             {
                 notification.IsRead = true;
                 await _unitOfWork.SaveChangesAsync();
             }
+            return true;
         }
 
-        public async Task MarkAllAsReadAsync(int userId)
+        public async Task<int> MarkAllAsReadAsync(int labId, int userId)
         {
-            var notifications = await _unitOfWork.Repository<Notification>()
-                .FindAsync(n => n.UserID == userId && !n.IsRead);
+            var notifications = (await _unitOfWork.Repository<Notification>()
+                    .FindAsync(n => n.LabID == labId && !n.IsRead &&
+                                    (n.UserID == null || n.UserID == userId)))
+                .ToList();
 
             foreach (var notification in notifications)
             {
                 notification.IsRead = true;
             }
-            await _unitOfWork.SaveChangesAsync();
+            if (notifications.Count > 0)
+                await _unitOfWork.SaveChangesAsync();
+            return notifications.Count;
         }
     }
 }

@@ -13,4 +13,18 @@ namespace Application.DTOs
         public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; }
     }
+
+    public class NotificationPreferenceDto
+    {
+        public string Type { get; set; } = string.Empty;
+        public bool InAppEnabled { get; set; } = true;
+        public bool EmailEnabled { get; set; }
+    }
+
+    public class NotificationPreferencePayload
+    {
+        public Domain.Enums.NotificationType Type { get; set; }
+        public bool InAppEnabled { get; set; } = true;
+        public bool EmailEnabled { get; set; }
+    }
 }

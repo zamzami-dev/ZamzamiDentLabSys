@@ -25,6 +25,8 @@ import {
   Settings,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { notificationsService } from '@/api/services';
+import type { NotificationDto } from '@/api/types';
 
 interface AppNavbarProps {
   sidebarOpen: boolean;
@@ -37,7 +39,49 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [notifications] = useState(0);
+  const [notifications, setNotifications] = useState<NotificationDto[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadNotifications = async () => {
+    try {
+      const [items, count] = await Promise.all([
+        notificationsService.list({ take: 8 }),
+        notificationsService.unreadCount(),
+      ]);
+      setNotifications(items);
+      setUnreadCount(count);
+    } catch {
+      // The navbar must never break the shell when notifications are unavailable.
+    }
+  };
+
+  useEffect(() => {
+    void loadNotifications();
+    const timer = window.setInterval(() => void loadNotifications(), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const markRead = async (notification: NotificationDto) => {
+    if (notification.isRead) return;
+    try {
+      await notificationsService.markRead(notification.notificationID);
+      setNotifications((current) => current.map((item) =>
+        item.notificationID === notification.notificationID ? { ...item, isRead: true } : item));
+      setUnreadCount((count) => Math.max(0, count - 1));
+    } catch {
+      // Ignore; the next poll will resync.
+    }
+  };
+
+  const markAllRead = async () => {
+    try {
+      await notificationsService.markAllRead();
+      setNotifications((current) => current.map((item) => ({ ...item, isRead: true })));
+      setUnreadCount(0);
+    } catch {
+      // Ignore; the next poll will resync.
+    }
+  };
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -113,19 +157,52 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="relative">
                 <Bell className="w-5 h-5" />
-                {notifications > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground rounded-full text-xs flex items-center justify-center font-medium">
-                    {notifications}
+                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-80">
-              <DropdownMenuLabel>{t('common.notifications')}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <div className="p-4 text-sm text-muted-foreground text-center">
-                {t('common.noData')}
+              <div className="flex items-center justify-between px-2">
+                <DropdownMenuLabel className="p-0">{t('common.notifications')}</DropdownMenuLabel>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    className="text-xs text-primary hover:underline"
+                    onClick={(event) => { event.preventDefault(); void markAllRead(); }}
+                  >
+                    {t('common.markAllRead')}
+                  </button>
+                )}
               </div>
+              <DropdownMenuSeparator />
+              {notifications.length === 0 ? (
+                <div className="p-4 text-sm text-muted-foreground text-center">
+                  {t('common.noData')}
+                </div>
+              ) : (
+                <div className="max-h-80 overflow-y-auto">
+                  {notifications.map((notification) => (
+                    <DropdownMenuItem
+                      key={notification.notificationID}
+                      className="flex flex-col items-start gap-0.5 py-2"
+                      onClick={() => void markRead(notification)}
+                    >
+                      <span className={cn('text-sm', !notification.isRead && 'font-semibold')}>
+                        {notification.title}
+                      </span>
+                      {notification.body && (
+                        <span className="text-xs text-muted-foreground line-clamp-2">{notification.body}</span>
+                      )}
+                      <span className="text-[10px] text-muted-foreground">
+                        {new Date(notification.createdAt).toLocaleString()}
+                      </span>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 

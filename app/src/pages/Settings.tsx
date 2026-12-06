@@ -10,11 +10,22 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { labsService, authService } from '@/api/services';
+import { labsService, authService, notificationsService } from '@/api/services';
+import type { NotificationPreferenceDto } from '@/api/types';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import { validateField, type FieldDef } from '@/components/common/EntityFormDialog';
 import { getErrorMessage } from '@/api/client';
 import { Globe, Building2, Bell, Shield } from 'lucide-react';
+
+const NOTIFICATION_TYPE_VALUES: Record<string, number> = {
+  CaseReady: 1,
+  CaseDue: 2,
+  StockLow: 3,
+  ReworkRequest: 4,
+  PaymentReceived: 5,
+  InvoiceOverdue: 6,
+  SystemAlert: 7,
+};
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -67,13 +78,55 @@ export default function Settings() {
   }, [lab]);
 
   // password change
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');  const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
   const [pwSuccess, setPwSuccess] = useState(false);
   const [pwFieldErrors, setPwFieldErrors] = useState<Record<string, string>>({});
+
+  // notification preferences
+  const [preferences, setPreferences] = useState<NotificationPreferenceDto[]>([]);
+  const [prefsLoading, setPrefsLoading] = useState(true);
+  const [prefsSaving, setPrefsSaving] = useState(false);
+  const [prefsError, setPrefsError] = useState<string | null>(null);
+  const [prefsSuccess, setPrefsSuccess] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPrefsLoading(true);
+    notificationsService.preferences()
+      .then((items) => { if (!cancelled) setPreferences(items); })
+      .catch((err) => { if (!cancelled) setPrefsError(getErrorMessage(err)); })
+      .finally(() => { if (!cancelled) setPrefsLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const togglePreference = (type: string, key: 'inAppEnabled' | 'emailEnabled', value: boolean) => {
+    setPreferences((current) => current.map((item) =>
+      item.type === type ? { ...item, [key]: value } : item));
+    setPrefsSuccess(false);
+  };
+
+  const savePreferences = async () => {
+    setPrefsSaving(true);
+    setPrefsError(null);
+    setPrefsSuccess(false);
+    try {
+      const payload = preferences.map((item) => ({
+        type: NOTIFICATION_TYPE_VALUES[item.type] ?? 7,
+        inAppEnabled: item.inAppEnabled,
+        emailEnabled: item.emailEnabled,
+      }));
+      const updated = await notificationsService.updatePreferences(payload);
+      setPreferences(updated);
+      setPrefsSuccess(true);
+    } catch (err) {
+      setPrefsError(getErrorMessage(err));
+    } finally {
+      setPrefsSaving(false);
+    }
+  };
 
   const handleLabSave = async () => {
     const nextErrors: Record<string, string> = {};
@@ -309,22 +362,49 @@ export default function Settings() {
           <Card>
             <CardHeader><CardTitle className="text-base">{t('settings.notificationPrefs')}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              {[
-                { key: 'notifNewCase', label: t('settings.notifNewCase') },
-                { key: 'notifStatusChanged', label: t('settings.notifStatusChanged') },
-                { key: 'notifPayment', label: t('settings.notifPayment') },
-                { key: 'notifLowStock', label: t('settings.notifLowStock') },
-                { key: 'notifOverdue', label: t('settings.notifOverdue') },
-                { key: 'notifInvoiceDue', label: t('settings.notifInvoiceDue') },
-              ].map((item) => (
-                <div key={item.key} className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
-                  <Label className="flex-1">{item.label}</Label>
-                  <Switch defaultChecked />
+              {prefsLoading && <LoadingState />}
+              {prefsError && (
+                <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive whitespace-pre-wrap">
+                  {prefsError}
                 </div>
-              ))}
-              <p className="text-xs text-muted-foreground">
-                {t('settings.notifNotPersisted')}
-              </p>
+              )}
+              {prefsSuccess && (
+                <div className="rounded-md border border-green-500/40 bg-green-500/10 px-3 py-2 text-sm text-green-700">
+                  {t('settings.saved')}
+                </div>
+              )}
+              {!prefsLoading && (
+                <>
+                  <div className={cn('grid grid-cols-[1fr_auto_auto] gap-4 text-xs font-semibold uppercase text-muted-foreground', isRTL && 'text-right')}>
+                    <span>{t('settings.notificationType')}</span>
+                    <span>{t('settings.inApp')}</span>
+                    <span>{t('settings.emailChannel')}</span>
+                  </div>
+                  {preferences.map((item) => (
+                    <div
+                      key={item.type}
+                      className="grid grid-cols-[1fr_auto_auto] items-center gap-4 border-b border-border/60 pb-3 last:border-0 last:pb-0"
+                    >
+                      <Label className="flex-1">
+                        {t(`settings.notifTypes.${item.type}`, { defaultValue: item.type })}
+                      </Label>
+                      <Switch
+                        checked={item.inAppEnabled}
+                        onCheckedChange={(checked) => togglePreference(item.type, 'inAppEnabled', checked)}
+                      />
+                      <Switch
+                        checked={item.emailEnabled}
+                        onCheckedChange={(checked) => togglePreference(item.type, 'emailEnabled', checked)}
+                      />
+                    </div>
+                  ))}
+                  <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
+                    <Button onClick={savePreferences} disabled={prefsSaving || prefsLoading}>
+                      {prefsSaving ? t('common.saving') : t('common.save')}
+                    </Button>
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

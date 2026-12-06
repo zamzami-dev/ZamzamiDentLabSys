@@ -62,6 +62,11 @@ public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<ProductMaterial> ProductMaterials { get; set; } = null!;
         public DbSet<StockAlert> StockAlerts { get; set; } = null!;
         public DbSet<AuditLog> AuditLogs { get; set; } = null!;
+        public DbSet<CaseType> CaseTypes { get; set; } = null!;
+        public DbSet<TechnicianPricingPolicy> TechnicianPricingPolicies { get; set; } = null!;
+        public DbSet<CaseStageLog> CaseStageLogs { get; set; } = null!;
+        public DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
+        public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

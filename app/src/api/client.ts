@@ -1,8 +1,11 @@
-import axios, { type AxiosError, type AxiosInstance } from 'axios';
+import axios, { type AxiosError, type AxiosInstance, type AxiosRequestConfig } from 'axios';
 
 export const TOKEN_KEY = 'dentallab.token';
+export const REFRESH_TOKEN_KEY = 'dentallab.refreshToken';
 export const USER_KEY = 'dentallab.user';
 export const UNAUTHORIZED_EVENT = 'dentallab:unauthorized';
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api';
 
 export class ApiError extends Error {
   readonly status?: number;
@@ -37,10 +40,52 @@ export function getErrorMessage(error: unknown): string {
 }
 
 const api: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api',
+  baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
   timeout: 30000,
 });
+
+// A bare client for the refresh call so a failing refresh never re-enters the
+// response interceptor and creates a loop.
+const refreshClient = axios.create({
+  baseURL: BASE_URL,
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 30000,
+});
+
+let refreshPromise: Promise<string | null> | null = null;
+
+function clearSession() {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+}
+
+function isAuthEndpoint(url?: string) {
+  return Boolean(url && /\/Auth\/(login|refresh|logout)/i.test(url));
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  const stored = localStorage.getItem(REFRESH_TOKEN_KEY);
+  if (!stored) return null;
+
+  try {
+    const response = await refreshClient.post('/Auth/refresh', { refreshToken: stored });
+    const payload = response.data as {
+      token: string;
+      refreshToken: string;
+      user: unknown;
+    };
+    if (!payload?.token) return null;
+
+    localStorage.setItem(TOKEN_KEY, payload.token);
+    localStorage.setItem(REFRESH_TOKEN_KEY, payload.refreshToken);
+    if (payload.user) localStorage.setItem(USER_KEY, JSON.stringify(payload.user));
+    return payload.token;
+  } catch {
+    return null;
+  }
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_KEY);
@@ -50,14 +95,28 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (response) => response,
-  (error: AxiosError<Record<string, unknown>>) => {
+  async (error: AxiosError<Record<string, unknown>>) => {
     const status = error.response?.status;
+    const original = error.config as (AxiosRequestConfig & { __retried?: boolean }) | undefined;
 
-    // Refresh is not supported by this API version (501 stub), so a 401 always
-    // means the session is no longer valid. Clear it and let AuthContext redirect.
-    if (status === 401) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
+    // 401: try a single-flight refresh, then replay the original request once.
+    if (status === 401 && original && !original.__retried && !isAuthEndpoint(original.url)) {
+      original.__retried = true;
+
+      refreshPromise ??= refreshAccessToken().finally(() => {
+        refreshPromise = null;
+      });
+      const token = await refreshPromise;
+
+      if (token) {
+        original.headers = { ...(original.headers ?? {}), Authorization: `Bearer ${token}` };
+        return api.request(original);
+      }
+
+      clearSession();
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    } else if (status === 401 && !isAuthEndpoint(original?.url)) {
+      clearSession();
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
 

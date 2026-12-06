@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Pricing;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
@@ -17,22 +18,28 @@ namespace Application.Features.Cases.Commands
         StepStatus Status,
         int? TechnicianID,
         string? Remarks,
-        bool? QCPassed) : IRequest<bool>;
+        bool? QCPassed,
+        bool IsRework = false,
+        FaultSide? FaultSide = null,
+        decimal? ReworkFactor = null) : IRequest<bool>;
 
     public class UpdateCaseStepCommandHandler : IRequestHandler<UpdateCaseStepCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
+        private readonly ITechnicianPricingService _pricing;
 
         public UpdateCaseStepCommandHandler(
             IUnitOfWork unitOfWork,
             ICurrentUserService currentUser,
-            IDateTimeService dateTime)
+            IDateTimeService dateTime,
+            ITechnicianPricingService pricing)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _dateTime = dateTime;
+            _pricing = pricing;
         }
 
         public async Task<bool> Handle(UpdateCaseStepCommand request, CancellationToken cancellationToken)
@@ -46,12 +53,14 @@ namespace Application.Features.Cases.Commands
             if (step == null)
                 throw new NotFoundException(nameof(CaseStep), request.StepID);
 
+            var technicianId = step.TechnicianID;
             if (request.TechnicianID.HasValue)
             {
                 var technician = await _unitOfWork.Repository<Technician>().GetByIdAsync(request.TechnicianID.Value);
                 if (technician == null || technician.LabID != labId || technician.IsDeleted)
                     throw new NotFoundException(nameof(Technician), request.TechnicianID.Value);
                 step.TechnicianID = technician.TechnicianID;
+                technicianId = technician.TechnicianID;
             }
 
             var now = _dateTime.Now;
@@ -82,11 +91,93 @@ namespace Application.Features.Cases.Commands
             if (request.Remarks != null)
                 step.Remarks = string.IsNullOrWhiteSpace(request.Remarks) ? null : request.Remarks.Trim();
 
+            await SyncStageLogAsync(labId, caseEntity, step, technicianId,
+                request, cancellationToken);
+
             caseEntity.Status = CalculateCaseStatus(caseEntity);
             caseEntity.UpdatedAt = now;
 
             await _unitOfWork.SaveChangesAsync();
+
+            // الأجر لا يُرحّل إلا بعد اعتماد الجودة أو التسليم.
+            if (caseEntity.Status is CaseStatus.Ready or CaseStatus.Delivered)
+            {
+                var accrued = await _pricing.AccrueCaseWagesAsync(labId, caseEntity.CaseID);
+                if (accrued > 0)
+                    await _unitOfWork.SaveChangesAsync();
+            }
+
             return true;
+        }
+
+        private async Task SyncStageLogAsync(
+            int labId,
+            Case caseEntity,
+            CaseStep step,
+            int? technicianId,
+            UpdateCaseStepCommand request,
+            CancellationToken cancellationToken)
+        {
+            var existing = (await _unitOfWork.Repository<CaseStageLog>()
+                .FindAsync(l => l.LabID == labId && l.CaseStepID == step.StepID &&
+                                l.AccrualStatus != WageAccrualStatus.Reversed))
+                .OrderByDescending(l => l.StageLogID)
+                .FirstOrDefault();
+
+            if (request.Status == StepStatus.Pending)
+            {
+                // إعادة المرحلة إلى الانتظار تلغي الأجر غير المرحّل فقط.
+                if (existing != null && existing.AccrualStatus == WageAccrualStatus.Pending)
+                    await _unitOfWork.Repository<CaseStageLog>().DeleteAsync(existing);
+                return;
+            }
+
+            if (request.Status is not (StepStatus.Done or StepStatus.Skipped) || !technicianId.HasValue)
+                return;
+
+            var isRework = request.IsRework || request.QCPassed == false;
+            if (existing != null && existing.AccrualStatus == WageAccrualStatus.Accrued && !isRework)
+                return; // snapshot مرحّل لا يُعدّل.
+
+            var calculation = await _pricing.CalculateAsync(
+                labId, caseEntity, step, technicianId.Value,
+                isRework, request.FaultSide, request.ReworkFactor,
+                existing?.AccrualStatus == WageAccrualStatus.Pending ? existing.StageLogID : null,
+                cancellationToken);
+
+            CaseStageLog target;
+            if (existing != null && existing.AccrualStatus == WageAccrualStatus.Pending)
+            {
+                target = existing;
+            }
+            else
+            {
+                target = new CaseStageLog
+                {
+                    LabID = labId,
+                    CaseID = caseEntity.CaseID,
+                    CaseStepID = step.StepID,
+                    StageTypeID = step.StageTypeID,
+                    TechnicianID = technicianId.Value,
+                    CreatedAt = DateTime.UtcNow
+                };
+                await _unitOfWork.Repository<CaseStageLog>().AddAsync(target);
+            }
+
+            target.CaseTypeID = caseEntity.CaseTypeID;
+            target.PolicyID = calculation.Policy?.PolicyID;
+            target.WageType = calculation.WageType;
+            target.Unit = calculation.Unit;
+            target.Basis = calculation.Basis;
+            target.BaseAmount = calculation.BaseAmount;
+            target.Quantity = calculation.Quantity;
+            target.Rate = calculation.Rate;
+            target.CalculatedAmount = calculation.CalculatedAmount;
+            target.IsRework = isRework;
+            target.FaultSide = isRework ? request.FaultSide : null;
+            target.ReworkFactor = calculation.ReworkFactor;
+            target.FinalAmount = calculation.FinalAmount;
+            target.Notes = request.Remarks;
         }
 
         private static CaseStatus CalculateCaseStatus(Case caseEntity)

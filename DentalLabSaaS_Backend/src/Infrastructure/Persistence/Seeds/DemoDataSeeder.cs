@@ -28,6 +28,7 @@ namespace Infrastructure.Persistence.Seeds
                 await MigratePaymentsToCashAsync(context);
                 await EnsureClinicBalancesAsync(context);
                 await EnsurePortalUsersAsync(context);
+                await EnsureCaseTypesAndPricingAsync(context);
                 return; // Never seed an already-used database.
             }
 
@@ -166,6 +167,12 @@ namespace Infrastructure.Persistence.Seeds
             context.WorkStageTypes.AddRange(stages);
             await context.SaveChangesAsync();
 
+            await EnsureCaseTypesAndPricingAsync(context);
+            var seedCaseTypes = await context.CaseTypes
+                .Where(t => t.LabID == lab.LabID && !t.IsDeleted)
+                .OrderBy(t => t.CaseTypeID)
+                .ToListAsync();
+
             var caseStatuses = new[]
             {
                 CaseStatus.Received, CaseStatus.InProgress, CaseStatus.InProgress, CaseStatus.QC,
@@ -199,6 +206,10 @@ namespace Infrastructure.Persistence.Seeds
                     ClinicalNotes = $"Clinical notes for {patient.FirstName} {patient.LastName}.",
                     SpecialInstructions = i % 3 == 0 ? "Please match the shade carefully." : null,
                     ImpressionType = i % 2 == 0 ? "Digital Scan" : "Alginate",
+                    CaseTypeID = seedCaseTypes.Count > 0
+                        ? seedCaseTypes[i % seedCaseTypes.Count].CaseTypeID
+                        : null,
+                    TechnicianWageCap = i % 4 == 0 ? 300 : null,
                     CreatedByUser = users[2],
                     TotalPrice = product.BasePrice,
                     TotalCost = Math.Round(product.BasePrice * 0.4m, 2)
@@ -522,12 +533,14 @@ namespace Infrastructure.Persistence.Seeds
                     "dashboard.view", "cases.view", "cases.create", "cases.update",
                     "requests.view", "requests.create", "requests.update", "requests.review",
                     "clinics.view", "dentists.view", "patients.view", "patients.create", "patients.update",
-                    "invoices.view", "invoices.create", "payments.view", "payments.create", "reports.view"
+                    "invoices.view", "invoices.create", "payments.view", "payments.create", "reports.view",
+                    "caseTypes.view", "notifications.view", "notifications.update"
                 },
                 ["Technician"] = new[]
                 {
                     "dashboard.view", "cases.view", "cases.update", "requests.view",
-                    "materials.view", "inventory.view", "workStages.view"
+                    "materials.view", "inventory.view", "workStages.view",
+                    "caseTypes.view", "pricing.view", "notifications.view", "notifications.update"
                 },
                 ["ClinicPortal"] = new[]
                 {
@@ -559,6 +572,99 @@ namespace Infrastructure.Persistence.Seeds
             }
 
             await context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// Seeds the four-pillar pricing foundation: case types plus default workflow-stage
+        /// policies for every lab, and one technician-specific policy to demonstrate the
+        /// hierarchy (technician + case type + stage → technician + stage → stage default).
+        /// Idempotent: existing rows are never modified.
+        /// </summary>
+        public static async Task EnsureCaseTypesAndPricingAsync(ApplicationDbContext context)
+        {
+            var labs = await context.Labs.Where(l => l.IsActive).ToListAsync();
+            foreach (var lab in labs)
+            {
+                if (!await context.CaseTypes.AnyAsync(t => t.LabID == lab.LabID && !t.IsDeleted))
+                {
+                    context.CaseTypes.AddRange(
+                        new CaseType { LabID = lab.LabID, Name = "Zirconia", Code = "ZR", Description = "Monolithic zirconia restorations" },
+                        new CaseType { LabID = lab.LabID, Name = "PFM", Code = "PFM", Description = "Porcelain fused to metal" },
+                        new CaseType { LabID = lab.LabID, Name = "E-max", Code = "EM", Description = "Lithium disilicate restorations" },
+                        new CaseType { LabID = lab.LabID, Name = "Full Denture", Code = "FD", Description = "Complete removable dentures" },
+                        new CaseType { LabID = lab.LabID, Name = "3-Unit Bridge", Code = "BR3", Description = "Three-unit fixed bridge" });
+                    await context.SaveChangesAsync();
+                }
+
+                if (await context.TechnicianPricingPolicies
+                        .AnyAsync(p => p.LabID == lab.LabID && !p.IsDeleted))
+                    continue;
+
+                var stages = await context.WorkStageTypes
+                    .Where(s => s.LabID == lab.LabID)
+                    .OrderBy(s => s.SortOrder)
+                    .ToListAsync();
+                if (stages.Count == 0) continue;
+
+                // Default stage price: a percentage of the net invoice (after discount),
+                // accrued once per case, summed across all stages.
+                var stageRates = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["Model & Die"] = 5m,
+                    ["Wax-up"] = 8m,
+                    ["Milling / Casting"] = 12m,
+                    ["Finishing & Polishing"] = 8m,
+                    ["Quality Control"] = 3m,
+                    ["Packing & Delivery"] = 2m
+                };
+
+                foreach (var stage in stages)
+                {
+                    var rate = stageRates.TryGetValue(stage.StageName, out var configured)
+                        ? configured
+                        : 5m;
+                    context.TechnicianPricingPolicies.Add(new TechnicianPricingPolicy
+                    {
+                        LabID = lab.LabID,
+                        StageTypeID = stage.StageTypeID,
+                        WageType = WageType.Percentage,
+                        Unit = PricingUnit.PerCase,
+                        Basis = PricingBasis.NetInvoice,
+                        Rate = rate,
+                        IsActive = true,
+                        Notes = "Default workflow-stage policy (seeded)."
+                    });
+                }
+
+                // Specialist override: fixed amount per case for a technician on zirconia milling.
+                var technician = await context.Technicians
+                    .Where(t => t.LabID == lab.LabID && !t.IsDeleted)
+                    .OrderBy(t => t.TechnicianID)
+                    .FirstOrDefaultAsync();
+                var zirconia = await context.CaseTypes
+                    .FirstOrDefaultAsync(t => t.LabID == lab.LabID && !t.IsDeleted && t.Code == "ZR");
+                var milling = stages.FirstOrDefault(s =>
+                    s.StageName.Contains("Milling", StringComparison.OrdinalIgnoreCase));
+
+                if (technician != null && zirconia != null && milling != null)
+                {
+                    context.TechnicianPricingPolicies.Add(new TechnicianPricingPolicy
+                    {
+                        LabID = lab.LabID,
+                        TechnicianID = technician.TechnicianID,
+                        CaseTypeID = zirconia.CaseTypeID,
+                        StageTypeID = milling.StageTypeID,
+                        WageType = WageType.FixedAmount,
+                        Unit = PricingUnit.PerCase,
+                        Basis = PricingBasis.ListPrice,
+                        Rate = 150m,
+                        IsActive = true,
+                        Notes = "Seeded specialist rate (technician + case type + stage)."
+                    });
+                }
+
+                await context.SaveChangesAsync();
+            }
         }
 
         /// <summary>Seeds the standard shade guides used by the request form.</summary>

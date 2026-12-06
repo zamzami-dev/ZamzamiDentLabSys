@@ -31,6 +31,9 @@ namespace Domain.Entities
         public string? ImpressionType { get; set; }
         public decimal TotalPrice { get; set; } = 0;
         public decimal TotalCost { get; set; } = 0;
+        public int? CaseTypeID { get; set; }
+        /// <summary>سقف أقصى لتراكم أجور الفنيين على هذه الحالة (اختياري).</summary>
+        public decimal? TechnicianWageCap { get; set; }
         public decimal ProfitMargin => TotalPrice > 0 ? Math.Round((TotalPrice - TotalCost) / TotalPrice * 100, 2) : 0;
         public int? CreatedByUserID { get; set; }
         public bool IsDeleted { get; set; } = false;
@@ -42,8 +45,10 @@ namespace Domain.Entities
         public Dentist Dentist { get; set; } = null!;
         public Patient? Patient { get; set; }
         public User? CreatedByUser { get; set; }
+        public CaseType? CaseType { get; set; }
         public ICollection<CaseItem> CaseItems { get; set; } = new List<CaseItem>();
         public ICollection<CaseStep> CaseSteps { get; set; } = new List<CaseStep>();
+        public ICollection<CaseStageLog> StageLogs { get; set; } = new List<CaseStageLog>();
         public ICollection<InventoryMovement> InventoryMovements { get; set; } = new List<InventoryMovement>();
         public ICollection<ReworkRequest> ReworkRequests { get; set; } = new List<ReworkRequest>();
     }

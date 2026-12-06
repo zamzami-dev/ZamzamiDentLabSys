@@ -80,6 +80,18 @@ import type {
   CustodyBalanceDto,
   SalaryBalanceDto,
   BalancesOverviewDto,
+  CaseTypeDto,
+  CaseTypePayload,
+  TechnicianPricingPolicyDto,
+  TechnicianPricingPolicyPayload,
+  CaseWageSummaryDto,
+  PricingPreviewDto,
+  PricingPreviewRequest,
+  NotificationDto,
+  NotificationPreferenceDto,
+  NotificationPreferencePayload,
+  BackupFileDto,
+  BackupResultDto,
 } from './types';
 
 function data<T>(promise: Promise<{ data: T }>): Promise<T> {
@@ -88,6 +100,10 @@ function data<T>(promise: Promise<{ data: T }>): Promise<T> {
 
 export const authService = {
   login: (payload: LoginRequest) => data(api.post<LoginResponse>('/Auth/login', payload)),
+  refresh: (refreshToken: string) =>
+    data(api.post<LoginResponse>('/Auth/refresh', { refreshToken })),
+  logout: (refreshToken: string) =>
+    data(api.post<boolean>('/Auth/logout', { refreshToken })),
   changePassword: (payload: { userID: number; currentPassword: string; newPassword: string }) =>
     data(api.post<boolean>('/Auth/change-password', payload)),
 };
@@ -455,6 +471,43 @@ export const balancesService = {
   custody: (labId: number) => data(api.get<CustodyBalanceDto[]>('/Balances/custody', { params: { labId } })),
   salaries: (labId: number) => data(api.get<SalaryBalanceDto[]>('/Balances/salaries', { params: { labId } })),
   overview: (labId: number) => data(api.get<BalancesOverviewDto>('/Balances/overview', { params: { labId } })),
+};
+
+export const pricingService = {
+  caseTypes: (labId: number, includeInactive = false) =>
+    data(api.get<CaseTypeDto[]>('/CaseTypes', { params: { labId, includeInactive } })),
+  createCaseType: (payload: CaseTypePayload) => data(api.post<number>('/CaseTypes', payload)),
+  updateCaseType: (id: number, payload: CaseTypePayload) =>
+    data(api.put<boolean>(`/CaseTypes/${id}`, payload)),
+  deleteCaseType: (id: number) => data(api.delete<boolean>(`/CaseTypes/${id}`)),
+  policies: (labId: number, params: { technicianId?: number; caseTypeId?: number; stageTypeId?: number; includeInactive?: boolean } = {}) =>
+    data(api.get<TechnicianPricingPolicyDto[]>('/Pricing/policies', { params: { labId, ...params } })),
+  createPolicy: (payload: TechnicianPricingPolicyPayload) =>
+    data(api.post<number>('/Pricing/policies', payload)),
+  updatePolicy: (id: number, payload: TechnicianPricingPolicyPayload) =>
+    data(api.put<boolean>(`/Pricing/policies/${id}`, payload)),
+  deletePolicy: (id: number) => data(api.delete<boolean>(`/Pricing/policies/${id}`)),
+  preview: (payload: PricingPreviewRequest) =>
+    data(api.post<PricingPreviewDto>('/Pricing/preview', payload)),
+  caseWages: (caseId: number) =>
+    data(api.get<CaseWageSummaryDto>(`/Pricing/cases/${caseId}/wages`)),
+};
+
+export const notificationsService = {
+  list: (params: { unreadOnly?: boolean; take?: number } = {}) =>
+    data(api.get<NotificationDto[]>('/Notifications', { params })),
+  unreadCount: () => data(api.get<number>('/Notifications/unread-count')),
+  markRead: (id: number) => data(api.post<boolean>(`/Notifications/${id}/read`)),
+  markAllRead: () => data(api.post<number>('/Notifications/read-all')),
+  preferences: () => data(api.get<NotificationPreferenceDto[]>('/Notifications/preferences')),
+  updatePreferences: (items: NotificationPreferencePayload[]) =>
+    data(api.put<NotificationPreferenceDto[]>('/Notifications/preferences', items)),
+};
+
+export const backupsService = {
+  list: () => data(api.get<BackupFileDto[]>('/Backups')),
+  run: (label?: string) => data(api.post<BackupResultDto>('/Backups/run', null, { params: { label } })),
+  remove: (fileName: string) => data(api.delete<boolean>(`/Backups/${encodeURIComponent(fileName)}`)),
 };
 
 export const labsService = {

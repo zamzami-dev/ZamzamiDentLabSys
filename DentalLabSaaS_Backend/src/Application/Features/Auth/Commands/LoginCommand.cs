@@ -1,6 +1,9 @@
 using Application.DTOs;
+using Application.Common.Security;
+using Domain.Entities;
 using Domain.Interfaces.Repositories;
 using MediatR;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -39,6 +42,16 @@ namespace Application.Features.Auth.Commands
             var permissions = await _userRepository.GetRolePermissionsAsync(user.RoleId);
             var token = _jwtService.GenerateToken(user, permissions);
             var refreshToken = _jwtService.GenerateRefreshToken();
+
+            await _unitOfWork.Repository<RefreshToken>().AddAsync(new RefreshToken
+            {
+                UserID = user.Id,
+                LabID = user.LabID,
+                TokenHash = TokenHasher.Hash(refreshToken),
+                ExpiresAt = DateTime.UtcNow.AddDays(14),
+                CreatedAt = DateTime.UtcNow
+            });
+            await _unitOfWork.SaveChangesAsync();
 
             return new LoginResponse
             {

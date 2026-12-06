@@ -24,11 +24,12 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { casesService, clinicsService, dentistsService, patientsService, productsService, techniciansService } from '@/api/services';
+import { casesService, clinicsService, dentistsService, patientsService, productsService, techniciansService, pricingService } from '@/api/services';
 import { mapCase, mapCaseListItem, mapClinic, mapDentist, mapPatient, mapProduct, mapTechnician } from '@/api/mappers';
 import { CASE_STATUS_NUM, PRIORITY_NUM } from '@/api/mappers';
 import { hasPermission } from '@/auth/access';
 import type { Case, CaseStatus, CaseStep, Clinic, Dentist, Patient, Product, Technician } from '@/types';
+import type { CaseTypeDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
@@ -104,6 +105,10 @@ export default function Cases() {
     async () => (await techniciansService.list(labId)).map(mapTechnician),
     [labId],
   );
+  const { data: caseTypesData } = useAsyncData<CaseTypeDto[]>(
+    async () => pricingService.caseTypes(labId),
+    [labId],
+  );
 
   const cases = data ?? [];
   const clinics = clinicsData ?? [];
@@ -111,6 +116,7 @@ export default function Cases() {
   const patients = patientsData ?? [];
   const products = productsData ?? [];
   const technicians = techniciansData ?? [];
+  const caseTypes = caseTypesData ?? [];
   const canUpdateCases = hasPermission(user, 'cases.update');
 
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -145,12 +151,15 @@ export default function Cases() {
   const dentistOptions = dentists.map((d) => ({ value: String(d.id), label: d.name }));
   const patientOptions = patients.map((p) => ({ value: String(p.id), label: p.name }));
   const productOptions = products.map((p) => ({ value: String(p.id), label: p.name }));
+  const caseTypeOptions = caseTypes.map((c) => ({ value: String(c.caseTypeID), label: c.name }));
 
   const fields: FieldDef[] = [
     { name: 'clinicID', label: t('cases.clinic'), type: 'select', options: clinicOptions, required: true },
     { name: 'dentistID', label: t('cases.dentist'), type: 'select', options: dentistOptions, required: true },
     { name: 'patientID', label: t('cases.patient'), type: 'select', options: patientOptions },
     { name: 'productID', label: t('cases.product'), type: 'select', options: productOptions, required: true },
+    { name: 'caseTypeID', label: t('cases.caseType'), type: 'select', options: caseTypeOptions },
+    { name: 'technicianWageCap', label: t('cases.wageCap'), type: 'number', min: 0, step: '0.01' },
     { name: 'dueDate', label: t('cases.dueDate'), type: 'date', required: true, dateAfterToday: true },
     {
       name: 'priority',
@@ -175,6 +184,8 @@ export default function Cases() {
     dentistID: dentists[0] ? String(dentists[0].id) : '',
     patientID: '',
     productID: products[0] ? String(products[0].id) : '',
+    caseTypeID: '',
+    technicianWageCap: '',
     dueDate: new Date().toISOString().slice(0, 10),
     priority: 'normal',
     toothNumbers: '',
@@ -196,6 +207,11 @@ export default function Cases() {
         dueDate: String(values.dueDate ?? ''),
         priority: PRIORITY_NUM[String(values.priority ?? 'normal') as Case['priority']],
         clinicalNotes: values.clinicalNotes ? String(values.clinicalNotes) : null,
+        caseTypeID: values.caseTypeID ? Number(values.caseTypeID) : null,
+        technicianWageCap:
+          values.technicianWageCap === '' || values.technicianWageCap === null || values.technicianWageCap === undefined
+            ? null
+            : Number(values.technicianWageCap),
         items: [
           {
             productID: Number(values.productID),
@@ -542,6 +558,9 @@ function StepRow({
   );
   const [qc, setQc] = useState(step.qcPassed === true ? 'pass' : step.qcPassed === false ? 'fail' : '');
   const [remarks, setRemarks] = useState(step.remarks ?? '');
+  const [isRework, setIsRework] = useState(false);
+  const [faultSide, setFaultSide] = useState('');
+  const [reworkFactor, setReworkFactor] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -554,6 +573,12 @@ function StepRow({
         technicianID: technicianId ? Number(technicianId) : null,
         remarks: remarks.trim() || null,
         qcPassed: step.isQcStage ? (qc === '' ? null : qc === 'pass') : null,
+        isRework,
+        faultSide: isRework && faultSide ? Number(faultSide) : null,
+        reworkFactor:
+          isRework && reworkFactor !== '' && reworkFactor !== null
+            ? Number(reworkFactor)
+            : null,
       });
       onUpdated();
     } catch (err) {
@@ -596,6 +621,7 @@ function StepRow({
       </div>
 
       {canUpdate && (
+        <>
         <div className={cn('grid grid-cols-1 md:grid-cols-4 gap-2', isRTL && 'text-right')}>
           <select
             className="h-8 rounded-md border border-input bg-background px-2 text-xs"
@@ -642,6 +668,43 @@ function StepRow({
             {saving ? t('common.saving') : t('common.save')}
           </Button>
         </div>
+        <div className={cn('flex flex-wrap items-center gap-3', isRTL && 'flex-row-reverse')}>
+          <label className="flex items-center gap-2 text-xs">
+            <input
+              type="checkbox"
+              checked={isRework}
+              onChange={(event) => setIsRework(event.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            {t('cases.rework')}
+          </label>
+          {isRework && (
+            <>
+              <select
+                className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                value={faultSide}
+                onChange={(event) => setFaultSide(event.target.value)}
+              >
+                <option value="">{t('cases.faultSide')}</option>
+                <option value="1">{t('cases.faultSides.lab')}</option>
+                <option value="2">{t('cases.faultSides.clinic')}</option>
+                <option value="3">{t('cases.faultSides.patient')}</option>
+                <option value="4">{t('cases.faultSides.unknown')}</option>
+              </select>
+              <Input
+                type="number"
+                className="h-8 w-28 text-xs"
+                min={0}
+                max={1}
+                step="0.01"
+                value={reworkFactor}
+                onChange={(event) => setReworkFactor(event.target.value)}
+                placeholder={t('cases.reworkFactor')}
+              />
+            </>
+          )}
+        </div>
+        </>
       )}
 
       {step.isQcStage && canUpdate && (

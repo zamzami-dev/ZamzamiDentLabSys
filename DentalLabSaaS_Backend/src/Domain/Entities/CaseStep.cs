@@ -36,6 +36,7 @@ namespace Domain.Entities
         public CaseItem? CaseItem { get; set; }
         public WorkStageType StageType { get; set; } = null!;
         public Technician? Technician { get; set; }
+        public ICollection<CaseStageLog> StageLogs { get; set; } = new List<CaseStageLog>();
 
         private decimal CalculateLaborCost()
         {

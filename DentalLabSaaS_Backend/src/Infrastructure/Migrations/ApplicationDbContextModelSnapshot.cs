@@ -73,6 +73,9 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int?>("CaseTypeID")
+                        .HasColumnType("int");
+
                     b.Property<int>("ClinicID")
                         .HasColumnType("int");
 
@@ -136,6 +139,10 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(25)
                         .HasColumnType("nvarchar(25)");
 
+                    b.Property<decimal?>("TechnicianWageCap")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal>("TotalCost")
                         .ValueGeneratedOnAdd()
                         .HasPrecision(18, 2)
@@ -152,6 +159,8 @@ namespace Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("CaseID");
+
+                    b.HasIndex("CaseTypeID");
 
                     b.HasIndex("CreatedByUserID");
 
@@ -436,6 +445,108 @@ namespace Infrastructure.Migrations
                     b.ToTable("CaseRequestItems", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.CaseStageLog", b =>
+                {
+                    b.Property<int>("StageLogID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StageLogID"));
+
+                    b.Property<int>("AccrualStatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("AccruedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("BaseAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Basis")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CalculatedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("CaseID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CaseStepID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CaseTypeID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("FaultSide")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("FinalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsRework")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PolicyID")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ReworkFactor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("StageTypeID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TechnicianID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Unit")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WageType")
+                        .HasColumnType("int");
+
+                    b.HasKey("StageLogID");
+
+                    b.HasIndex("CaseID");
+
+                    b.HasIndex("CaseStepID");
+
+                    b.HasIndex("CaseTypeID");
+
+                    b.HasIndex("LabID");
+
+                    b.HasIndex("PolicyID");
+
+                    b.HasIndex("StageTypeID");
+
+                    b.HasIndex("TechnicianID");
+
+                    b.ToTable("CaseStageLogs");
+                });
+
             modelBuilder.Entity("Domain.Entities.CaseStep", b =>
                 {
                     b.Property<int>("StepID")
@@ -491,6 +602,49 @@ namespace Infrastructure.Migrations
                     b.HasIndex("TechnicianID");
 
                     b.ToTable("CaseSteps");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseType", b =>
+                {
+                    b.Property<int>("CaseTypeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CaseTypeID"));
+
+                    b.Property<string>("Code")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("CaseTypeID");
+
+                    b.HasIndex("LabID");
+
+                    b.ToTable("CaseTypes");
                 });
 
             modelBuilder.Entity("Domain.Entities.CashAccount", b =>
@@ -1529,6 +1683,39 @@ namespace Infrastructure.Migrations
                     b.ToTable("Notifications", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.NotificationPreference", b =>
+                {
+                    b.Property<int>("NotificationPreferenceID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationPreferenceID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EmailEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("InAppEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("NotificationPreferenceID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("NotificationPreferences");
+                });
+
             modelBuilder.Entity("Domain.Entities.Patient", b =>
                 {
                     b.Property<int>("PatientID")
@@ -1938,6 +2125,49 @@ namespace Infrastructure.Migrations
                     b.ToTable("PurchasePayments", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<int>("RefreshTokenID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RefreshTokenID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedByIp")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReplacedByTokenHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserAgent")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("RefreshTokenID");
+
+                    b.HasIndex("UserID");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReworkRequest", b =>
                 {
                     b.Property<int>("ReworkID")
@@ -2309,6 +2539,76 @@ namespace Infrastructure.Migrations
                     b.HasIndex("LabID");
 
                     b.ToTable("Technicians");
+                });
+
+            modelBuilder.Entity("Domain.Entities.TechnicianPricingPolicy", b =>
+                {
+                    b.Property<int>("PolicyID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PolicyID"));
+
+                    b.Property<int>("Basis")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CaseTypeID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveFrom")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EffectiveTo")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("StageTypeID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TechnicianID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Unit")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("WageType")
+                        .HasColumnType("int");
+
+                    b.HasKey("PolicyID");
+
+                    b.HasIndex("CaseTypeID");
+
+                    b.HasIndex("LabID");
+
+                    b.HasIndex("StageTypeID");
+
+                    b.HasIndex("TechnicianID");
+
+                    b.ToTable("TechnicianPricingPolicies");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
@@ -2694,6 +2994,10 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Case", b =>
                 {
+                    b.HasOne("Domain.Entities.CaseType", "CaseType")
+                        .WithMany("Cases")
+                        .HasForeignKey("CaseTypeID");
+
                     b.HasOne("Domain.Entities.Clinic", "Clinic")
                         .WithMany("Cases")
                         .HasForeignKey("ClinicID")
@@ -2719,6 +3023,8 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Patient", "Patient")
                         .WithMany("Cases")
                         .HasForeignKey("PatientID");
+
+                    b.Navigation("CaseType");
 
                     b.Navigation("Clinic");
 
@@ -2847,6 +3153,59 @@ namespace Infrastructure.Migrations
                     b.Navigation("Shade");
                 });
 
+            modelBuilder.Entity("Domain.Entities.CaseStageLog", b =>
+                {
+                    b.HasOne("Domain.Entities.Case", "Case")
+                        .WithMany("StageLogs")
+                        .HasForeignKey("CaseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.CaseStep", "CaseStep")
+                        .WithMany("StageLogs")
+                        .HasForeignKey("CaseStepID");
+
+                    b.HasOne("Domain.Entities.CaseType", "CaseType")
+                        .WithMany()
+                        .HasForeignKey("CaseTypeID");
+
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.TechnicianPricingPolicy", "Policy")
+                        .WithMany()
+                        .HasForeignKey("PolicyID");
+
+                    b.HasOne("Domain.Entities.WorkStageType", "StageType")
+                        .WithMany()
+                        .HasForeignKey("StageTypeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Technician", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Case");
+
+                    b.Navigation("CaseStep");
+
+                    b.Navigation("CaseType");
+
+                    b.Navigation("Lab");
+
+                    b.Navigation("Policy");
+
+                    b.Navigation("StageType");
+
+                    b.Navigation("Technician");
+                });
+
             modelBuilder.Entity("Domain.Entities.CaseStep", b =>
                 {
                     b.HasOne("Domain.Entities.Case", "Case")
@@ -2874,6 +3233,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("StageType");
 
                     b.Navigation("Technician");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseType", b =>
+                {
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lab");
                 });
 
             modelBuilder.Entity("Domain.Entities.CashAccount", b =>
@@ -3171,6 +3541,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Domain.Entities.NotificationPreference", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.Patient", b =>
                 {
                     b.HasOne("Domain.Entities.Clinic", "Clinic")
@@ -3334,6 +3715,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("Lab");
                 });
 
+            modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Domain.Entities.ReworkRequest", b =>
                 {
                     b.HasOne("Domain.Entities.Lab", "Lab")
@@ -3426,6 +3818,37 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Lab");
+                });
+
+            modelBuilder.Entity("Domain.Entities.TechnicianPricingPolicy", b =>
+                {
+                    b.HasOne("Domain.Entities.CaseType", "CaseType")
+                        .WithMany("PricingPolicies")
+                        .HasForeignKey("CaseTypeID");
+
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.WorkStageType", "StageType")
+                        .WithMany()
+                        .HasForeignKey("StageTypeID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Technician", "Technician")
+                        .WithMany()
+                        .HasForeignKey("TechnicianID");
+
+                    b.Navigation("CaseType");
+
+                    b.Navigation("Lab");
+
+                    b.Navigation("StageType");
+
+                    b.Navigation("Technician");
                 });
 
             modelBuilder.Entity("Domain.Entities.User", b =>
@@ -3560,6 +3983,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("InventoryMovements");
 
                     b.Navigation("ReworkRequests");
+
+                    b.Navigation("StageLogs");
                 });
 
             modelBuilder.Entity("Domain.Entities.CaseItem", b =>
@@ -3572,6 +3997,18 @@ namespace Infrastructure.Migrations
                     b.Navigation("Attachments");
 
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseStep", b =>
+                {
+                    b.Navigation("StageLogs");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseType", b =>
+                {
+                    b.Navigation("Cases");
+
+                    b.Navigation("PricingPolicies");
                 });
 
             modelBuilder.Entity("Domain.Entities.CashAccount", b =>

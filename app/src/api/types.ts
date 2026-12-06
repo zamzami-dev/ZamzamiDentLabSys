@@ -90,10 +90,16 @@ export interface CaseDto {
   totalPrice: number;
   totalCost: number;
   profitMargin: number;
+  caseTypeID?: number | null;
+  caseTypeName?: string | null;
+  technicianWageCap?: number | null;
+  technicianWageTotal: number;
+  technicianWageAccrued: number;
   caseRequestID?: number | null;
   requestNumber?: string | null;
   items: CaseItemDto[];
   steps: CaseStepDto[];
+  stageLogs: CaseStageLogDto[];
 }
 
 export interface CreateCasePayload {
@@ -106,6 +112,8 @@ export interface CreateCasePayload {
   clinicalNotes?: string | null;
   specialInstructions?: string | null;
   impressionType?: string | null;
+  caseTypeID?: number | null;
+  technicianWageCap?: number | null;
   items: Array<{
     productID: number;
     toothNumbers: string;
@@ -825,6 +833,9 @@ export interface UpdateCaseStepPayload {
   technicianID?: number | null;
   remarks?: string | null;
   qcPassed?: boolean | null;
+  isRework?: boolean;
+  faultSide?: number | null;
+  reworkFactor?: number | null;
 }
 
 export interface ExpenseDto {
@@ -1068,4 +1079,159 @@ export interface BalancesOverviewDto {
   summary: BalanceSummaryDto;
   clinics: ClinicBalanceDto[];
   suppliers: SupplierBalanceDto[];
+}
+
+// ---- Technician pricing ----
+
+export type WageType = 1 | 2; // 1 = Percentage, 2 = FixedAmount
+export type PricingUnit = 1 | 2; // 1 = PerTooth, 2 = PerCase
+export type PricingBasis = 1 | 2; // 1 = NetInvoice, 2 = ListPrice
+
+export interface CaseTypeDto {
+  caseTypeID: number;
+  name: string;
+  code?: string | null;
+  description?: string | null;
+  isActive: boolean;
+  caseCount: number;
+  policyCount: number;
+}
+
+export interface CaseTypePayload {
+  name: string;
+  code?: string | null;
+  description?: string | null;
+  isActive: boolean;
+}
+
+export interface TechnicianPricingPolicyDto {
+  policyID: number;
+  technicianID?: number | null;
+  technicianName?: string | null;
+  caseTypeID?: number | null;
+  caseTypeName?: string | null;
+  stageTypeID: number;
+  stageName: string;
+  wageType: string;
+  unit: string;
+  basis: string;
+  rate: number;
+  effectiveFrom?: string | null;
+  effectiveTo?: string | null;
+  isActive: boolean;
+  notes?: string | null;
+  priority: number;
+}
+
+export interface TechnicianPricingPolicyPayload {
+  technicianID?: number | null;
+  caseTypeID?: number | null;
+  stageTypeID: number;
+  wageType: WageType;
+  unit: PricingUnit;
+  basis: PricingBasis;
+  rate: number;
+  effectiveFrom?: string | null;
+  effectiveTo?: string | null;
+  isActive: boolean;
+  notes?: string | null;
+}
+
+export interface CaseStageLogDto {
+  stageLogID: number;
+  caseStepID?: number | null;
+  stageTypeID: number;
+  stageName: string;
+  technicianID: number;
+  technicianName: string;
+  caseTypeID?: number | null;
+  policyID?: number | null;
+  wageType: string;
+  unit: string;
+  basis: string;
+  baseAmount: number;
+  quantity: number;
+  rate: number;
+  calculatedAmount: number;
+  isRework: boolean;
+  faultSide?: string | null;
+  reworkFactor: number;
+  finalAmount: number;
+  accrualStatus: string;
+  accruedAt?: string | null;
+}
+
+export interface PricingPreviewDto {
+  policyID?: number | null;
+  policyLevel: string;
+  wageType: string;
+  unit: string;
+  basis: string;
+  baseAmount: number;
+  quantity: number;
+  rate: number;
+  calculatedAmount: number;
+  reworkFactor: number;
+  finalAmount: number;
+  alreadyAllocated: number;
+  caseCap?: number | null;
+}
+
+export interface PricingPreviewRequest {
+  caseID: number;
+  technicianID: number;
+  stageTypeID: number;
+  isRework: boolean;
+  faultSide?: number | null;
+  reworkFactor?: number | null;
+}
+
+export interface CaseWageSummaryDto {
+  caseID: number;
+  caseCap?: number | null;
+  pendingTotal: number;
+  accruedTotal: number;
+  grandTotal: number;
+  logs: CaseStageLogDto[];
+}
+
+// ---- Notifications ----
+
+export interface NotificationDto {
+  notificationID: number;
+  type: string;
+  title: string;
+  body?: string | null;
+  relatedEntity?: string | null;
+  relatedID?: number | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationPreferenceDto {
+  type: string;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+}
+
+export interface NotificationPreferencePayload {
+  type: number;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+}
+
+// ---- Backups ----
+
+export interface BackupFileDto {
+  fileName: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export interface BackupResultDto {
+  success: boolean;
+  fileName?: string | null;
+  sizeBytes: number;
+  createdAt?: string | null;
+  message?: string | null;
 }

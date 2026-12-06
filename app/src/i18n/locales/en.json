@@ -25,6 +25,7 @@
     "cash": "Cash",
     "technicians": "Technicians",
     "workStages": "Work Stages",
+    "pricing": "Technician Pricing",
     "users": "Users",
     "roles": "Roles",
     "permissions": "Permissions",
@@ -169,6 +170,17 @@
     "qcResult": "QC Result",
     "qcPass": "Passed",
     "qcFail": "Failed",
+    "caseType": "Case Type",
+    "wageCap": "Technician Wage Cap",
+    "rework": "Rework",
+    "faultSide": "Fault Side",
+    "reworkFactor": "Rework Factor",
+    "faultSides": {
+      "lab": "Lab (technician fault)",
+      "clinic": "Clinic (doctor fault)",
+      "patient": "Patient",
+      "unknown": "Unknown"
+    },
     "remarks": "Remarks",
     "actions": "Actions",
     "filterByStatus": "Filter by Status",
@@ -580,6 +592,53 @@
     "signingIn": "Signing in...",
     "validationError": "Please fill in all fields with a valid lab ID."
   },
+  "pricing": {
+    "title": "Technician Pricing",
+    "subtitle": "Manage case types and the wage policies that pay technicians per workflow stage.",
+    "tabs": {
+      "policies": "Wage Policies",
+      "caseTypes": "Case Types"
+    },
+    "hierarchyHint": "Priority: technician + case type + stage, then technician + stage, then the stage default.",
+    "caseTypesHint": "Case types group restorations so policies can target a specific product family.",
+    "newPolicy": "New Policy",
+    "editPolicy": "Edit Policy",
+    "newCaseType": "New Case Type",
+    "editCaseType": "Edit Case Type",
+    "caseTypeName": "Case Type Name",
+    "code": "Code",
+    "description": "Description",
+    "technician": "Technician",
+    "caseType": "Case Type",
+    "stage": "Workflow Stage",
+    "wageType": "Wage Type",
+    "unit": "Unit",
+    "basis": "Basis",
+    "rate": "Rate",
+    "effectiveFrom": "Effective From",
+    "effectiveTo": "Effective To",
+    "wageTypes": {
+      "percentage": "Percentage",
+      "fixed": "Fixed amount"
+    },
+    "units": {
+      "perTooth": "Per tooth",
+      "perCase": "Per case"
+    },
+    "bases": {
+      "netInvoice": "Net invoice (after discount)",
+      "listPrice": "List price"
+    },
+    "priorities": {
+      "specialized": "Technician + case type + stage",
+      "technician": "Technician + stage",
+      "default": "Stage default"
+    },
+    "allTechnicians": "All technicians",
+    "allCaseTypes": "All case types",
+    "caseCount": "Cases",
+    "policyCount": "Policies"
+  },
   "settings": {
     "tabs": {
       "general": "General",
@@ -597,13 +656,18 @@
     "country": "Country",
     "saved": "Saved successfully.",
     "notificationPrefs": "Notification Preferences",
-    "notifNewCase": "New case received",
-    "notifStatusChanged": "Case status changed",
-    "notifPayment": "Payment received",
-    "notifLowStock": "Low stock alert",
-    "notifOverdue": "Overdue case",
-    "notifInvoiceDue": "Invoice due",
-    "notifNotPersisted": "Notification preferences are not persisted by the current API.",
+    "notificationType": "Notification type",
+    "inApp": "In-app",
+    "emailChannel": "Email",
+    "notifTypes": {
+      "CaseReady": "Case ready",
+      "CaseDue": "Case due",
+      "StockLow": "Low stock",
+      "ReworkRequest": "Rework request",
+      "PaymentReceived": "Payment received",
+      "InvoiceOverdue": "Invoice overdue",
+      "SystemAlert": "System alert"
+    },
     "changePassword": "Change Password",
     "currentPassword": "Current Password",
     "newPassword": "New Password",
@@ -809,6 +873,7 @@
     "previous": "Previous",
     "submit": "Submit",
     "loading": "Loading...",
+    "reload": "Reload",
     "noData": "No data found",
     "error": "An error occurred",
     "success": "Success",
@@ -855,6 +920,7 @@
     "darkMode": "Dark Mode",
     "lightMode": "Light Mode",
     "accessDenied": "Access denied",
+    "markAllRead": "Mark all as read",
     "accessDeniedHint": "You do not have permission to view this page.",
     "total": "Total"
   },

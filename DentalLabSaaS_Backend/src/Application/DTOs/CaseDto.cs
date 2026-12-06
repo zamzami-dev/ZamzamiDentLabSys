@@ -20,10 +20,16 @@ namespace Application.DTOs
         public decimal TotalPrice { get; set; }
         public decimal TotalCost { get; set; }
         public decimal ProfitMargin { get; set; }
+        public int? CaseTypeID { get; set; }
+        public string? CaseTypeName { get; set; }
+        public decimal? TechnicianWageCap { get; set; }
+        public decimal TechnicianWageTotal { get; set; }
+        public decimal TechnicianWageAccrued { get; set; }
         public int? CaseRequestID { get; set; }
         public string? RequestNumber { get; set; }
         public List<CaseItemDto> Items { get; set; } = new();
         public List<CaseStepDto> Steps { get; set; } = new();
+        public List<CaseStageLogDto> StageLogs { get; set; } = new();
     }
 
     public class CaseItemDto
@@ -63,6 +69,8 @@ namespace Application.DTOs
         public string? ClinicalNotes { get; set; }
         public string? SpecialInstructions { get; set; }
         public string? ImpressionType { get; set; }
+        public int? CaseTypeID { get; set; }
+        public decimal? TechnicianWageCap { get; set; }
         public List<CreateCaseItemCommand> Items { get; set; } = new();
     }
 
@@ -121,5 +129,30 @@ namespace Application.DTOs
         public int OverdueCases { get; set; }
         public decimal TodayRevenue { get; set; }
         public List<CaseListDto> RecentCases { get; set; } = new();
+    }
+
+    public class CaseStageLogDto
+    {
+        public int StageLogID { get; set; }
+        public int? CaseStepID { get; set; }
+        public int StageTypeID { get; set; }
+        public string StageName { get; set; } = string.Empty;
+        public int TechnicianID { get; set; }
+        public string TechnicianName { get; set; } = string.Empty;
+        public int? CaseTypeID { get; set; }
+        public int? PolicyID { get; set; }
+        public string WageType { get; set; } = string.Empty;
+        public string Unit { get; set; } = string.Empty;
+        public string Basis { get; set; } = string.Empty;
+        public decimal BaseAmount { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal Rate { get; set; }
+        public decimal CalculatedAmount { get; set; }
+        public bool IsRework { get; set; }
+        public string? FaultSide { get; set; }
+        public decimal ReworkFactor { get; set; }
+        public decimal FinalAmount { get; set; }
+        public string AccrualStatus { get; set; } = string.Empty;
+        public System.DateTime? AccruedAt { get; set; }
     }
 }

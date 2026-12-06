@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { TOKEN_KEY, USER_KEY, UNAUTHORIZED_EVENT } from '@/api/client';
+import { TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY, UNAUTHORIZED_EVENT } from '@/api/client';
 import type { LoginResponse, UserDto } from '@/api/types';
 import { authService } from '@/api/services';
 
@@ -31,7 +31,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
 
   const logout = useCallback(() => {
+    const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+    if (refreshToken) {
+      void authService.logout(refreshToken).catch(() => undefined);
+    }
     localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     setToken(null);
     setUser(null);
@@ -53,6 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const response: LoginResponse = await authService.login({ username, password, labId });
       localStorage.setItem(TOKEN_KEY, response.token);
+      localStorage.setItem(REFRESH_TOKEN_KEY, response.refreshToken);
       localStorage.setItem(USER_KEY, JSON.stringify(response.user));
       setToken(response.token);
       setUser(response.user);

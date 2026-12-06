@@ -31,11 +31,19 @@ namespace API.Controllers
 
         [HttpPost("refresh")]
         [AllowAnonymous]
-        public async Task<ActionResult<LoginResponse>> Refresh([FromBody] string refreshToken)
+        [ProducesResponseType(typeof(LoginResponse), 200)]
+        [ProducesResponseType(400)]
+        public async Task<ActionResult<LoginResponse>> Refresh([FromBody] RefreshTokenRequest request)
         {
-            // Refresh-token persistence is not implemented in the backend yet.
-            // The frontend handles 401 responses by returning the user to the login screen.
-            return StatusCode(501, new { message = "Refresh tokens are not supported by this API version." });
+            var result = await _mediator.Send(new RefreshTokenCommand(request.RefreshToken));
+            return Ok(result);
+        }
+
+        [HttpPost("logout")]
+        [AllowAnonymous]
+        public async Task<ActionResult<bool>> Logout([FromBody] RefreshTokenRequest request)
+        {
+            return Ok(await _mediator.Send(new RevokeRefreshTokenCommand(request.RefreshToken)));
         }
 
         [HttpPost("change-password")]

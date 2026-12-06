@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Pricing;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
@@ -18,17 +19,20 @@ namespace Application.Features.Cases.Commands
         private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
         private readonly INotificationService _notification;
+        private readonly ITechnicianPricingService _pricing;
 
         public UpdateCaseStatusCommandHandler(
             IUnitOfWork unitOfWork,
             ICurrentUserService currentUser,
             IDateTimeService dateTime,
-            INotificationService notification)
+            INotificationService notification,
+            ITechnicianPricingService pricing)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _dateTime = dateTime;
             _notification = notification;
+            _pricing = pricing;
         }
 
         public async Task<bool> Handle(UpdateCaseStatusCommand request, CancellationToken cancellationToken)
@@ -46,6 +50,11 @@ namespace Application.Features.Cases.Commands
             }
 
             caseEntity.UpdatedAt = _dateTime.Now;
+
+            // الأجر لا يُرحّل إلا بعد اعتماد الجودة أو التسليم.
+            if (request.Status is CaseStatus.Ready or CaseStatus.Delivered)
+                await _pricing.AccrueCaseWagesAsync(labId, caseEntity.CaseID);
+
             await _unitOfWork.SaveChangesAsync();
 
             // Send notification if case is ready

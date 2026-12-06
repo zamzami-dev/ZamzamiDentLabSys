@@ -84,7 +84,10 @@ namespace API.Controllers
                 (StepStatus)data.Status,
                 data.TechnicianID,
                 data.Remarks,
-                data.QCPassed));
+                data.QCPassed,
+                data.IsRework,
+                data.FaultSide,
+                data.ReworkFactor));
             return Ok(result);
         }
 

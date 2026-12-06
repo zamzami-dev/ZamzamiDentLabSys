@@ -25,6 +25,8 @@ namespace Application.Features.Cases.Commands
         public string? ClinicalNotes { get; set; }
         public string? SpecialInstructions { get; set; }
         public string? ImpressionType { get; set; }
+        public int? CaseTypeID { get; set; }
+        public decimal? TechnicianWageCap { get; set; }
         public System.Collections.Generic.List<CreateCaseItemCommand> Items { get; set; } = new();
     }
 
@@ -63,6 +65,20 @@ namespace Application.Features.Cases.Commands
                     throw new NotFoundException(nameof(Patient), data.PatientID.Value);
             }
 
+            if (data.CaseTypeID.HasValue)
+            {
+                var caseType = await _unitOfWork.Repository<CaseType>().GetByIdAsync(data.CaseTypeID.Value);
+                if (caseType == null || caseType.IsDeleted || caseType.LabID != labId)
+                    throw new NotFoundException(nameof(CaseType), data.CaseTypeID.Value);
+            }
+
+            if (data.TechnicianWageCap.HasValue && data.TechnicianWageCap.Value < 0)
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        "TechnicianWageCap", "Technician wage cap cannot be negative.")
+                });
+
             // Generate case number
             var year = _dateTime.Now.Year;
             var sequence = await _unitOfWork.Cases.GetNextCaseSequenceAsync(labId, year);
@@ -81,6 +97,8 @@ namespace Application.Features.Cases.Commands
                 ClinicalNotes = data.ClinicalNotes,
                 SpecialInstructions = data.SpecialInstructions,
                 ImpressionType = data.ImpressionType,
+                CaseTypeID = data.CaseTypeID,
+                TechnicianWageCap = data.TechnicianWageCap,
                 CreatedByUserID = _currentUser.UserId,
                 ReceivedDate = _dateTime.Now
             };

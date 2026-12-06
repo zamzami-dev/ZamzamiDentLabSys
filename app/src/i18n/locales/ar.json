@@ -25,6 +25,7 @@
     "cash": "الصندوق",
     "technicians": "الفنيين",
     "workStages": "مراحل العمل",
+    "pricing": "تسعير الفنيين",
     "users": "المستخدمون",
     "roles": "الأدوار",
     "permissions": "الصلاحيات",
@@ -169,6 +170,17 @@
     "qcResult": "نتيجة فحص الجودة",
     "qcPass": "ناجح",
     "qcFail": "راسب",
+    "caseType": "نوع التركيب",
+    "wageCap": "الحد الأقصى لأجر الفني",
+    "rework": "إعادة عمل",
+    "faultSide": "جهة الخطأ",
+    "reworkFactor": "معامل إعادة العمل",
+    "faultSides": {
+      "lab": "المختبر (خطأ الفني)",
+      "clinic": "العيادة (خطأ الطبيب)",
+      "patient": "المريض",
+      "unknown": "غير محدد"
+    },
     "remarks": "ملاحظات",
     "actions": "إجراءات",
     "filterByStatus": "تصفية حسب الحالة",
@@ -580,6 +592,53 @@
     "signingIn": "جارٍ تسجيل الدخول...",
     "validationError": "يرجى تعبئة جميع الحقول بمعرّف مختبر صالح."
   },
+  "pricing": {
+    "title": "تسعير الفنيين",
+    "subtitle": "إدارة أنواع التركيبات وسياسات أجور الفنيين لكل مرحلة عمل.",
+    "tabs": {
+      "policies": "سياسات الأجور",
+      "caseTypes": "أنواع التركيبات"
+    },
+    "hierarchyHint": "الأولوية: الفني + نوع التركيب + المرحلة، ثم الفني + المرحلة، ثم السعر الافتراضي للمرحلة.",
+    "caseTypesHint": "أنواع التركيبات تجمّع الأعمال حتى تستهدف السياسات عائلة منتج محددة.",
+    "newPolicy": "سياسة جديدة",
+    "editPolicy": "تعديل السياسة",
+    "newCaseType": "نوع تركيب جديد",
+    "editCaseType": "تعديل نوع التركيب",
+    "caseTypeName": "اسم نوع التركيب",
+    "code": "الرمز",
+    "description": "الوصف",
+    "technician": "الفني",
+    "caseType": "نوع التركيب",
+    "stage": "مرحلة العمل",
+    "wageType": "نوع الأجر",
+    "unit": "الوحدة",
+    "basis": "الأساس",
+    "rate": "القيمة",
+    "effectiveFrom": "ساري من",
+    "effectiveTo": "ساري حتى",
+    "wageTypes": {
+      "percentage": "نسبة مئوية",
+      "fixed": "مبلغ ثابت"
+    },
+    "units": {
+      "perTooth": "لكل سن",
+      "perCase": "لكل حالة"
+    },
+    "bases": {
+      "netInvoice": "صافي الفاتورة (بعد الخصم)",
+      "listPrice": "سعر القائمة"
+    },
+    "priorities": {
+      "specialized": "الفني + نوع التركيب + المرحلة",
+      "technician": "الفني + المرحلة",
+      "default": "افتراضي المرحلة"
+    },
+    "allTechnicians": "كل الفنيين",
+    "allCaseTypes": "كل أنواع التركيبات",
+    "caseCount": "الحالات",
+    "policyCount": "السياسات"
+  },
   "settings": {
     "tabs": {
       "general": "عام",
@@ -597,13 +656,18 @@
     "country": "الدولة",
     "saved": "تم الحفظ بنجاح.",
     "notificationPrefs": "تفضيلات الإشعارات",
-    "notifNewCase": "حالة جديدة واردة",
-    "notifStatusChanged": "تغيّر حالة الحالة",
-    "notifPayment": "تم استلام دفعة",
-    "notifLowStock": "تنبيه انخفاض المخزون",
-    "notifOverdue": "حالة متأخرة",
-    "notifInvoiceDue": "فاتورة مستحقة",
-    "notifNotPersisted": "تفضيلات الإشعارات غير محفوظة في واجهة البرمجة الحالية.",
+    "notificationType": "نوع الإشعار",
+    "inApp": "داخل التطبيق",
+    "emailChannel": "البريد الإلكتروني",
+    "notifTypes": {
+      "CaseReady": "جاهزية الحالة",
+      "CaseDue": "استحقاق الحالة",
+      "StockLow": "انخفاض المخزون",
+      "ReworkRequest": "طلب إعادة عمل",
+      "PaymentReceived": "تم استلام دفعة",
+      "InvoiceOverdue": "فاتورة متأخرة",
+      "SystemAlert": "تنبيه نظام"
+    },
     "changePassword": "تغيير كلمة المرور",
     "currentPassword": "كلمة المرور الحالية",
     "newPassword": "كلمة المرور الجديدة",
@@ -809,6 +873,7 @@
     "previous": "السابق",
     "submit": "إرسال",
     "loading": "جاري التحميل...",
+    "reload": "إعادة تحميل",
     "noData": "لا توجد بيانات",
     "error": "حدث خطأ",
     "success": "نجاح",
@@ -855,6 +920,7 @@
     "darkMode": "الوضع الداكن",
     "lightMode": "الوضع الفاتح",
     "accessDenied": "تم رفض الوصول",
+    "markAllRead": "تعليم الكل كمقروء",
     "accessDeniedHint": "ليس لديك صلاحية لعرض هذه الصفحة.",
     "total": "الإجمالي"
   },

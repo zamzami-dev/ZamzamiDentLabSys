@@ -1,6 +1,7 @@
 using Application.Common.Exceptions;
 using Application.DTOs;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
@@ -56,6 +57,15 @@ namespace Application.Features.Cases.Queries
                 TotalPrice = caseEntity.TotalPrice,
                 TotalCost = caseEntity.TotalCost,
                 ProfitMargin = caseEntity.ProfitMargin,
+                CaseTypeID = caseEntity.CaseTypeID,
+                CaseTypeName = caseEntity.CaseType?.Name,
+                TechnicianWageCap = caseEntity.TechnicianWageCap,
+                TechnicianWageTotal = caseEntity.StageLogs
+                    .Where(l => l.AccrualStatus != WageAccrualStatus.Reversed)
+                    .Sum(l => l.FinalAmount),
+                TechnicianWageAccrued = caseEntity.StageLogs
+                    .Where(l => l.AccrualStatus == WageAccrualStatus.Accrued)
+                    .Sum(l => l.FinalAmount),
                 CaseRequestID = sourceRequest?.CaseRequestID,
                 RequestNumber = sourceRequest?.RequestNumber,
                 Items = caseEntity.CaseItems.Select(i => new CaseItemDto
@@ -81,6 +91,30 @@ namespace Application.Features.Cases.Queries
                     QCPassed = s.QCPassed,
                     IsQCStage = s.StageType?.IsQCStage ?? false,
                     Remarks = s.Remarks
+                }).ToList(),
+                StageLogs = caseEntity.StageLogs.Select(l => new CaseStageLogDto
+                {
+                    StageLogID = l.StageLogID,
+                    CaseStepID = l.CaseStepID,
+                    StageTypeID = l.StageTypeID,
+                    StageName = l.StageType?.StageName ?? "",
+                    TechnicianID = l.TechnicianID,
+                    TechnicianName = $"{l.Technician?.FirstName} {l.Technician?.LastName}".Trim(),
+                    CaseTypeID = l.CaseTypeID,
+                    PolicyID = l.PolicyID,
+                    WageType = l.WageType.ToString(),
+                    Unit = l.Unit.ToString(),
+                    Basis = l.Basis.ToString(),
+                    BaseAmount = l.BaseAmount,
+                    Quantity = l.Quantity,
+                    Rate = l.Rate,
+                    CalculatedAmount = l.CalculatedAmount,
+                    IsRework = l.IsRework,
+                    FaultSide = l.FaultSide?.ToString(),
+                    ReworkFactor = l.ReworkFactor,
+                    FinalAmount = l.FinalAmount,
+                    AccrualStatus = l.AccrualStatus.ToString(),
+                    AccruedAt = l.AccruedAt
                 }).ToList()
             };
         }
