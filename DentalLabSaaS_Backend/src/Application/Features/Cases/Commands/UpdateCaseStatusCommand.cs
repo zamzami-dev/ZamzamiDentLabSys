@@ -15,20 +15,27 @@ namespace Application.Features.Cases.Commands
     public class UpdateCaseStatusCommandHandler : IRequestHandler<UpdateCaseStatusCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
         private readonly INotificationService _notification;
 
-        public UpdateCaseStatusCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime, INotificationService notification)
+        public UpdateCaseStatusCommandHandler(
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUser,
+            IDateTimeService dateTime,
+            INotificationService notification)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
             _dateTime = dateTime;
             _notification = notification;
         }
 
         public async Task<bool> Handle(UpdateCaseStatusCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var caseEntity = await _unitOfWork.Cases.GetByIdAsync(request.CaseID);
-            if (caseEntity == null || caseEntity.IsDeleted)
+            if (caseEntity == null || caseEntity.IsDeleted || caseEntity.LabID != labId)
                 throw new NotFoundException(nameof(Case), request.CaseID);
 
             caseEntity.Status = request.Status;

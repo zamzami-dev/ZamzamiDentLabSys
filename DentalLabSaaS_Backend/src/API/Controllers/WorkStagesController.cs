@@ -1,5 +1,7 @@
+using API.Extensions;
 using Application.DTOs;
 using Application.Features.WorkStages;
+using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,17 +16,22 @@ namespace API.Controllers
     public class WorkStagesController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public WorkStagesController(IMediator mediator)
+        public WorkStagesController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
         [ProducesResponseType(typeof(List<WorkStageDto>), 200)]
-        public async Task<ActionResult<List<WorkStageDto>>> GetList([FromQuery] int labId)
+        public async Task<ActionResult<List<WorkStageDto>>> GetList([FromQuery] int? labId = null)
         {
-            return Ok(await _mediator.Send(new GetWorkStagesListQuery(labId)));
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            return Ok(await _mediator.Send(new GetWorkStagesListQuery(effectiveLabId)));
         }
 
         [HttpPost]

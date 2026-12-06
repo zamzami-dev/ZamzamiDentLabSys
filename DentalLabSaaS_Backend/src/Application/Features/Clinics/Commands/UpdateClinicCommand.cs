@@ -27,19 +27,23 @@ namespace Application.Features.Clinics.Commands
     public class UpdateClinicCommandHandler : IRequestHandler<UpdateClinicCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
 
-        public UpdateClinicCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public UpdateClinicCommandHandler(
+            IUnitOfWork unitOfWork, ICurrentUserService currentUser, IDateTimeService dateTime)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
             _dateTime = dateTime;
         }
 
         public async Task<bool> Handle(UpdateClinicCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var clinic = await _unitOfWork.Clinics.GetByIdAsync(data.ClinicID);
-            if (clinic == null || clinic.IsDeleted)
+            if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
                 throw new NotFoundException(nameof(Clinic), data.ClinicID);
 
             clinic.ClinicName = data.ClinicName;

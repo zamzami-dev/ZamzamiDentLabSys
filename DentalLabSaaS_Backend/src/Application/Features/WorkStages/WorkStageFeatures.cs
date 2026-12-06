@@ -93,17 +93,20 @@ namespace Application.Features.WorkStages
     public class UpdateWorkStageCommandHandler : IRequestHandler<UpdateWorkStageCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateWorkStageCommandHandler(IUnitOfWork unitOfWork)
+        public UpdateWorkStageCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(UpdateWorkStageCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var stage = await _unitOfWork.Repository<WorkStageType>().GetByIdAsync(data.StageTypeID);
-            if (stage == null)
+            if (stage == null || stage.LabID != labId)
                 throw new NotFoundException(nameof(WorkStageType), data.StageTypeID);
 
             if (string.IsNullOrWhiteSpace(data.StageName))
@@ -124,16 +127,19 @@ namespace Application.Features.WorkStages
     public class DeleteWorkStageCommandHandler : IRequestHandler<DeleteWorkStageCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeleteWorkStageCommandHandler(IUnitOfWork unitOfWork)
+        public DeleteWorkStageCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(DeleteWorkStageCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var stage = await _unitOfWork.Repository<WorkStageType>().GetByIdAsync(request.StageTypeID);
-            if (stage == null)
+            if (stage == null || stage.LabID != labId)
                 throw new NotFoundException(nameof(WorkStageType), request.StageTypeID);
 
             var inUse = await _unitOfWork.Repository<CaseStep>()

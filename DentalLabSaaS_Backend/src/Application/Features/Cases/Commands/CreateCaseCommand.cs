@@ -46,6 +46,23 @@ namespace Application.Features.Cases.Commands
             var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
 
+            // Every related entity has to belong to the caller's lab; otherwise a
+            // client could attach another lab's clinic/dentist/patient to its case.
+            var clinicEntity = await _unitOfWork.Clinics.GetByIdAsync(data.ClinicID);
+            if (clinicEntity == null || clinicEntity.IsDeleted || clinicEntity.LabID != labId)
+                throw new NotFoundException(nameof(Clinic), data.ClinicID);
+
+            var dentistEntity = await _unitOfWork.Repository<Dentist>().GetByIdAsync(data.DentistID);
+            if (dentistEntity == null || dentistEntity.IsDeleted || dentistEntity.LabID != labId)
+                throw new NotFoundException(nameof(Dentist), data.DentistID);
+
+            if (data.PatientID.HasValue)
+            {
+                var patientEntity = await _unitOfWork.Repository<Patient>().GetByIdAsync(data.PatientID.Value);
+                if (patientEntity == null || patientEntity.LabID != labId)
+                    throw new NotFoundException(nameof(Patient), data.PatientID.Value);
+            }
+
             // Generate case number
             var year = _dateTime.Now.Year;
             var sequence = await _unitOfWork.Cases.GetNextCaseSequenceAsync(labId, year);
@@ -72,7 +89,8 @@ namespace Application.Features.Cases.Commands
             foreach (var item in data.Items)
             {
                 var product = await _unitOfWork.Repository<Product>().GetByIdAsync(item.ProductID);
-                if (product == null)
+                if (product == null || product.IsDeleted ||
+                    (product.LabID.HasValue && product.LabID.Value != labId))
                     throw new NotFoundException(nameof(Product), item.ProductID);
 
                 caseEntity.CaseItems.Add(new CaseItem

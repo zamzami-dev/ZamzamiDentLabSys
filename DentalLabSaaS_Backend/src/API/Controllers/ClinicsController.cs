@@ -1,6 +1,9 @@
+using API.Extensions;
 using Application.DTOs;
 using Application.Features.Clinics.Commands;
-using Application.Features.Clinics.Queries;using MediatR;
+using Application.Features.Clinics.Queries;
+using Domain.Interfaces.Services;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
@@ -14,17 +17,23 @@ namespace API.Controllers
     public class ClinicsController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public ClinicsController(IMediator mediator)
+        public ClinicsController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
         [ProducesResponseType(typeof(List<ClinicDto>), 200)]
-        public async Task<ActionResult<List<ClinicDto>>> GetList([FromQuery] int labId, [FromQuery] string? search = null)
+        public async Task<ActionResult<List<ClinicDto>>> GetList(
+            [FromQuery] int? labId = null, [FromQuery] string? search = null)
         {
-            var query = new GetClinicsListQuery(labId, search);
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            var query = new GetClinicsListQuery(effectiveLabId, search);
             var result = await _mediator.Send(query);
             return Ok(result);
         }

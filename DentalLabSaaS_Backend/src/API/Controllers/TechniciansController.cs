@@ -1,5 +1,7 @@
+using API.Extensions;
 using Application.DTOs;
 using Application.Features.Technicians;
+using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,19 +16,24 @@ namespace API.Controllers
     public class TechniciansController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public TechniciansController(IMediator mediator)
+        public TechniciansController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
         [ProducesResponseType(typeof(List<TechnicianDto>), 200)]
         public async Task<ActionResult<List<TechnicianDto>>> GetList(
-            [FromQuery] int labId,
+            [FromQuery] int? labId = null,
             [FromQuery] string? search = null)
         {
-            var result = await _mediator.Send(new GetTechniciansListQuery(labId, search));
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            var result = await _mediator.Send(new GetTechniciansListQuery(effectiveLabId, search));
             return Ok(result);
         }
 

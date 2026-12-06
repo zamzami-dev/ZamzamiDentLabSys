@@ -1,8 +1,9 @@
-using API.Filters;
+using API.Extensions;
 using Application.DTOs;
 using Application.Features.Cases.Commands;
 using Application.Features.Cases.Queries;
 using Domain.Enums;
+using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,22 +17,28 @@ namespace API.Controllers
     public class CasesController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ICurrentUserService _currentUser;
 
-        public CasesController(IMediator mediator)
+        public CasesController(IMediator mediator, ICurrentUserService currentUser)
         {
             _mediator = mediator;
+            _currentUser = currentUser;
         }
 
         [HttpGet]
         [ProducesResponseType(typeof(PaginatedList<CaseListDto>), 200)]
         public async Task<ActionResult<PaginatedList<CaseListDto>>> GetList(
-            [FromQuery] int labId,
+            [FromQuery] int? labId = null,
             [FromQuery] CaseStatus? status = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20,
             [FromQuery] string? search = null)
         {
-            var query = new GetCasesListQuery(labId, status, page, pageSize, search);
+            // The effective lab id always comes from the authenticated user.
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            var query = new GetCasesListQuery(effectiveLabId, status, page, pageSize, search);
             var result = await _mediator.Send(query);
             return Ok(result);
         }
@@ -95,7 +102,10 @@ namespace API.Controllers
         [ProducesResponseType(typeof(CaseDashboardDto), 200)]
         public async Task<ActionResult<CaseDashboardDto>> GetDashboard(int labId)
         {
-            var query = new GetDashboardDataQuery(labId);
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            var query = new GetDashboardDataQuery(effectiveLabId);
             var result = await _mediator.Send(query);
             return Ok(result);
         }

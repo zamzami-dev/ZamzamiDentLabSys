@@ -116,13 +116,18 @@ namespace Application.Features.Units.Commands
             var usedByProduct = await _unitOfWork.Repository<Product>()
                 .ExistsAsync(p => p.UnitID == request.UnitID && !p.IsDeleted);
 
+            // A unit that is referenced by materials or products must stay in the
+            // database so historical rows keep a valid foreign key. Deactivate it
+            // instead of deleting it (plan §5.1).
             if (usedByMaterial || usedByProduct)
-                throw new ValidationException(new[]
-                {
-                    new FluentValidation.Results.ValidationFailure(
-                        "UnitID",
-                        "This unit is used by materials or products. Deactivate it instead of deleting.")
-                });
+            {
+                if (!unit.IsActive)
+                    return true;
+
+                unit.IsActive = false;
+                await _unitOfWork.SaveChangesAsync();
+                return true;
+            }
 
             await _unitOfWork.Repository<MeasurementUnit>().DeleteAsync(unit);
             await _unitOfWork.SaveChangesAsync();

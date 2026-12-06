@@ -2,6 +2,7 @@ using Application.Common.Exceptions;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
 using System.Linq;
 using System.Threading;
@@ -14,16 +15,20 @@ namespace Application.Features.Clinics.Queries
     public class GetClinicByIdQueryHandler : IRequestHandler<GetClinicByIdQuery, ClinicDetailDto>
     {
         private readonly IClinicRepository _clinicRepository;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetClinicByIdQueryHandler(IClinicRepository clinicRepository)
+        public GetClinicByIdQueryHandler(
+            IClinicRepository clinicRepository, ICurrentUserService currentUser)
         {
             _clinicRepository = clinicRepository;
+            _currentUser = currentUser;
         }
 
         public async Task<ClinicDetailDto> Handle(GetClinicByIdQuery request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var clinic = await _clinicRepository.GetWithDetailsAsync(request.ClinicID);
-            if (clinic == null || clinic.IsDeleted)
+            if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
                 throw new NotFoundException(nameof(Clinic), request.ClinicID);
 
             return new ClinicDetailDto

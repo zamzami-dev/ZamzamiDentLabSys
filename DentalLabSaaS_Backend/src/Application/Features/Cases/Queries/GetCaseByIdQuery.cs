@@ -2,6 +2,7 @@ using Application.Common.Exceptions;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
 using System.Linq;
 using System.Threading;
@@ -15,19 +16,23 @@ namespace Application.Features.Cases.Queries
     {
         private readonly ICaseRepository _caseRepository;
         private readonly ICaseRequestRepository _caseRequestRepository;
+        private readonly ICurrentUserService _currentUser;
 
         public GetCaseByIdQueryHandler(
             ICaseRepository caseRepository,
-            ICaseRequestRepository caseRequestRepository)
+            ICaseRequestRepository caseRequestRepository,
+            ICurrentUserService currentUser)
         {
             _caseRepository = caseRepository;
             _caseRequestRepository = caseRequestRepository;
+            _currentUser = currentUser;
         }
 
         public async Task<CaseDto> Handle(GetCaseByIdQuery request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var caseEntity = await _caseRepository.GetWithDetailsAsync(request.CaseID);
-            if (caseEntity == null || caseEntity.IsDeleted)
+            if (caseEntity == null || caseEntity.IsDeleted || caseEntity.LabID != labId)
                 throw new NotFoundException(nameof(Case), request.CaseID);
 
             var sourceRequest = (await _caseRequestRepository.FindAsync(r => r.CaseID == caseEntity.CaseID))

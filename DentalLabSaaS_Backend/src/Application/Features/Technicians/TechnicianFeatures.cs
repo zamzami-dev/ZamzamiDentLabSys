@@ -139,17 +139,20 @@ namespace Application.Features.Technicians
     public class UpdateTechnicianCommandHandler : IRequestHandler<UpdateTechnicianCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateTechnicianCommandHandler(IUnitOfWork unitOfWork)
+        public UpdateTechnicianCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(UpdateTechnicianCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var technician = await _unitOfWork.Repository<Technician>().GetByIdAsync(data.TechnicianID);
-            if (technician == null || technician.IsDeleted)
+            if (technician == null || technician.IsDeleted || technician.LabID != labId)
                 throw new NotFoundException(nameof(Technician), data.TechnicianID);
 
             if (string.IsNullOrWhiteSpace(data.FirstName) || string.IsNullOrWhiteSpace(data.LastName))
@@ -175,18 +178,22 @@ namespace Application.Features.Technicians
     public class DeleteTechnicianCommandHandler : IRequestHandler<DeleteTechnicianCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
 
-        public DeleteTechnicianCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public DeleteTechnicianCommandHandler(
+            IUnitOfWork unitOfWork, ICurrentUserService currentUser, IDateTimeService dateTime)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
             _dateTime = dateTime;
         }
 
         public async Task<bool> Handle(DeleteTechnicianCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var technician = await _unitOfWork.Repository<Technician>().GetByIdAsync(request.TechnicianID);
-            if (technician == null || technician.IsDeleted)
+            if (technician == null || technician.IsDeleted || technician.LabID != labId)
                 throw new NotFoundException(nameof(Technician), request.TechnicianID);
 
             technician.IsDeleted = true;

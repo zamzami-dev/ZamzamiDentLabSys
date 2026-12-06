@@ -137,18 +137,28 @@ namespace Application.Features.Dentists
     public class UpdateDentistCommandHandler : IRequestHandler<UpdateDentistCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdateDentistCommandHandler(IUnitOfWork unitOfWork)
+        public UpdateDentistCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(UpdateDentistCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var dentist = await _unitOfWork.Repository<Dentist>().GetByIdAsync(data.DentistID);
-            if (dentist == null || dentist.IsDeleted)
+            if (dentist == null || dentist.IsDeleted || dentist.LabID != labId)
                 throw new NotFoundException(nameof(Dentist), data.DentistID);
+
+            if (data.ClinicID.HasValue)
+            {
+                var clinic = await _unitOfWork.Clinics.GetByIdAsync(data.ClinicID.Value);
+                if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
+                    throw new NotFoundException(nameof(Clinic), data.ClinicID.Value);
+            }
 
             if (string.IsNullOrWhiteSpace(data.FirstName) || string.IsNullOrWhiteSpace(data.LastName))
                 throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("FirstName", "First and last name are required.") });
@@ -172,18 +182,22 @@ namespace Application.Features.Dentists
     public class DeleteDentistCommandHandler : IRequestHandler<DeleteDentistCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
 
-        public DeleteDentistCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public DeleteDentistCommandHandler(
+            IUnitOfWork unitOfWork, ICurrentUserService currentUser, IDateTimeService dateTime)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
             _dateTime = dateTime;
         }
 
         public async Task<bool> Handle(DeleteDentistCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var dentist = await _unitOfWork.Repository<Dentist>().GetByIdAsync(request.DentistID);
-            if (dentist == null || dentist.IsDeleted)
+            if (dentist == null || dentist.IsDeleted || dentist.LabID != labId)
                 throw new NotFoundException(nameof(Dentist), request.DentistID);
 
             dentist.IsDeleted = true;

@@ -13,18 +13,22 @@ namespace Application.Features.Cases.Commands
     public class DeleteCaseCommandHandler : IRequestHandler<DeleteCaseCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
 
-        public DeleteCaseCommandHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public DeleteCaseCommandHandler(
+            IUnitOfWork unitOfWork, ICurrentUserService currentUser, IDateTimeService dateTime)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
             _dateTime = dateTime;
         }
 
         public async Task<bool> Handle(DeleteCaseCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var caseEntity = await _unitOfWork.Cases.GetByIdAsync(request.CaseID);
-            if (caseEntity == null)
+            if (caseEntity == null || caseEntity.LabID != labId)
                 throw new NotFoundException(nameof(Case), request.CaseID);
 
             caseEntity.IsDeleted = true;

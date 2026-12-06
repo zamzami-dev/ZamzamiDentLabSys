@@ -133,18 +133,28 @@ namespace Application.Features.Patients
     public class UpdatePatientCommandHandler : IRequestHandler<UpdatePatientCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public UpdatePatientCommandHandler(IUnitOfWork unitOfWork)
+        public UpdatePatientCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(UpdatePatientCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var data = request.Data;
             var patient = await _unitOfWork.Repository<Patient>().GetByIdAsync(data.PatientID);
-            if (patient == null)
+            if (patient == null || patient.LabID != labId)
                 throw new NotFoundException(nameof(Patient), data.PatientID);
+
+            if (data.ClinicID.HasValue)
+            {
+                var clinic = await _unitOfWork.Clinics.GetByIdAsync(data.ClinicID.Value);
+                if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
+                    throw new NotFoundException(nameof(Clinic), data.ClinicID.Value);
+            }
 
             if (string.IsNullOrWhiteSpace(data.FirstName) || string.IsNullOrWhiteSpace(data.LastName))
                 throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("FirstName", "First and last name are required.") });
@@ -167,16 +177,19 @@ namespace Application.Features.Patients
     public class DeletePatientCommandHandler : IRequestHandler<DeletePatientCommand, bool>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public DeletePatientCommandHandler(IUnitOfWork unitOfWork)
+        public DeletePatientCommandHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<bool> Handle(DeletePatientCommand request, CancellationToken cancellationToken)
         {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var patient = await _unitOfWork.Repository<Patient>().GetByIdAsync(request.PatientID);
-            if (patient == null)
+            if (patient == null || patient.LabID != labId)
                 throw new NotFoundException(nameof(Patient), request.PatientID);
 
             // Patients are not soft-deletable in the domain model. Prevent deleting
