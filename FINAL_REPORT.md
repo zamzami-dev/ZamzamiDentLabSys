@@ -214,3 +214,35 @@ Localization:
 - Inventory transactions view is not a separate page; movements can be recorded via the "Adjust Stock" dialog and are not listed in the UI.
 - Notification preferences switches are not persisted (no endpoint).
 - Permission claims are enforced on the new admin controllers, but the rest of the API still relies on role checks; broader per-endpoint `[Permission]` gating and permission-based UI hiding for non-admin modules can be extended later.
+
+## Fifth pass - pricing, notifications, refresh tokens, backups, quick wins (commit 25defb8)
+
+### Technician pricing (4 entities)
+- `CaseType`, `TechnicianPricingPolicy`, `CaseStageLog`, and the reused `WorkStageType` (documented as the "WorkflowStages" entity) implement the pricing structure; `Case` gained optional `CaseTypeID` and `TechnicianWageCap`, `CaseStep` gained rework fields.
+- `TechnicianPricingService` resolves policy priority: technician + case type + stage, then technician + stage, then the stage default. Supports percentage or fixed wages, per-tooth or per-case units, net-invoice-after-discount or list-price bases, per-case wage caps, and a rework factor (lab fault = 0, clinic/patient fault = 1, unknown = 0.5, optional manual override).
+- The calculated amount is snapshotted into `CaseStageLog` when a step is completed, and accrued only when the case reaches `Ready` or `Delivered`; later policy changes do not affect prior cases.
+- API: `api/CaseTypes` (CRUD) and `api/Pricing` (policy CRUD, preview, per-case wage summary), guarded by `caseTypes.*` / `pricing.*` permissions. UI: new `/pricing` page plus case type / wage cap fields on case creation and a rework/fault selector on steps.
+
+### Notifications
+- Persisted `NotificationPreference` per user and notification type, with list, unread count, mark-read, mark-all-read and preferences GET/PUT endpoints in `api/Notifications`.
+- `NotificationService` skips persistence when the target user disabled in-app notifications for that type. The navbar has a notification dropdown; Settings now persists preferences.
+
+### Refresh tokens
+- Refresh tokens are persisted and rotated on refresh; logout/revoke endpoint added. The frontend uses a single-flight refresh interceptor and updates stored credentials on rotation.
+
+### Backups
+- `SqlBackupService` runs SQL Server native backups (`BACKUP DATABASE ... WITH INIT`), lists/deletes files, and enforces retention. `BackupBackgroundService` runs it on `Backup:IntervalMinutes`; `api/Backups` exposes list/run/delete under `backups.*` permissions. See `docs/backup-restore.md`.
+
+### Quick wins
+- Removed the unused AutoMapper package (16.2.0 carried high-severity advisories) and deleted its empty profile; deleted the stale duplicate `DentalLabSaaS_Backend/dental-lab-frontend` folder; added an SVG favicon; split the frontend bundle with lazy routes and Vite `manualChunks` (charts 338 kB, react 230 kB, vendor 207 kB, index 98 kB).
+- Added EF migration `20261206223828_Phase8_Pricing_Notifications_Backups` and idempotent demo seeding for case types, pricing policies and permissions.
+
+### Build / test results (fifth pass)
+- Backend: `dotnet build` succeeds with **0 errors** (remaining warnings are pre-existing plus `NU1900` because nuget.org was unreachable offline).
+- Frontend: `npm run build` succeeds with code splitting.
+- API smoke tests: login (104 permissions), 5 case types, 7 policies (priority 3:1, 1:6), notifications/unread/preferences, refresh rotation, backup run, preview 12% x 850 = 102, lab-fault rework = 0, step completion creates a pending 42.50 log, and `Ready` accrues it.
+- Browser smoke: Arabic login, `/pricing` renders policies and case types, Settings shows 7 notification types, navbar dropdown lists notifications and clears the badge on mark-all-read; **0 console errors**.
+
+### Still incomplete
+- Automated tests and CI were not added in this pass.
+- The seeder does not backfill `CaseTypeID` on pre-existing cases, so historical cases keep using technician/stage/default policies.
