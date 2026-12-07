@@ -12,6 +12,8 @@ namespace Application.DTOs
         public int? RelatedID { get; set; }
         public bool IsRead { get; set; }
         public DateTime CreatedAt { get; set; }
+        public string? TemplateKey { get; set; }
+        public string? TemplateData { get; set; }
     }
 
     public class NotificationPreferenceDto

@@ -26,6 +26,7 @@
     "technicians": "Technicians",
     "workStages": "Work Stages",
     "pricing": "Technician Pricing",
+    "notificationRules": "Notification Rules",
     "users": "Users",
     "roles": "Roles",
     "permissions": "Permissions",
@@ -638,6 +639,97 @@
     "allCaseTypes": "All case types",
     "caseCount": "Cases",
     "policyCount": "Policies"
+  },
+  "notificationRules": {
+    "title": "Notification Rules",
+    "subtitle": "Choose who receives each event and which channels are enabled.",
+    "newRule": "New rule",
+    "editRule": "Edit rule",
+    "type": "Event",
+    "name": "Rule name",
+    "namePlaceholder": "Optional label",
+    "active": "Active",
+    "critical": "Critical",
+    "criticalHint": "Critical notifications bypass users muting the in-app channel.",
+    "channels": "Channels",
+    "inApp": "In-app",
+    "email": "Email",
+    "sms": "SMS",
+    "whatsApp": "WhatsApp",
+    "channelsHint": "Email, SMS and WhatsApp sending will be enabled in a future release.",
+    "audience": "Audience",
+    "audienceHint": "Users are resolved from the selected roles, users or permissions.",
+    "addTarget": "Add audience",
+    "targetType": "Audience type",
+    "allUsers": "All users",
+    "role": "Role",
+    "user": "User",
+    "permission": "Permission",
+    "selectRole": "Select a role",
+    "selectUser": "Select a user",
+    "selectPermission": "Select a permission",
+    "removeTarget": "Remove",
+    "atLeastOneTarget": "Add at least one audience target.",
+    "incompleteTarget": "Complete every audience row.",
+    "noRules": "No notification rules yet.",
+    "noRulesHint": "Add a rule to control who receives each notification.",
+    "created": "Rule created.",
+    "updated": "Rule updated.",
+    "deleted": "Rule deleted.",
+    "sendTest": "Send test",
+    "testSent": "Test notification sent.",
+    "noTargets": "No targets",
+    "types": {
+      "CaseReady": "Case ready",
+      "CaseDue": "Case due",
+      "StockLow": "Low stock",
+      "ReworkRequest": "Rework request",
+      "PaymentReceived": "Payment received",
+      "InvoiceOverdue": "Invoice overdue",
+      "SystemAlert": "System alert"
+    },
+    "audiences": {
+      "all": "All users",
+      "role": "Role",
+      "user": "User",
+      "permission": "Permission"
+    }
+  },
+  "notifications": {
+    "templates": {
+      "caseReady": {
+        "title": "Case ready for delivery",
+        "body": "Case {{caseNumber}} is ready for delivery."
+      },
+      "caseDue": {
+        "title": "Case due",
+        "body": "Case {{caseNumber}} was due on {{dueDate}}."
+      },
+      "stockLow": {
+        "title": "Low stock",
+        "body": "Material {{materialName}} reached the minimum ({{quantity}} {{unit}})."
+      },
+      "stockOut": {
+        "title": "Out of stock",
+        "body": "Material {{materialName}} is out of stock."
+      },
+      "paymentReceived": {
+        "title": "Payment received",
+        "body": "Received {{amount}} for invoice {{invoiceNumber}}."
+      },
+      "invoiceOverdue": {
+        "title": "Invoice overdue",
+        "body": "Invoice {{invoiceNumber}} is overdue with a balance of {{balance}}."
+      },
+      "reworkRequest": {
+        "title": "Rework requested",
+        "body": "Case {{caseNumber}} needs rework at stage {{stageName}}."
+      },
+      "test": {
+        "title": "Test notification",
+        "body": "Realtime notifications are working."
+      }
+    }
   },
   "settings": {
     "tabs": {

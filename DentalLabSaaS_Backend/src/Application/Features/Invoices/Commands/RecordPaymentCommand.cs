@@ -111,7 +111,13 @@ namespace Application.Features.Invoices.Commands
                 "تم استلام دفعة",
                 $"تم استلام دفعة بقيمة {data.Amount} للفاتورة {invoice.InvoiceNumber}",
                 "Invoice",
-                invoice.InvoiceID);
+                invoice.InvoiceID,
+                templateKey: "paymentReceived",
+                templateData: System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    amount = data.Amount,
+                    invoiceNumber = invoice.InvoiceNumber
+                }));
 
             return payment.PaymentID;
         }

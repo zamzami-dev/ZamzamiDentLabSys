@@ -1206,6 +1206,67 @@ export interface NotificationDto {
   relatedID?: number | null;
   isRead: boolean;
   createdAt: string;
+  templateKey?: string | null;
+  templateData?: string | null;
+}
+
+export type NotificationAudienceType = 'All' | 'Role' | 'User' | 'Permission';
+
+export interface NotificationRuleTargetDto {
+  targetType: NotificationAudienceType;
+  roleID?: number | null;
+  userID?: number | null;
+  permissionKey?: string | null;
+  displayName?: string | null;
+}
+
+export interface NotificationRuleDto {
+  notificationRuleID: number;
+  type: string;
+  name?: string | null;
+  isActive: boolean;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  whatsAppEnabled: boolean;
+  isCritical: boolean;
+  targets: NotificationRuleTargetDto[];
+}
+
+export interface NotificationRuleTargetPayload {
+  targetType: number;
+  roleID?: number | null;
+  userID?: number | null;
+  permissionKey?: string | null;
+}
+
+export interface NotificationRulePayload {
+  type: number;
+  name?: string | null;
+  isActive: boolean;
+  inAppEnabled: boolean;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  whatsAppEnabled: boolean;
+  isCritical: boolean;
+  targets: NotificationRuleTargetPayload[];
+}
+
+export interface NotificationRuleRoleDto {
+  roleID: number;
+  name: string;
+}
+
+export interface NotificationRuleUserDto {
+  userID: number;
+  fullName: string;
+  roleName?: string | null;
+}
+
+export interface NotificationRuleMetaDto {
+  roles: NotificationRuleRoleDto[];
+  users: NotificationRuleUserDto[];
+  permissions: string[];
 }
 
 export interface NotificationPreferenceDto {

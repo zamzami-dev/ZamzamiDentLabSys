@@ -32,6 +32,7 @@ import {
   HandCoins,
   Scale,
   Calculator,
+  BellRing,
 } from 'lucide-react';
 
 interface AppSidebarProps {
@@ -93,6 +94,7 @@ const navGroups: NavGroup[] = [
       { path: '/technicians', icon: Wrench, labelKey: 'nav.technicians', permission: 'technicians.view' },
       { path: '/work-stages', icon: GitBranch, labelKey: 'nav.workStages', permission: 'workStages.view' },
       { path: '/pricing', icon: Calculator, labelKey: 'nav.pricing', permission: 'pricing.view' },
+      { path: '/notification-rules', icon: BellRing, labelKey: 'nav.notificationRules', permission: 'notifications.manage' },
       { path: '/users', icon: UserCog, labelKey: 'nav.users', permission: 'users.view', adminOnly: true },
       { path: '/roles', icon: ShieldCheck, labelKey: 'nav.roles', permission: 'roles.view', adminOnly: true },
       { path: '/permissions', icon: KeyRound, labelKey: 'nav.permissions', permission: 'roles.view', adminOnly: true },

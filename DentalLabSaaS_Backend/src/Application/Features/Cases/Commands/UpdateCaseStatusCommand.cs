@@ -67,7 +67,12 @@ namespace Application.Features.Cases.Commands
                     "حالة جاهزة للتسليم",
                     $"الحالة {caseEntity.CaseNumber} جاهزة للتسليم",
                     "Case",
-                    caseEntity.CaseID);
+                    caseEntity.CaseID,
+                    templateKey: "caseReady",
+                    templateData: System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        caseNumber = caseEntity.CaseNumber
+                    }));
             }
 
             return true;

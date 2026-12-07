@@ -66,6 +66,8 @@ public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<TechnicianPricingPolicy> TechnicianPricingPolicies { get; set; } = null!;
         public DbSet<CaseStageLog> CaseStageLogs { get; set; } = null!;
         public DbSet<NotificationPreference> NotificationPreferences { get; set; } = null!;
+        public DbSet<NotificationRule> NotificationRules { get; set; } = null!;
+        public DbSet<NotificationRuleTarget> NotificationRuleTargets { get; set; } = null!;
         public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

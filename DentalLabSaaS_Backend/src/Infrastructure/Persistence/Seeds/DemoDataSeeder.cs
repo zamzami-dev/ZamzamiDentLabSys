@@ -29,6 +29,7 @@ namespace Infrastructure.Persistence.Seeds
                 await EnsureClinicBalancesAsync(context);
                 await EnsurePortalUsersAsync(context);
                 await EnsureCaseTypesAndPricingAsync(context);
+                await EnsureNotificationRulesAsync(context);
                 return; // Never seed an already-used database.
             }
 
@@ -344,6 +345,7 @@ namespace Infrastructure.Persistence.Seeds
             await EnsureCashAccountsAsync(context);
             await EnsureExpenseCategoriesAsync(context);
             await MigratePaymentsToCashAsync(context);
+            await EnsureNotificationRulesAsync(context);
             await SeedCaseRequestsAsync(context, lab, clinics, dentists, patients, products, cases, users);
         }
 
@@ -709,6 +711,56 @@ namespace Infrastructure.Persistence.Seeds
         }
 
         /// <summary>Creates demo dentist/clinic portal users for an existing database.</summary>
+        /// <summary>
+        /// Seeds one default in-app notification rule per event for every active lab.
+        /// Idempotent: a lab that already has rules is left untouched.
+        /// </summary>
+        public static async Task EnsureNotificationRulesAsync(ApplicationDbContext context)
+        {
+            var labs = await context.Labs
+                .Where(l => l.IsActive && !l.IsDeleted)
+                .ToListAsync();
+
+            var defaults = new (NotificationType Type, string Name, string[] Permissions, bool Critical)[]
+            {
+                (NotificationType.CaseReady, "Case ready", new[] { "cases.view" }, true),
+                (NotificationType.CaseDue, "Case due", new[] { "cases.view" }, false),
+                (NotificationType.StockLow, "Low stock", new[] { "inventory.view" }, false),
+                (NotificationType.PaymentReceived, "Payment received", new[] { "invoices.view", "payments.view" }, false),
+                (NotificationType.InvoiceOverdue, "Invoice overdue", new[] { "invoices.view" }, false),
+                (NotificationType.ReworkRequest, "Rework request", new[] { "cases.update" }, true),
+                (NotificationType.SystemAlert, "System alert", new[] { "notifications.view" }, false)
+            };
+
+            foreach (var lab in labs)
+            {
+                if (await context.NotificationRules.AnyAsync(r => r.LabID == lab.LabID))
+                    continue;
+
+                foreach (var item in defaults)
+                {
+                    context.NotificationRules.Add(new NotificationRule
+                    {
+                        LabID = lab.LabID,
+                        Type = item.Type,
+                        Name = item.Name,
+                        IsActive = true,
+                        InAppEnabled = true,
+                        IsCritical = item.Critical,
+                        Targets = item.Permissions
+                            .Select(permission => new NotificationRuleTarget
+                            {
+                                TargetType = NotificationAudienceType.Permission,
+                                PermissionKey = permission
+                            })
+                            .ToList()
+                    });
+                }
+            }
+
+            await context.SaveChangesAsync();
+        }
+
         public static async Task EnsurePortalUsersAsync(ApplicationDbContext context)
         {
             var lab = await context.Labs.OrderBy(l => l.LabID).FirstOrDefaultAsync();

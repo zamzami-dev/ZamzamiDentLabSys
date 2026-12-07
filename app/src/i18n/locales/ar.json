@@ -26,6 +26,7 @@
     "technicians": "الفنيين",
     "workStages": "مراحل العمل",
     "pricing": "تسعير الفنيين",
+    "notificationRules": "قواعد الإشعارات",
     "users": "المستخدمون",
     "roles": "الأدوار",
     "permissions": "الصلاحيات",
@@ -638,6 +639,97 @@
     "allCaseTypes": "كل أنواع التركيبات",
     "caseCount": "الحالات",
     "policyCount": "السياسات"
+  },
+  "notificationRules": {
+    "title": "قواعد الإشعارات",
+    "subtitle": "حدد من يستقبل كل حدث والقنوات المفعّلة.",
+    "newRule": "قاعدة جديدة",
+    "editRule": "تعديل القاعدة",
+    "type": "الحدث",
+    "name": "اسم القاعدة",
+    "namePlaceholder": "اسم اختياري",
+    "active": "نشطة",
+    "critical": "حرجة",
+    "criticalHint": "الإشعارات الحرجة تتجاوز كتم المستخدم لقناة التطبيق.",
+    "channels": "القنوات",
+    "inApp": "داخل التطبيق",
+    "email": "البريد الإلكتروني",
+    "sms": "الرسائل النصية",
+    "whatsApp": "واتساب",
+    "channelsHint": "سيتم تفعيل إرسال البريد والرسائل النصية وواتساب في إصدار لاحق.",
+    "audience": "الجمهور",
+    "audienceHint": "يتم تحديد المستخدمين من الأدوار أو المستخدمين أو الصلاحيات المختارة.",
+    "addTarget": "إضافة جمهور",
+    "targetType": "نوع الجمهور",
+    "allUsers": "كل المستخدمين",
+    "role": "دور",
+    "user": "مستخدم",
+    "permission": "صلاحية",
+    "selectRole": "اختر دوراً",
+    "selectUser": "اختر مستخدماً",
+    "selectPermission": "اختر صلاحية",
+    "removeTarget": "حذف",
+    "atLeastOneTarget": "أضف جمهوراً واحداً على الأقل.",
+    "incompleteTarget": "أكمل بيانات كل صف في الجمهور.",
+    "noRules": "لا توجد قواعد إشعارات بعد.",
+    "noRulesHint": "أضف قاعدة للتحكم فيمن يستقبل كل إشعار.",
+    "created": "تم إنشاء القاعدة.",
+    "updated": "تم تحديث القاعدة.",
+    "deleted": "تم حذف القاعدة.",
+    "sendTest": "إرسال تجريبي",
+    "testSent": "تم إرسال الإشعار التجريبي.",
+    "noTargets": "لا يوجد جمهور",
+    "types": {
+      "CaseReady": "حالة جاهزة",
+      "CaseDue": "حالة مستحقة",
+      "StockLow": "مخزون منخفض",
+      "ReworkRequest": "طلب إعادة عمل",
+      "PaymentReceived": "دفعة مستلمة",
+      "InvoiceOverdue": "فاتورة متأخرة",
+      "SystemAlert": "تنبيه نظام"
+    },
+    "audiences": {
+      "all": "كل المستخدمين",
+      "role": "دور",
+      "user": "مستخدم",
+      "permission": "صلاحية"
+    }
+  },
+  "notifications": {
+    "templates": {
+      "caseReady": {
+        "title": "حالة جاهزة للتسليم",
+        "body": "الحالة {{caseNumber}} جاهزة للتسليم."
+      },
+      "caseDue": {
+        "title": "حالة مستحقة",
+        "body": "الحالة {{caseNumber}} كانت مستحقة بتاريخ {{dueDate}}."
+      },
+      "stockLow": {
+        "title": "مخزون منخفض",
+        "body": "المادة {{materialName}} وصلت للحد الأدنى ({{quantity}} {{unit}})."
+      },
+      "stockOut": {
+        "title": "نفاد المخزون",
+        "body": "المادة {{materialName}} نفدت من المخزون."
+      },
+      "paymentReceived": {
+        "title": "تم استلام دفعة",
+        "body": "تم استلام {{amount}} للفاتورة {{invoiceNumber}}."
+      },
+      "invoiceOverdue": {
+        "title": "فاتورة متأخرة",
+        "body": "الفاتورة {{invoiceNumber}} متأخرة برصيد {{balance}}."
+      },
+      "reworkRequest": {
+        "title": "طلب إعادة عمل",
+        "body": "الحالة {{caseNumber}} تحتاج إعادة عمل في مرحلة {{stageName}}."
+      },
+      "test": {
+        "title": "إشعار تجريبي",
+        "body": "التنبيهات اللحظية تعمل بنجاح."
+      }
+    }
   },
   "settings": {
     "tabs": {

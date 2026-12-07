@@ -36,7 +36,7 @@ namespace Application.Features.Notifications
 
             var notifications = (await _unitOfWork.Repository<Notification>()
                     .FindAsync(n => n.LabID == labId &&
-                                    (n.UserID == null || n.UserID == userId) &&
+                                    n.UserID == userId &&
                                     (!request.UnreadOnly || !n.IsRead)))
                 .OrderByDescending(n => n.CreatedAt)
                 .Take(take)
@@ -49,7 +49,9 @@ namespace Application.Features.Notifications
                     RelatedEntity = n.RelatedEntity,
                     RelatedID = n.RelatedID,
                     IsRead = n.IsRead,
-                    CreatedAt = n.CreatedAt
+                    CreatedAt = n.CreatedAt,
+                    TemplateKey = n.TemplateKey,
+                    TemplateData = n.TemplateData
                 })
                 .ToList();
 
@@ -78,7 +80,7 @@ namespace Application.Features.Notifications
             var userId = _currentUser.UserId ?? throw new ForbiddenAccessException();
 
             return await _unitOfWork.Repository<Notification>().CountAsync(n =>
-                n.LabID == labId && !n.IsRead && (n.UserID == null || n.UserID == userId));
+                n.LabID == labId && n.UserID == userId && !n.IsRead);
         }
     }
 
@@ -129,6 +131,40 @@ namespace Application.Features.Notifications
             var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
             var userId = _currentUser.UserId ?? throw new ForbiddenAccessException();
             return await _notification.MarkAllAsReadAsync(labId, userId);
+        }
+    }
+
+    public record SendTestNotificationCommand : IRequest<bool>;
+
+    public class SendTestNotificationCommandHandler
+        : IRequestHandler<SendTestNotificationCommand, bool>
+    {
+        private readonly INotificationService _notification;
+        private readonly ICurrentUserService _currentUser;
+
+        public SendTestNotificationCommandHandler(
+            INotificationService notification, ICurrentUserService currentUser)
+        {
+            _notification = notification;
+            _currentUser = currentUser;
+        }
+
+        public async Task<bool> Handle(SendTestNotificationCommand request, CancellationToken cancellationToken)
+        {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
+            var userId = _currentUser.UserId ?? throw new ForbiddenAccessException();
+
+            await _notification.DispatchAsync(new Domain.Interfaces.Services.NotificationDispatch
+            {
+                LabID = labId,
+                Type = NotificationType.SystemAlert,
+                Title = "إشعار تجريبي",
+                Body = "هذا إشعار تجريبي للتأكد من عمل التنبيهات اللحظية.",
+                TemplateKey = "test",
+                DirectUserID = userId
+            });
+
+            return true;
         }
     }
 
