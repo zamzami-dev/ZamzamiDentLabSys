@@ -28,7 +28,7 @@ namespace Application.Validators
 
         private static readonly string[] CurrencyCodes =
         {
-            "SAR", "USD", "EUR", "AED", "KWD", "QAR", "BHD", "OMR", "EGP", "JOD", "GBP"
+            "SAR", "USD", "EUR", "AED", "KWD", "QAR", "BHD", "OMR", "EGP", "JOD", "YER"
         };
     }
 }
