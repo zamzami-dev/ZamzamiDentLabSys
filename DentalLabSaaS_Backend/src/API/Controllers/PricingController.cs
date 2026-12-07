@@ -31,7 +31,8 @@ namespace API.Controllers
         public async Task<ActionResult<List<TechnicianPricingPolicyDto>>> GetPolicies(
             [FromQuery] int? labId = null,
             [FromQuery] int? technicianId = null,
-            [FromQuery] int? caseTypeId = null,
+            [FromQuery] int? productCategoryId = null,
+            [FromQuery] int? productId = null,
             [FromQuery] int? stageTypeId = null,
             [FromQuery] bool includeInactive = false)
         {
@@ -39,7 +40,7 @@ namespace API.Controllers
                 return Forbid();
 
             return Ok(await _mediator.Send(new GetPricingPoliciesQuery(
-                effectiveLabId, technicianId, caseTypeId, stageTypeId, includeInactive)));
+                effectiveLabId, technicianId, productCategoryId, productId, stageTypeId, includeInactive)));
         }
 
         [HttpPost("policies")]

@@ -17,8 +17,10 @@ namespace Domain.Entities
         public int LabID { get; set; }
         public int CaseID { get; set; }
         public int? CaseStepID { get; set; }
+        public int? CaseItemID { get; set; }
         public int StageTypeID { get; set; }
         public int TechnicianID { get; set; }
+        /// <summary>بيان تاريخي فقط؛ لم يعد يدخل في حساب الأجر.</summary>
         public int? CaseTypeID { get; set; }
         public int? PolicyID { get; set; }
 
@@ -49,6 +51,7 @@ namespace Domain.Entities
         public Lab Lab { get; set; } = null!;
         public Case Case { get; set; } = null!;
         public CaseStep? CaseStep { get; set; }
+        public CaseItem? CaseItem { get; set; }
         public WorkStageType StageType { get; set; } = null!;
         public Technician Technician { get; set; } = null!;
         public CaseType? CaseType { get; set; }

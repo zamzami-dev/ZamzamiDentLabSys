@@ -60,6 +60,7 @@ public DbSet<Payment> Payments { get; set; } = null!;
         public DbSet<ReworkRequest> ReworkRequests { get; set; } = null!;
         public DbSet<WarrantyPolicy> WarrantyPolicies { get; set; } = null!;
         public DbSet<ProductMaterial> ProductMaterials { get; set; } = null!;
+        public DbSet<ProductStage> ProductStages { get; set; } = null!;
         public DbSet<StockAlert> StockAlerts { get; set; } = null!;
         public DbSet<AuditLog> AuditLogs { get; set; } = null!;
         public DbSet<CaseType> CaseTypes { get; set; } = null!;

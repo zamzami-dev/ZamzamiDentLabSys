@@ -23,7 +23,11 @@ namespace Application.Common.Pricing
         decimal ReworkFactor,
         decimal FinalAmount,
         decimal AlreadyAllocated,
-        decimal? CaseCap);
+        decimal? CaseCap,
+        int? ItemID = null,
+        string? ProductName = null,
+        int? ProductCategoryID = null,
+        string? ProductCategoryName = null);
 
     public interface ITechnicianPricingService
     {
@@ -43,8 +47,9 @@ namespace Application.Common.Pricing
     }
 
     /// <summary>
-    /// محرك تسعير الفنيين وفق أولوية:
-    /// (فني + نوع تركيبة + مرحلة) ← (فني + مرحلة) ← (سياسة المرحلة الافتراضية).
+    /// محرك تسعير الفنيين على مستوى بند المنتج وفق أولوية:
+    /// (فني + منتج + مرحلة) ← (فني + تصنيف + مرحلة) ← (فني + مرحلة)
+    /// ← (منتج + مرحلة) ← (تصنيف + مرحلة) ← (سياسة المرحلة الافتراضية).
     /// </summary>
     public class TechnicianPricingService : ITechnicianPricingService
     {
@@ -66,26 +71,28 @@ namespace Application.Common.Pricing
             int? excludeLogId = null,
             CancellationToken cancellationToken = default)
         {
-            var policy = await ResolvePolicyAsync(labId, caseEntity, step, technicianId);
+            var (policy, item) = await ResolvePolicyAsync(labId, caseEntity, step, technicianId);
             if (policy == null)
             {
                 return new PricingCalculation(
                     null, WageType.FixedAmount, PricingUnit.PerCase, PricingBasis.ListPrice,
-                    0, 1, 0, 0, 1, 0, 0, caseEntity.TechnicianWageCap);
+                    0, 1, 0, 0, 1, 0, 0, caseEntity.TechnicianWageCap,
+                    item?.ItemID, item?.Product?.ProductName,
+                    item?.Product?.CategoryID, item?.Product?.Category?.CategoryName);
             }
 
             var baseAmount = policy.Basis == PricingBasis.ListPrice
-                ? GetListPrice(caseEntity)
-                : await GetNetInvoiceAmountAsync(caseEntity);
+                ? GetListPrice(caseEntity, item)
+                : await GetNetInvoiceAmountAsync(caseEntity, item);
 
             var quantity = policy.Unit == PricingUnit.PerTooth
-                ? Math.Max(1, CountTeeth(caseEntity))
+                ? Math.Max(1, CountTeeth(item))
                 : 1m;
 
             decimal calculated;
             if (policy.WageType == WageType.Percentage)
             {
-                // النسبة تُحسب على وعاء الحالة كاملًا؛ وحدة القياس تحدد توزيعها
+                // النسبة تُحسب على وعاء بند المنتج؛ وحدة القياس تحدد توزيعها
                 // على الأسنان لكنها لا تضاعف الإجمالي.
                 calculated = baseAmount * policy.Rate / 100m;
             }
@@ -122,7 +129,11 @@ namespace Application.Common.Pricing
                 factor,
                 finalAmount,
                 alreadyAllocated,
-                cap);
+                cap,
+                item?.ItemID,
+                item?.Product?.ProductName,
+                item?.Product?.CategoryID,
+                item?.Product?.Category?.CategoryName);
         }
 
         public async Task<decimal> GetCaseWageTotalAsync(int labId, int caseId, int? excludeLogId = null)
@@ -150,9 +161,13 @@ namespace Application.Common.Pricing
             return logs.Count;
         }
 
-        private async Task<TechnicianPricingPolicy?> ResolvePolicyAsync(
+        private async Task<(TechnicianPricingPolicy? Policy, CaseItem? Item)> ResolvePolicyAsync(
             int labId, Case caseEntity, CaseStep step, int technicianId)
         {
+            var item = ResolveItem(caseEntity, step);
+            var productId = item?.ProductID;
+            var categoryId = item?.Product?.CategoryID;
+
             var now = DateTime.UtcNow;
             var candidates = (await _unitOfWork.Repository<TechnicianPricingPolicy>()
                 .FindAsync(p => p.LabID == labId &&
@@ -161,40 +176,63 @@ namespace Application.Common.Pricing
                                 (p.EffectiveFrom == null || p.EffectiveFrom <= now) &&
                                 (p.EffectiveTo == null || p.EffectiveTo >= now) &&
                                 (p.TechnicianID == null || p.TechnicianID == technicianId) &&
-                                (p.CaseTypeID == null || p.CaseTypeID == caseEntity.CaseTypeID)))
+                                (p.ProductID == null || (productId.HasValue && p.ProductID == productId)) &&
+                                (p.ProductCategoryID == null ||
+                                 (categoryId.HasValue && p.ProductCategoryID == categoryId))))
                 .ToList();
 
-            // Priority 1: technician + case type + stage.
-            if (caseEntity.CaseTypeID.HasValue)
-            {
-                var exact = candidates.FirstOrDefault(p =>
-                    p.TechnicianID == technicianId && p.CaseTypeID == caseEntity.CaseTypeID);
-                if (exact != null) return exact;
-            }
+            var best = candidates
+                .OrderByDescending(p => Score(p))
+                .ThenByDescending(p => p.EffectiveFrom ?? DateTime.MinValue)
+                .ThenByDescending(p => p.PolicyID)
+                .FirstOrDefault();
 
-            // Priority 2: technician + stage.
-            var technicianDefault = candidates.FirstOrDefault(p =>
-                p.TechnicianID == technicianId && p.CaseTypeID == null);
-            if (technicianDefault != null) return technicianDefault;
-
-            // Priority 3: stage default.
-            return candidates.FirstOrDefault(p =>
-                p.TechnicianID == null && p.CaseTypeID == null);
+            return (best, item);
         }
 
-        private static decimal GetListPrice(Case caseEntity)
+        /// <summary>
+        /// النقاط من الأخص إلى الأعم:
+        /// فني+منتج (12)، فني+تصنيف (10)، فني (8)، منتج (4)، تصنيف (2)، افتراضي (0).
+        /// </summary>
+        private static int Score(TechnicianPricingPolicy policy)
         {
+            var score = policy.TechnicianID.HasValue ? 8 : 0;
+            if (policy.ProductID.HasValue) score += 4;
+            else if (policy.ProductCategoryID.HasValue) score += 2;
+            return score;
+        }
+
+        private static CaseItem? ResolveItem(Case caseEntity, CaseStep step)
+        {
+            if (step.ItemID.HasValue)
+            {
+                var byId = caseEntity.CaseItems.FirstOrDefault(i => i.ItemID == step.ItemID.Value);
+                if (byId != null) return byId;
+            }
+
+            if (step.CaseItem != null)
+                return step.CaseItem;
+
+            // حالة أحادية المنتج: يمكن نسب المرحلة إلى بندها الوحيد.
+            return caseEntity.CaseItems.Count == 1
+                ? caseEntity.CaseItems.First()
+                : null;
+        }
+
+        private static decimal GetListPrice(Case caseEntity, CaseItem? item)
+        {
+            if (item != null) return item.LineTotal;
             if (caseEntity.TotalPrice > 0) return caseEntity.TotalPrice;
             return caseEntity.CaseItems.Sum(i => i.LineTotal);
         }
 
-        private async Task<decimal> GetNetInvoiceAmountAsync(Case caseEntity)
+        private async Task<decimal> GetNetInvoiceAmountAsync(Case caseEntity, CaseItem? item)
         {
             var lines = (await _unitOfWork.Repository<InvoiceLine>()
                 .FindAsync(l => l.CaseID == caseEntity.CaseID)).ToList();
 
             if (lines.Count == 0)
-                return GetListPrice(caseEntity);
+                return GetListPrice(caseEntity, item);
 
             var invoiceIds = lines.Select(l => l.InvoiceID).Where(id => id.HasValue)
                 .Select(id => id!.Value).Distinct().ToList();
@@ -202,8 +240,7 @@ namespace Application.Common.Pricing
                 .FindAsync(i => invoiceIds.Contains(i.InvoiceID)))
                 .ToDictionary(i => i.InvoiceID);
 
-            decimal net = 0;
-            foreach (var line in lines)
+            decimal NetOf(InvoiceLine line)
             {
                 var lineTotal = line.LineTotal;
                 if (line.InvoiceID.HasValue && invoices.TryGetValue(line.InvoiceID.Value, out var invoice) &&
@@ -211,10 +248,23 @@ namespace Application.Common.Pricing
                 {
                     lineTotal = lineTotal * (invoice.SubTotal - invoice.DiscountAmount) / invoice.SubTotal;
                 }
-                net += lineTotal;
+                return lineTotal;
             }
 
-            return Math.Max(0, Math.Round(net, 2, MidpointRounding.AwayFromZero));
+            if (item != null)
+            {
+                var itemLines = lines.Where(l => l.ItemID == item.ItemID).ToList();
+                if (itemLines.Count > 0)
+                    return Math.Max(0, Math.Round(itemLines.Sum(NetOf), 2, MidpointRounding.AwayFromZero));
+
+                // لا يوجد بند فاتورة مخصص لهذا المنتج: توزيع نسبي حسب قيمة البنود.
+                var listTotal = caseEntity.CaseItems.Sum(i => i.LineTotal);
+                if (listTotal <= 0) return GetListPrice(caseEntity, item);
+                var netCase = Math.Max(0, Math.Round(lines.Sum(NetOf), 2, MidpointRounding.AwayFromZero));
+                return Math.Round(netCase * item.LineTotal / listTotal, 2, MidpointRounding.AwayFromZero);
+            }
+
+            return Math.Max(0, Math.Round(lines.Sum(NetOf), 2, MidpointRounding.AwayFromZero));
         }
 
         private static decimal ResolveReworkFactor(
@@ -232,6 +282,17 @@ namespace Application.Common.Pricing
                 FaultSide.Patient => 1m,
                 _ => 0.5m
             };
+        }
+
+        internal static int CountTeeth(CaseItem? item)
+        {
+            if (item == null) return 1;
+
+            var teeth = ParseToothNumbers(item.ToothNumbers).Distinct().Count();
+            if (teeth > 0) return teeth;
+
+            // إذا لم تُسجّل أرقام أسنان نستخدم عدد الوحدات كتقدير.
+            return Math.Max(1, (int)item.Quantity);
         }
 
         internal static int CountTeeth(Case caseEntity)

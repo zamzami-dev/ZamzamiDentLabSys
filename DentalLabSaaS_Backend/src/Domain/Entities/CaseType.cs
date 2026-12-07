@@ -22,6 +22,5 @@ namespace Domain.Entities
 
         public Lab Lab { get; set; } = null!;
         public ICollection<Case> Cases { get; set; } = new List<Case>();
-        public ICollection<TechnicianPricingPolicy> PricingPolicies { get; set; } = new List<TechnicianPricingPolicy>();
     }
 }

@@ -643,25 +643,27 @@ namespace Infrastructure.Persistence.Seeds
                     .Where(t => t.LabID == lab.LabID && !t.IsDeleted)
                     .OrderBy(t => t.TechnicianID)
                     .FirstOrDefaultAsync();
-                var zirconia = await context.CaseTypes
-                    .FirstOrDefaultAsync(t => t.LabID == lab.LabID && !t.IsDeleted && t.Code == "ZR");
+                var zirconiaProduct = await context.Products
+                    .FirstOrDefaultAsync(p => (p.LabID == lab.LabID || p.LabID == null) &&
+                                              !p.IsDeleted &&
+                                              p.ProductName.Contains("Zirconia"));
                 var milling = stages.FirstOrDefault(s =>
                     s.StageName.Contains("Milling", StringComparison.OrdinalIgnoreCase));
 
-                if (technician != null && zirconia != null && milling != null)
+                if (technician != null && zirconiaProduct != null && milling != null)
                 {
                     context.TechnicianPricingPolicies.Add(new TechnicianPricingPolicy
                     {
                         LabID = lab.LabID,
                         TechnicianID = technician.TechnicianID,
-                        CaseTypeID = zirconia.CaseTypeID,
+                        ProductID = zirconiaProduct.ProductID,
                         StageTypeID = milling.StageTypeID,
                         WageType = WageType.FixedAmount,
                         Unit = PricingUnit.PerCase,
                         Basis = PricingBasis.ListPrice,
                         Rate = 150m,
                         IsActive = true,
-                        Notes = "Seeded specialist rate (technician + case type + stage)."
+                        Notes = "Seeded specialist rate (technician + product + stage)."
                     });
                 }
 

@@ -31,6 +31,7 @@ namespace Domain.Entities
         public ProductCategory? Category { get; set; }
         public MeasurementUnit? UnitEntity { get; set; }
         public ICollection<CaseItem> CaseItems { get; set; } = new List<CaseItem>();
+        public ICollection<ProductStage> ProductStages { get; set; } = new List<ProductStage>();
         public ICollection<ProductMaterial> ProductMaterials { get; set; } = new List<ProductMaterial>();
         public ICollection<WarrantyPolicy> WarrantyPolicies { get; set; } = new List<WarrantyPolicy>();
     }

@@ -292,6 +292,13 @@
       "total": "Total Material Cost",
       "empty": "No materials linked to this product yet."
     },
+    "stages": {
+      "manage": "Stages",
+      "title": "Product Stages",
+      "hint": "Stages run in order for this product. With no stages, the product uses all lab stages.",
+      "empty": "No stages configured; all lab stages are used.",
+      "add": "Add stage"
+    },
     "categories": {
       "crown": "Crown & Bridge",
       "denture": "Denture",
@@ -616,13 +623,12 @@
   },
   "pricing": {
     "title": "Technician Pricing",
-    "subtitle": "Manage case types and the wage policies that pay technicians per workflow stage.",
+    "subtitle": "Manage the wage policies that pay technicians per product and workflow stage.",
     "tabs": {
       "policies": "Wage Policies",
       "caseTypes": "Case Types"
     },
-    "hierarchyHint": "Priority: technician + case type + stage, then technician + stage, then the stage default.",
-    "caseTypesHint": "Case types group restorations so policies can target a specific product family.",
+    "hierarchyHint": "Priority: technician + product, technician + category, technician, product, category, then the stage default.",
     "newPolicy": "New Policy",
     "editPolicy": "Edit Policy",
     "newCaseType": "New Case Type",
@@ -652,14 +658,21 @@
       "listPrice": "List price"
     },
     "priorities": {
-      "specialized": "Technician + case type + stage",
+      "technicianProduct": "Technician + product + stage",
+      "technicianCategory": "Technician + category + stage",
       "technician": "Technician + stage",
+      "product": "Product + stage",
+      "category": "Category + stage",
       "default": "Stage default"
     },
     "allTechnicians": "All technicians",
-    "allCaseTypes": "All case types",
-    "caseCount": "Cases",
-    "policyCount": "Policies"
+    "allProducts": "All products",
+    "scope": "Pricing scope",
+    "scopeAll": "All products",
+    "scopeCategory": "Product category",
+    "scopeProduct": "Specific product",
+    "product": "Product",
+    "productCategory": "Product category"
   },
   "notificationRules": {
     "title": "Notification Rules",

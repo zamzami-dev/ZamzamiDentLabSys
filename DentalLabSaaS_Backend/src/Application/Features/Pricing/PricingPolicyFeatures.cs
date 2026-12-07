@@ -21,7 +21,8 @@ namespace Application.Features.Pricing
     public record GetPricingPoliciesQuery(
         int LabID,
         int? TechnicianID = null,
-        int? CaseTypeID = null,
+        int? ProductCategoryID = null,
+        int? ProductID = null,
         int? StageTypeID = null,
         bool IncludeInactive = false) : IRequest<List<TechnicianPricingPolicyDto>>;
 
@@ -42,14 +43,17 @@ namespace Application.Features.Pricing
                     .FindAsync(p => p.LabID == request.LabID && !p.IsDeleted))
                 .Where(p => request.IncludeInactive || p.IsActive)
                 .Where(p => !request.TechnicianID.HasValue || p.TechnicianID == request.TechnicianID)
-                .Where(p => !request.CaseTypeID.HasValue || p.CaseTypeID == request.CaseTypeID)
+                .Where(p => !request.ProductCategoryID.HasValue || p.ProductCategoryID == request.ProductCategoryID)
+                .Where(p => !request.ProductID.HasValue || p.ProductID == request.ProductID)
                 .Where(p => !request.StageTypeID.HasValue || p.StageTypeID == request.StageTypeID)
                 .ToList();
 
             var technicianIds = policies.Where(p => p.TechnicianID.HasValue)
                 .Select(p => p.TechnicianID!.Value).Distinct().ToList();
-            var caseTypeIds = policies.Where(p => p.CaseTypeID.HasValue)
-                .Select(p => p.CaseTypeID!.Value).Distinct().ToList();
+            var categoryIds = policies.Where(p => p.ProductCategoryID.HasValue)
+                .Select(p => p.ProductCategoryID!.Value).Distinct().ToList();
+            var productIds = policies.Where(p => p.ProductID.HasValue)
+                .Select(p => p.ProductID!.Value).Distinct().ToList();
             var stageIds = policies.Select(p => p.StageTypeID).Distinct().ToList();
 
             var technicians = technicianIds.Count == 0
@@ -57,11 +61,16 @@ namespace Application.Features.Pricing
                 : (await _unitOfWork.Repository<Technician>()
                     .FindAsync(t => technicianIds.Contains(t.TechnicianID)))
                     .ToDictionary(t => t.TechnicianID);
-            var caseTypes = caseTypeIds.Count == 0
-                ? new Dictionary<int, CaseType>()
-                : (await _unitOfWork.Repository<CaseType>()
-                    .FindAsync(t => caseTypeIds.Contains(t.CaseTypeID)))
-                    .ToDictionary(t => t.CaseTypeID);
+            var categories = categoryIds.Count == 0
+                ? new Dictionary<int, ProductCategory>()
+                : (await _unitOfWork.Repository<ProductCategory>()
+                    .FindAsync(c => categoryIds.Contains(c.CategoryID)))
+                    .ToDictionary(c => c.CategoryID);
+            var products = productIds.Count == 0
+                ? new Dictionary<int, Product>()
+                : (await _unitOfWork.Repository<Product>()
+                    .FindAsync(p => productIds.Contains(p.ProductID)))
+                    .ToDictionary(p => p.ProductID);
             var stages = stageIds.Count == 0
                 ? new Dictionary<int, WorkStageType>()
                 : (await _unitOfWork.Repository<WorkStageType>()
@@ -74,7 +83,8 @@ namespace Application.Features.Pricing
                 .Select(p =>
                 {
                     technicians.TryGetValue(p.TechnicianID ?? 0, out var technician);
-                    caseTypes.TryGetValue(p.CaseTypeID ?? 0, out var caseType);
+                    categories.TryGetValue(p.ProductCategoryID ?? 0, out var category);
+                    products.TryGetValue(p.ProductID ?? 0, out var product);
                     stages.TryGetValue(p.StageTypeID, out var stage);
 
                     return new TechnicianPricingPolicyDto
@@ -84,8 +94,10 @@ namespace Application.Features.Pricing
                         TechnicianName = technician == null
                             ? null
                             : $"{technician.FirstName} {technician.LastName}".Trim(),
-                        CaseTypeID = p.CaseTypeID,
-                        CaseTypeName = caseType?.Name,
+                        ProductCategoryID = p.ProductCategoryID,
+                        ProductCategoryName = category?.CategoryName,
+                        ProductID = p.ProductID,
+                        ProductName = product?.ProductName,
                         StageTypeID = p.StageTypeID,
                         StageName = stage?.StageName ?? string.Empty,
                         WageType = p.WageType.ToString(),
@@ -104,8 +116,11 @@ namespace Application.Features.Pricing
 
         private static int PriorityOf(TechnicianPricingPolicy policy)
         {
-            if (policy.TechnicianID.HasValue && policy.CaseTypeID.HasValue) return 3;
-            if (policy.TechnicianID.HasValue) return 2;
+            if (policy.TechnicianID.HasValue && policy.ProductID.HasValue) return 6;
+            if (policy.TechnicianID.HasValue && policy.ProductCategoryID.HasValue) return 5;
+            if (policy.TechnicianID.HasValue) return 4;
+            if (policy.ProductID.HasValue) return 3;
+            if (policy.ProductCategoryID.HasValue) return 2;
             return 1;
         }
     }
@@ -225,12 +240,25 @@ namespace Application.Features.Pricing
                     failures.Add("Technician does not belong to this lab.");
             }
 
-            if (data.CaseTypeID.HasValue)
+            if (data.ProductID.HasValue && data.ProductCategoryID.HasValue)
+                failures.Add("Select either a product or a product category, not both.");
+
+            if (data.ProductID.HasValue)
             {
-                var caseType = await unitOfWork.Repository<CaseType>()
-                    .GetByIdAsync(data.CaseTypeID.Value);
-                if (caseType == null || caseType.IsDeleted || caseType.LabID != labId)
-                    failures.Add("Case type does not belong to this lab.");
+                var product = await unitOfWork.Repository<Product>()
+                    .GetByIdAsync(data.ProductID.Value);
+                if (product == null || product.IsDeleted ||
+                    (product.LabID.HasValue && product.LabID.Value != labId))
+                    failures.Add("Product does not belong to this lab.");
+            }
+
+            if (data.ProductCategoryID.HasValue)
+            {
+                var category = await unitOfWork.Repository<ProductCategory>()
+                    .GetByIdAsync(data.ProductCategoryID.Value);
+                if (category == null ||
+                    (category.LabID.HasValue && category.LabID.Value != labId))
+                    failures.Add("Product category does not belong to this lab.");
             }
 
             if (data.StageTypeID > 0)
@@ -246,12 +274,13 @@ namespace Application.Features.Pricing
                 var overlapping = (await unitOfWork.Repository<TechnicianPricingPolicy>()
                         .FindAsync(p => p.LabID == labId && !p.IsDeleted &&
                                         p.TechnicianID == data.TechnicianID &&
-                                        p.CaseTypeID == data.CaseTypeID &&
+                                        p.ProductID == data.ProductID &&
+                                        p.ProductCategoryID == data.ProductCategoryID &&
                                         p.StageTypeID == data.StageTypeID &&
                                         (excludePolicyId == null || p.PolicyID != excludePolicyId.Value)))
                     .Any(p => Overlaps(p, data));
                 if (overlapping)
-                    failures.Add("An overlapping policy already exists for the same technician, case type and stage.");
+                    failures.Add("An overlapping policy already exists for the same technician, product scope and stage.");
             }
 
             if (failures.Count > 0)
@@ -261,7 +290,8 @@ namespace Application.Features.Pricing
         public static void Apply(TechnicianPricingPolicy entity, TechnicianPricingPolicyPayload data)
         {
             entity.TechnicianID = data.TechnicianID;
-            entity.CaseTypeID = data.CaseTypeID;
+            entity.ProductCategoryID = data.ProductCategoryID;
+            entity.ProductID = data.ProductID;
             entity.StageTypeID = data.StageTypeID;
             entity.WageType = data.WageType;
             entity.Unit = data.Unit;
@@ -318,6 +348,10 @@ namespace Application.Features.Pricing
             if (caseEntity == null || caseEntity.IsDeleted || caseEntity.LabID != labId)
                 throw new NotFoundException(nameof(Case), data.CaseID);
 
+            if (data.CaseItemID.HasValue &&
+                !caseEntity.CaseItems.Any(i => i.ItemID == data.CaseItemID.Value))
+                throw new NotFoundException(nameof(CaseItem), data.CaseItemID.Value);
+
             var technician = await _unitOfWork.Repository<Technician>()
                 .GetByIdAsync(data.TechnicianID);
             if (technician == null || technician.IsDeleted || technician.LabID != labId)
@@ -331,6 +365,7 @@ namespace Application.Features.Pricing
             var step = new CaseStep
             {
                 CaseID = caseEntity.CaseID,
+                ItemID = data.CaseItemID,
                 StageTypeID = data.StageTypeID,
                 TechnicianID = data.TechnicianID,
                 StageType = stage
@@ -351,6 +386,9 @@ namespace Application.Features.Pricing
             {
                 PolicyID = calculation.Policy?.PolicyID,
                 PolicyLevel = PolicyLevel(calculation.Policy),
+                CaseItemID = calculation.ItemID,
+                ProductName = calculation.ProductName,
+                ProductCategoryName = calculation.ProductCategoryName,
                 WageType = calculation.WageType.ToString(),
                 Unit = calculation.Unit.ToString(),
                 Basis = calculation.Basis.ToString(),
@@ -368,8 +406,11 @@ namespace Application.Features.Pricing
         private static string PolicyLevel(TechnicianPricingPolicy? policy)
         {
             if (policy == null) return "None";
-            if (policy.TechnicianID.HasValue && policy.CaseTypeID.HasValue) return "Technician+CaseType+Stage";
+            if (policy.TechnicianID.HasValue && policy.ProductID.HasValue) return "Technician+Product+Stage";
+            if (policy.TechnicianID.HasValue && policy.ProductCategoryID.HasValue) return "Technician+Category+Stage";
             if (policy.TechnicianID.HasValue) return "Technician+Stage";
+            if (policy.ProductID.HasValue) return "Product+Stage";
+            if (policy.ProductCategoryID.HasValue) return "Category+Stage";
             return "StageDefault";
         }
     }
@@ -419,6 +460,8 @@ namespace Application.Features.Pricing
                     TechnicianID = l.TechnicianID,
                     TechnicianName = $"{l.Technician?.FirstName} {l.Technician?.LastName}".Trim(),
                     CaseTypeID = l.CaseTypeID,
+                    CaseItemID = l.CaseItemID,
+                    ProductName = l.CaseItem?.Product?.ProductName,
                     PolicyID = l.PolicyID,
                     WageType = l.WageType.ToString(),
                     Unit = l.Unit.ToString(),

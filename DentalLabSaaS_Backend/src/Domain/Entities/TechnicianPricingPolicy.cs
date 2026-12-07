@@ -7,7 +7,8 @@ namespace Domain.Entities
 {
     /// <summary>
     /// سياسة تسعير أجر الفني.
-    /// التسلسل الهرمي: (فني + نوع تركيبة + مرحلة) ثم (فني + مرحلة) ثم (مرحلة افتراضية).
+    /// الأولوية من الأخص إلى الأعم: (فني + منتج + مرحلة) ← (فني + تصنيف + مرحلة) ← (فني + مرحلة)
+    /// ← (منتج + مرحلة) ← (تصنيف + مرحلة) ← (المرحلة الافتراضية).
     /// </summary>
     public class TechnicianPricingPolicy : AuditableEntity, ISoftDelete
     {
@@ -19,8 +20,11 @@ namespace Domain.Entities
         /// <summary>عند تركه فارغًا تكون السياسة افتراضية للمرحلة.</summary>
         public int? TechnicianID { get; set; }
 
-        /// <summary>عند تركه فارغًا تُطبق السياسة على كل أنواع التركيبات.</summary>
-        public int? CaseTypeID { get; set; }
+        /// <summary>تُحدد هي أو المنتج (وليس الاثنان) لتضييق نطاق السياسة على تصنيف منتجات.</summary>
+        public int? ProductCategoryID { get; set; }
+
+        /// <summary>تُحدد هي أو التصنيف (وليس الاثنان) لتضييق نطاق السياسة على منتج واحد.</summary>
+        public int? ProductID { get; set; }
 
         public int StageTypeID { get; set; }
 
@@ -40,7 +44,8 @@ namespace Domain.Entities
 
         public Lab Lab { get; set; } = null!;
         public Technician? Technician { get; set; }
-        public CaseType? CaseType { get; set; }
+        public ProductCategory? ProductCategory { get; set; }
+        public Product? Product { get; set; }
         public WorkStageType StageType { get; set; } = null!;
     }
 }

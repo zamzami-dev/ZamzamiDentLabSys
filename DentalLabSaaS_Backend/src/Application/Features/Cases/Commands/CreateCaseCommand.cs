@@ -125,17 +125,36 @@ namespace Application.Features.Cases.Commands
 
             caseEntity.TotalPrice = caseEntity.CaseItems.Sum(i => i.LineTotal);
 
-            // Start every new case with the lab's configured production stages.
-            var stages = (await _unitOfWork.Repository<WorkStageType>().FindAsync(s => s.LabID == labId))
+            // Start every new case with the production stages of each product route,
+            // falling back to all lab stages when a product has no route.
+            var defaultStages = (await _unitOfWork.Repository<WorkStageType>().FindAsync(s => s.LabID == labId))
                 .OrderBy(s => s.SortOrder)
                 .ToList();
-            foreach (var stage in stages)
+            var productIds = caseEntity.CaseItems.Select(i => i.ProductID).Distinct().ToList();
+            var productStages = (await _unitOfWork.Repository<ProductStage>()
+                    .FindAsync(ps => productIds.Contains(ps.ProductID)))
+                .ToList();
+
+            foreach (var item in caseEntity.CaseItems)
             {
-                caseEntity.CaseSteps.Add(new CaseStep
+                var route = productStages
+                    .Where(ps => ps.ProductID == item.ProductID)
+                    .OrderBy(ps => ps.SortOrder)
+                    .Select(ps => ps.StageTypeID)
+                    .ToList();
+                var stageIds = route.Count > 0
+                    ? route
+                    : defaultStages.Select(s => s.StageTypeID).ToList();
+
+                foreach (var stageId in stageIds)
                 {
-                    StageTypeID = stage.StageTypeID,
-                    Status = StepStatus.Pending
-                });
+                    caseEntity.CaseSteps.Add(new CaseStep
+                    {
+                        CaseItem = item,
+                        StageTypeID = stageId,
+                        Status = StepStatus.Pending
+                    });
+                }
             }
 
             await _unitOfWork.Cases.AddAsync(caseEntity);

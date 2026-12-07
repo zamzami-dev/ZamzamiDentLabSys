@@ -32,7 +32,7 @@ namespace Domain.Entities
         // Navigation Properties
         public Case? Case { get; set; } = null!;
 
-        [ForeignKey("CaseItemItemID")]
+        [ForeignKey(nameof(ItemID))]
         public CaseItem? CaseItem { get; set; }
         public WorkStageType StageType { get; set; } = null!;
         public Technician? Technician { get; set; }

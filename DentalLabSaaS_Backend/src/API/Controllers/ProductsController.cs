@@ -80,6 +80,21 @@ namespace API.Controllers
             return Ok(await _mediator.Send(new DeleteProductCategoryCommand(id)));
         }
 
+        [HttpGet("{id}/stages")]
+        [Permission("products.view")]
+        [ProducesResponseType(typeof(List<ProductStageDto>), 200)]
+        public async Task<ActionResult<List<ProductStageDto>>> GetStages(int id)
+        {
+            return Ok(await _mediator.Send(new GetProductStagesQuery(id)));
+        }
+
+        [HttpPut("{id}/stages")]
+        [Permission("products.update")]
+        public async Task<ActionResult<bool>> SaveStages(int id, [FromBody] List<SaveProductStageItem> stages)
+        {
+            return Ok(await _mediator.Send(new SaveProductStagesCommand(id, stages)));
+        }
+
         [HttpGet("{id}/materials")]
         [Permission("products.view")]
         [ProducesResponseType(typeof(List<ProductMaterialDto>), 200)]
