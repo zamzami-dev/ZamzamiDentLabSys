@@ -37,7 +37,7 @@ namespace Application.DTOs
         public string? Address { get; set; }
         public string? Country { get; set; }
         public string? City { get; set; }
-        public string Currency { get; set; } = "SAR";
+        public string Currency { get; set; } = "YER";
         public string? LogoURL { get; set; }
         public string? PrintHeaderText { get; set; }
         public string? PrintFooterText { get; set; }

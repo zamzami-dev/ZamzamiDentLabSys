@@ -31,7 +31,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(e => e.PrintShowDate).HasDefaultValue(true);
             builder.Property(e => e.PrintShowUserName).HasDefaultValue(true);
             builder.Property(e => e.PrintShowPageNumbers).HasDefaultValue(true);
-            builder.Property(e => e.Currency).HasMaxLength(3).IsRequired().HasDefaultValue("SAR");
+            builder.Property(e => e.Currency).HasMaxLength(3).IsRequired().HasDefaultValue("YER");
             builder.Property(e => e.SubscriptionPlan).HasMaxLength(30).HasConversion<string>();
             builder.HasIndex(e => e.LabCode).IsUnique();
             builder.HasQueryFilter(e => !e.IsDeleted);
