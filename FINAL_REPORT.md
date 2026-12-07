@@ -297,3 +297,8 @@ Localization:
 - API: a two-item case produced 2 steps for the routed product and 6 for the default product; preview resolved Technician+Product+Stage (fixed 150) for Zirconia and Category+Stage (20%) over StageDefault (12%) for PFM; completing a step wrote a `CaseStageLog` with `CaseItemID` and `PolicyID`.
 - Browser: the pricing page renders product scopes in Arabic, the policy dialog shows/hides the category or product field by scope, and the product stages dialog lists and saves a route.
 
+### Case screens
+- Case details now group production steps by product (case item), so each product's workflow and technician assignment is shown separately.
+- The new-case dialog edits multiple product items in one case (product, teeth, shade, quantity, unit price); every item generates its own steps from its product route.
+- Verified in the browser: a two-product case was created from the UI and stored with one item row and six steps per product.
+

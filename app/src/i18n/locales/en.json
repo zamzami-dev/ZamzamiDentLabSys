@@ -163,6 +163,9 @@
   "cases": {
     "title": "Cases",
     "newCase": "New Case",
+    "items": "Case Items",
+    "addItem": "Add Item",
+    "itemsValidation": "Each item needs a product, teeth and a quantity greater than zero.",
     "editCase": "Edit Case",
     "caseDetails": "Case Details",
     "caseNumber": "Case #",

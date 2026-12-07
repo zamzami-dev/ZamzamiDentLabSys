@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -65,6 +66,25 @@ const priorityColors = {
   urgent: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
 };
 
+interface CaseItemForm {
+  productID: string;
+  toothNumbers: string;
+  shadeNote: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+const emptyItem = (products: Product[]): CaseItemForm => {
+  const first = products[0];
+  return {
+    productID: first ? String(first.id) : '',
+    toothNumbers: '',
+    shadeNote: '',
+    quantity: '1',
+    unitPrice: first ? String(first.basePrice) : '0',
+  };
+};
+
 export default function Cases() {
   const { t } = useTranslation();
   const { date } = useFormat();
@@ -120,12 +140,27 @@ export default function Cases() {
   const canUpdateCases = hasPermission(user, 'cases.update');
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [caseItems, setCaseItems] = useState<CaseItemForm[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Case | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [detailsCase, setDetailsCase] = useState<Case | null>(null);
   const [statusUpdatingId, setStatusUpdatingId] = useState<number | null>(null);
+
+  // The dialog can open before products finish loading; fill the empty row then.
+  useEffect(() => {
+    if (!dialogOpen || products.length === 0) return;
+    setCaseItems((prev) => prev.map((item) => {
+      if (item.productID) return item;
+      const first = products[0];
+      return {
+        ...item,
+        productID: String(first.id),
+        unitPrice: Number(item.unitPrice) > 0 ? item.unitPrice : String(first.basePrice),
+      };
+    }));
+  }, [dialogOpen, products]);
 
   const filteredCases = cases.filter((c) => {
     const searchLower = search.toLowerCase();
@@ -150,14 +185,12 @@ export default function Cases() {
   const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: c.name }));
   const dentistOptions = dentists.map((d) => ({ value: String(d.id), label: d.name }));
   const patientOptions = patients.map((p) => ({ value: String(p.id), label: p.name }));
-  const productOptions = products.map((p) => ({ value: String(p.id), label: p.name }));
   const caseTypeOptions = caseTypes.map((c) => ({ value: String(c.caseTypeID), label: c.name }));
 
   const fields: FieldDef[] = [
     { name: 'clinicID', label: t('cases.clinic'), type: 'select', options: clinicOptions, required: true },
     { name: 'dentistID', label: t('cases.dentist'), type: 'select', options: dentistOptions, required: true },
     { name: 'patientID', label: t('cases.patient'), type: 'select', options: patientOptions },
-    { name: 'productID', label: t('cases.product'), type: 'select', options: productOptions, required: true },
     { name: 'caseTypeID', label: t('cases.caseType'), type: 'select', options: caseTypeOptions },
     { name: 'technicianWageCap', label: t('cases.wageCap'), type: 'number', min: 0, step: '0.01' },
     { name: 'dueDate', label: t('cases.dueDate'), type: 'date', required: true, dateAfterToday: true },
@@ -172,10 +205,6 @@ export default function Cases() {
         { value: 'urgent', label: t('cases.priorities.urgent') },
       ],
     },
-    { name: 'toothNumbers', label: t('cases.teeth'), type: 'text', required: true, maxLength: 100 },
-    { name: 'shadeNote', label: t('cases.shade'), type: 'text', maxLength: 100 },
-    { name: 'quantity', label: t('common.quantity'), type: 'number', required: true, min: 0.01 },
-    { name: 'unitPrice', label: t('materials.unitPrice'), type: 'number', min: 0 },
     { name: 'clinicalNotes', label: t('cases.notes'), type: 'textarea', maxLength: 1000 },
   ];
 
@@ -183,23 +212,26 @@ export default function Cases() {
     clinicID: clinics[0] ? String(clinics[0].id) : '',
     dentistID: dentists[0] ? String(dentists[0].id) : '',
     patientID: '',
-    productID: products[0] ? String(products[0].id) : '',
     caseTypeID: '',
     technicianWageCap: '',
     dueDate: new Date().toISOString().slice(0, 10),
     priority: 'normal',
-    toothNumbers: '',
-    shadeNote: '',
-    quantity: 1,
-    unitPrice: products[0]?.basePrice ?? 0,
     clinicalNotes: '',
   };
 
   const handleSubmit = async (values: Record<string, unknown>) => {
-    setSubmitting(true);
     setFormError(null);
+
+    const invalidItem = caseItems.find(
+      (item) => !item.productID || !item.toothNumbers.trim() || Number(item.quantity) <= 0,
+    );
+    if (invalidItem) {
+      setFormError(t('cases.itemsValidation'));
+      return;
+    }
+
+    setSubmitting(true);
     try {
-      const product = products.find((p) => p.id === Number(values.productID));
       const payload = {
         clinicID: Number(values.clinicID),
         dentistID: Number(values.dentistID),
@@ -212,15 +244,13 @@ export default function Cases() {
           values.technicianWageCap === '' || values.technicianWageCap === null || values.technicianWageCap === undefined
             ? null
             : Number(values.technicianWageCap),
-        items: [
-          {
-            productID: Number(values.productID),
-            toothNumbers: String(values.toothNumbers ?? ''),
-            shadeNote: values.shadeNote ? String(values.shadeNote) : null,
-            quantity: Number(values.quantity ?? 1),
-            unitPrice: Number(values.unitPrice ?? product?.basePrice ?? 0),
-          },
-        ],
+        items: caseItems.map((item) => ({
+          productID: Number(item.productID),
+          toothNumbers: item.toothNumbers.trim(),
+          shadeNote: item.shadeNote.trim() || null,
+          quantity: Number(item.quantity),
+          unitPrice: Number(item.unitPrice),
+        })),
       };
       await casesService.create(payload);
       setDialogOpen(false);
@@ -231,6 +261,23 @@ export default function Cases() {
       setSubmitting(false);
     }
   };
+
+  const updateItem = (index: number, patch: Partial<CaseItemForm>) => {
+    setCaseItems((prev) => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
+  };
+
+  const changeItemProduct = (index: number, productID: string) => {
+    const product = products.find((p) => String(p.id) === productID);
+    updateItem(index, {
+      productID,
+      unitPrice: product ? String(product.basePrice) : '0',
+    });
+  };
+
+  const addItem = () => setCaseItems((prev) => [...prev, emptyItem(products)]);
+
+  const removeItem = (index: number) =>
+    setCaseItems((prev) => (prev.length === 1 ? prev : prev.filter((_, i) => i !== index)));
 
   const handleStatusChange = async (caseItem: Case, newStatus: CaseStatus) => {
     setStatusUpdatingId(caseItem.id);
@@ -281,7 +328,7 @@ export default function Cases() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('cases.title')}</h1>
-        <Button onClick={() => { setFormError(null); setDialogOpen(true); }}>
+        <Button onClick={() => { setFormError(null); setCaseItems([emptyItem(products)]); setDialogOpen(true); }}>
           <Plus className="w-4 h-4 me-2" />
           {t('cases.newCase')}
         </Button>
@@ -434,7 +481,96 @@ export default function Cases() {
         onSubmit={handleSubmit}
         submitting={submitting}
         error={formError}
-      />
+      >
+        <div className="space-y-3 border-t border-border pt-4">
+          <div className="flex items-center justify-between">
+            <Label className="text-sm font-medium">{t('cases.items')}</Label>
+            <Button type="button" variant="outline" size="sm" onClick={addItem} disabled={submitting}>
+              <Plus className="w-4 h-4 me-1" />
+              {t('cases.addItem')}
+            </Button>
+          </div>
+
+          {caseItems.map((item, index) => (
+            <div key={index} className="grid grid-cols-2 gap-2 rounded-md border border-border p-3 md:grid-cols-6">
+              <div className="col-span-2 space-y-1">
+                <Label htmlFor={`item-product-${index}`} className="text-xs">{t('cases.product')}</Label>
+                <select
+                  id={`item-product-${index}`}
+                  value={item.productID}
+                  onChange={(e) => changeItemProduct(index, e.target.value)}
+                  disabled={submitting}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                >
+                  <option value="">{t('common.select')}</option>
+                  {products.map((product) => (
+                    <option key={product.id} value={String(product.id)}>
+                      {product.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`item-teeth-${index}`} className="text-xs">{t('cases.teeth')}</Label>
+                <Input
+                  id={`item-teeth-${index}`}
+                  value={item.toothNumbers}
+                  onChange={(e) => updateItem(index, { toothNumbers: e.target.value })}
+                  disabled={submitting}
+                  maxLength={100}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`item-qty-${index}`} className="text-xs">{t('common.quantity')}</Label>
+                <Input
+                  id={`item-qty-${index}`}
+                  type="number"
+                  min={1}
+                  max={255}
+                  value={item.quantity}
+                  onChange={(e) => updateItem(index, { quantity: e.target.value })}
+                  disabled={submitting}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`item-price-${index}`} className="text-xs">{t('materials.unitPrice')}</Label>
+                <Input
+                  id={`item-price-${index}`}
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={item.unitPrice}
+                  onChange={(e) => updateItem(index, { unitPrice: e.target.value })}
+                  disabled={submitting}
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor={`item-shade-${index}`} className="text-xs">{t('cases.shade')}</Label>
+                <Input
+                  id={`item-shade-${index}`}
+                  value={item.shadeNote}
+                  onChange={(e) => updateItem(index, { shadeNote: e.target.value })}
+                  disabled={submitting}
+                  maxLength={100}
+                />
+              </div>
+              <div className="col-span-2 flex justify-end md:col-span-6">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive"
+                  onClick={() => removeItem(index)}
+                  disabled={submitting || caseItems.length === 1}
+                >
+                  <XCircle className="w-4 h-4 me-1" />
+                  {t('common.delete')}
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </EntityFormDialog>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
@@ -461,6 +597,23 @@ function CaseDetails({
 }) {
   const { t } = useTranslation();
   const { date } = useFormat();
+
+  // Group steps by case item so each product's workflow is shown separately.
+  const stepGroups = caseData.steps.reduce<{ key: string; label: string; steps: CaseStep[] }[]>(
+    (groups, step) => {
+      const key = step.itemID ? `item-${step.itemID}` : 'general';
+      let group = groups.find((g) => g.key === key);
+      if (!group) {
+        group = { key, label: step.productName ?? '', steps: [] };
+        groups.push(group);
+      }
+      if (!group.label && step.productName) group.label = step.productName;
+      group.steps.push(step);
+      return groups;
+    },
+    [],
+  );
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
@@ -507,17 +660,26 @@ function CaseDetails({
 
       <div>
         <h3 className="font-medium mb-3">{t('cases.steps')}</h3>
-        <div className="space-y-3">
-          {caseData.steps.map((step, index) => (
-            <StepRow
-              key={`${step.id}-${step.status}-${String(step.qcPassed)}`}
-              caseId={caseData.id}
-              step={step}
-              index={index}
-              technicians={technicians}
-              canUpdate={canUpdate}
-              onUpdated={onUpdated}
-            />
+        <div className="space-y-5">
+          {stepGroups.map((group) => (
+            <div key={group.key} className="space-y-3">
+              {group.label && (
+                <h4 className="text-sm font-semibold text-muted-foreground border-b border-border pb-1">
+                  {group.label}
+                </h4>
+              )}
+              {group.steps.map((step, index) => (
+                <StepRow
+                  key={`${step.id}-${step.status}-${String(step.qcPassed)}`}
+                  caseId={caseData.id}
+                  step={step}
+                  index={index}
+                  technicians={technicians}
+                  canUpdate={canUpdate}
+                  onUpdated={onUpdated}
+                />
+              ))}
+            </div>
           ))}
         </div>
       </div>

@@ -18,6 +18,8 @@ export interface Case {
 
 export interface CaseStep {
   id: number;
+  itemID?: number | null;
+  productName?: string | null;
   name: string;
   status: 'pending' | 'in_progress' | 'completed';
   technician: string;
