@@ -1,31 +1,29 @@
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applyDocumentLanguage, isRtlLanguage } from '@/i18n';
 
 export function useLanguage() {
   const { i18n } = useTranslation();
-  const isRTL = i18n.language === 'ar';
+  const language = i18n.resolvedLanguage || i18n.language || 'en';
+  const isRTL = isRtlLanguage(language);
+
+  const setLanguage = useCallback(
+    (lang: 'ar' | 'en') => {
+      void i18n.changeLanguage(lang);
+    },
+    [i18n],
+  );
 
   const toggleLanguage = useCallback(() => {
-    const newLang = i18n.language === 'ar' ? 'en' : 'ar';
-    i18n.changeLanguage(newLang);
-    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = newLang;
-  }, [i18n]);
-
-  const setLanguage = useCallback((lang: 'ar' | 'en') => {
-    i18n.changeLanguage(lang);
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = lang;
+    void i18n.changeLanguage(isRtlLanguage(i18n.resolvedLanguage || i18n.language) ? 'en' : 'ar');
   }, [i18n]);
 
   useEffect(() => {
-    const savedLang = localStorage.getItem('i18nextLng') || 'en';
-    document.documentElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr';
-    document.documentElement.lang = savedLang;
-  }, []);
+    applyDocumentLanguage(language);
+  }, [language]);
 
   return {
-    language: i18n.language,
+    language,
     isRTL,
     toggleLanguage,
     setLanguage,

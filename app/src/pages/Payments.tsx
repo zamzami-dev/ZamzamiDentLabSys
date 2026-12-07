@@ -7,8 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/useFormat';
 import { Plus, Search } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -21,7 +20,7 @@ import { getErrorMessage } from '@/api/client';
 
 export default function Payments() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -120,24 +119,24 @@ export default function Payments() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('payments.title')}</h1>
         <Button onClick={() => { setFormError(null); setDialogOpen(true); }}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="me-2 h-4 w-4" />
           {t('payments.newPayment')}
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
-            <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+          <div className="flex items-center gap-4">
+            <div className="relative max-w-sm flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('common.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
           </div>
@@ -154,12 +153,12 @@ export default function Payments() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.invoiceNumber')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.clinic')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('payments.amount')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('payments.paymentMethod')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('payments.date')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('payments.reference')}</TableHead>
+                  <TableHead>{t('invoices.invoiceNumber')}</TableHead>
+                  <TableHead>{t('invoices.clinic')}</TableHead>
+                  <TableHead className="text-end">{t('payments.amount')}</TableHead>
+                  <TableHead>{t('payments.paymentMethod')}</TableHead>
+                  <TableHead>{t('payments.date')}</TableHead>
+                  <TableHead>{t('payments.reference')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -167,11 +166,11 @@ export default function Payments() {
                   <TableRow key={p.id}>
                     <TableCell className="font-medium">{p.invoiceNumber}</TableCell>
                     <TableCell>{p.clinicName}</TableCell>
-                    <TableCell className="text-green-600 font-semibold">${p.amount.toLocaleString()}</TableCell>
+                    <TableCell className="text-end font-semibold tabular-nums text-green-600">{money(p.amount)}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={methodColors[p.method]}>{t(`payments.methods.${p.method}`)}</Badge>
                     </TableCell>
-                    <TableCell>{p.date}</TableCell>
+                    <TableCell className="tabular-nums">{date(p.date)}</TableCell>
                     <TableCell>{p.reference}</TableCell>
                   </TableRow>
                 ))}

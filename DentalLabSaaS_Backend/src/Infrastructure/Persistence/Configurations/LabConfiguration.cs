@@ -19,6 +19,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.Property(e => e.Country).HasMaxLength(60);
             builder.Property(e => e.City).HasMaxLength(80);
             builder.Property(e => e.LogoURL).HasMaxLength(500);
+            builder.Property(e => e.Currency).HasMaxLength(3).IsRequired().HasDefaultValue("SAR");
             builder.Property(e => e.SubscriptionPlan).HasMaxLength(30).HasConversion<string>();
             builder.HasIndex(e => e.LabCode).IsUnique();
             builder.HasQueryFilter(e => !e.IsDeleted);

@@ -20,10 +20,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useFormat } from '@/hooks/useFormat';
 import { casesService, clinicsService, dentistsService, patientsService, productsService, techniciansService, pricingService } from '@/api/services';
 import { mapCase, mapCaseListItem, mapClinic, mapDentist, mapPatient, mapProduct, mapTechnician } from '@/api/mappers';
 import { CASE_STATUS_NUM, PRIORITY_NUM } from '@/api/mappers';
@@ -67,7 +67,7 @@ const priorityColors = {
 
 export default function Cases() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -279,10 +279,10 @@ export default function Cases() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('cases.title')}</h1>
         <Button onClick={() => { setFormError(null); setDialogOpen(true); }}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 me-2" />
           {t('cases.newCase')}
         </Button>
       </div>
@@ -290,14 +290,14 @@ export default function Cases() {
       {/* Filters */}
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center gap-4">
             <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('cases.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
             <Button variant="outline" size="icon">
@@ -332,14 +332,14 @@ export default function Cases() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.caseNumber')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.patient')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.dentist')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.product')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.status')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.priority')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.dueDate')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.actions')}</TableHead>
+                      <TableHead className="text-start">{t('cases.caseNumber')}</TableHead>
+                      <TableHead className="text-start">{t('cases.patient')}</TableHead>
+                      <TableHead className="text-start">{t('cases.dentist')}</TableHead>
+                      <TableHead className="text-start">{t('cases.product')}</TableHead>
+                      <TableHead className="text-start">{t('cases.status')}</TableHead>
+                      <TableHead className="text-start">{t('cases.priority')}</TableHead>
+                      <TableHead className="text-start">{t('cases.dueDate')}</TableHead>
+                      <TableHead className="text-start">{t('cases.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -371,7 +371,7 @@ export default function Cases() {
                                   </option>
                                 ))}
                               </select>
-                              <Badge variant="outline" className={cn('gap-1 ml-2', statusConfig[c.status].color)}>
+                              <Badge variant="outline" className={cn('gap-1 ms-2', statusConfig[c.status].color)}>
                                 <StatusIcon className="w-3 h-3" />
                               </Badge>
                             </TableCell>
@@ -380,9 +380,9 @@ export default function Cases() {
                                 {t(`cases.priorities.${c.priority}`)}
                               </Badge>
                             </TableCell>
-                            <TableCell>{c.dueDate}</TableCell>
+                            <TableCell className="tabular-nums">{date(c.dueDate)}</TableCell>
                             <TableCell>
-                              <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                              <div className="flex items-center gap-1">
                                 <Dialog>
                                   <DialogTrigger asChild>
                                     <Button variant="ghost" size="icon" onClick={() => openDetails(c)}>
@@ -460,6 +460,7 @@ function CaseDetails({
   onUpdated: () => void;
 }) {
   const { t } = useTranslation();
+  const { date } = useFormat();
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-4">
@@ -493,7 +494,7 @@ function CaseDetails({
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.receivedDate')}</label>
-          <p className="font-medium">{caseData.receivedDate}</p>
+          <p className="font-medium tabular-nums">{date(caseData.receivedDate)}</p>
         </div>
       </div>
 
@@ -547,7 +548,7 @@ function StepRow({
   onUpdated: () => void;
 }) {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { date } = useFormat();
   const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed' | 'skipped'>(
     step.status === 'completed' ? 'completed' : step.status,
   );
@@ -595,10 +596,9 @@ function StepRow({
         step.status === 'completed' && 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
         step.status === 'in_progress' && 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
         step.status === 'pending' && 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700',
-        isRTL && 'text-right',
       )}
     >
-      <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center gap-3">
         <div
           className={cn(
             'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-medium',
@@ -615,14 +615,14 @@ function StepRow({
         </div>
         {step.startedAt && (
           <div className="text-xs text-muted-foreground">
-            {step.completedAt ? `${step.startedAt} → ${step.completedAt}` : step.startedAt}
+            {step.completedAt ? `${date(step.startedAt)} → ${date(step.completedAt)}` : date(step.startedAt)}
           </div>
         )}
       </div>
 
       {canUpdate && (
         <>
-        <div className={cn('grid grid-cols-1 md:grid-cols-4 gap-2', isRTL && 'text-right')}>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
           <select
             className="h-8 rounded-md border border-input bg-background px-2 text-xs"
             value={status}
@@ -664,11 +664,11 @@ function StepRow({
             />
           )}
           <Button size="sm" variant="outline" onClick={() => void save()} disabled={saving}>
-            <Save className="w-3 h-3 mr-1" />
+            <Save className="w-3 h-3 me-1" />
             {saving ? t('common.saving') : t('common.save')}
           </Button>
         </div>
-        <div className={cn('flex flex-wrap items-center gap-3', isRTL && 'flex-row-reverse')}>
+        <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-xs">
             <input
               type="checkbox"

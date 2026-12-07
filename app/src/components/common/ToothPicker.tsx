@@ -9,12 +9,10 @@ export function ToothPicker({
   value,
   onChange,
   disabled,
-  isRTL,
 }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
-  isRTL?: boolean;
 }) {
   const selected = new Set(
     value
@@ -51,7 +49,7 @@ export function ToothPicker({
   );
 
   return (
-    <div className={cn('space-y-2', isRTL && 'direction-rtl')}>
+    <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-center gap-1">
         {UPPER_RIGHT.map(renderTooth)}
         <span className="w-px h-8 bg-border mx-1" />

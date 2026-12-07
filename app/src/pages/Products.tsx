@@ -10,8 +10,7 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/useFormat';
 import { Plus, Search, Package, Trash2, Pencil, Layers } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -26,7 +25,7 @@ import { getErrorMessage } from '@/api/client';
 
 export default function Products() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -363,7 +362,7 @@ export default function Products() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('products.title')}</h1>
       </div>
 
@@ -375,20 +374,20 @@ export default function Products() {
         </TabsList>
 
         <TabsContent value="products" className="space-y-4">
-          <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
-            <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
               <div className="relative w-72">
-                <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+                <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder={t('common.search')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className={isRTL ? 'pr-10' : 'pl-10'}
+                  className="ps-10"
                 />
               </div>
             </div>
             <Button onClick={openCreate}>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-4 h-4 me-2" />
               {t('products.newProduct')}
             </Button>
           </div>
@@ -402,12 +401,12 @@ export default function Products() {
               {filtered.map((p) => (
                 <Card key={p.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-5">
-                    <div className={cn('flex items-start justify-between', isRTL && 'flex-row-reverse')}>
-                      <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                           <Package className="w-5 h-5 text-primary" />
                         </div>
-                        <div className={isRTL ? 'text-right' : ''}>
+                        <div>
                           <h3 className="font-semibold">{p.name}</h3>
                           <Badge variant="outline" className="text-xs">{p.categoryName || p.category}</Badge>
                         </div>
@@ -418,17 +417,17 @@ export default function Products() {
                     <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
                       <span>{t('products.unit')}: {p.unitName || '—'}</span>
                       <span>·</span>
-                      <span>{t('products.materialCost')}: ${(p.materialCost ?? 0).toLocaleString()}</span>
+                      <span>{t('products.materialCost')}: <span className="tabular-nums">{money(p.materialCost ?? 0)}</span></span>
                     </div>
                     <div className="mt-4 pt-3 border-t border-border">
-                      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+                      <div className="flex items-center justify-between">
                         <span className="text-sm text-muted-foreground">{t('products.basePrice')}</span>
-                        <span className="font-semibold text-lg">${p.basePrice.toLocaleString()}</span>
+                        <span className="text-lg font-semibold tabular-nums">{money(p.basePrice)}</span>
                       </div>
                     </div>
-                    <div className={cn('flex flex-wrap items-center gap-2 mt-3', isRTL && 'flex-row-reverse')}>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
                       <Button variant="outline" size="sm" onClick={() => openBom(p)}>
-                        <Layers className="w-4 h-4 mr-1" />
+                        <Layers className="w-4 h-4 me-1" />
                         {t('products.bom.manage')}
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => openEdit(p)}>
@@ -446,10 +445,10 @@ export default function Products() {
         </TabsContent>
 
         <TabsContent value="categories" className="space-y-4">
-          <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t('products.tabs.categories')}</h2>
             <Button onClick={openCreateCategory}>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-4 h-4 me-2" />
               {t('products.newCategory')}
             </Button>
           </div>
@@ -462,10 +461,10 @@ export default function Products() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('products.categoryName')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.description')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('products.productCount')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                      <TableHead>{t('products.categoryName')}</TableHead>
+                      <TableHead>{t('common.description')}</TableHead>
+                      <TableHead>{t('products.productCount')}</TableHead>
+                      <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -475,7 +474,7 @@ export default function Products() {
                         <TableCell>{c.description ?? '—'}</TableCell>
                         <TableCell>{c.productCount}</TableCell>
                         <TableCell>
-                          <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                          <div className="flex items-center gap-1">
                             <Button variant="ghost" size="sm" onClick={() => openEditCategory(c)}>
                               <Pencil className="w-4 h-4" />
                             </Button>
@@ -494,10 +493,10 @@ export default function Products() {
         </TabsContent>
 
         <TabsContent value="units" className="space-y-4">
-          <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t('products.tabs.units')}</h2>
             <Button onClick={openCreateUnit}>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-4 h-4 me-2" />
               {t('units.newUnit')}
             </Button>
           </div>
@@ -510,11 +509,11 @@ export default function Products() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('units.name')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('units.symbol')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('units.usage')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.status')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                      <TableHead>{t('units.name')}</TableHead>
+                      <TableHead>{t('units.symbol')}</TableHead>
+                      <TableHead>{t('units.usage')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
+                      <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -529,7 +528,7 @@ export default function Products() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                          <div className="flex items-center gap-1">
                             <Button variant="ghost" size="sm" onClick={() => openEditUnit(u)}>
                               <Pencil className="w-4 h-4" />
                             </Button>
@@ -633,7 +632,7 @@ export default function Products() {
                 maxLength={300}
               />
             </div>
-            <div className={cn('md:col-span-3 flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+            <div className="flex items-center gap-2 md:col-span-3">
               <Button type="submit" disabled={bomSubmitting}>
                 {bomEditingLine ? t('common.save') : t('common.add')}
               </Button>
@@ -654,11 +653,11 @@ export default function Products() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.material')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('products.bom.qtyPerUnit')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.unitCost')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('products.bom.lineCost')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                      <TableHead>{t('common.material')}</TableHead>
+                      <TableHead>{t('products.bom.qtyPerUnit')}</TableHead>
+                      <TableHead>{t('common.unitCost')}</TableHead>
+                      <TableHead>{t('products.bom.lineCost')}</TableHead>
+                      <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -666,10 +665,10 @@ export default function Products() {
                       <TableRow key={line.id}>
                         <TableCell className="font-medium">{line.materialName ?? '—'}</TableCell>
                         <TableCell>{line.qtyPerUnit} {line.unit ?? ''}</TableCell>
-                        <TableCell>${line.unitCost.toLocaleString()}</TableCell>
-                        <TableCell>${line.lineCost.toLocaleString()}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(line.unitCost)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(line.lineCost)}</TableCell>
                         <TableCell>
-                          <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                          <div className="flex items-center gap-1">
                             <Button variant="ghost" size="sm" onClick={() => startEditBomLine(line)}>
                               <Pencil className="w-4 h-4" />
                             </Button>
@@ -681,8 +680,8 @@ export default function Products() {
                       </TableRow>
                     ))}
                     <TableRow>
-                      <TableCell colSpan={3} className="font-semibold text-right">{t('products.bom.total')}</TableCell>
-                      <TableCell className="font-semibold">${bomTotal.toLocaleString()}</TableCell>
+                      <TableCell colSpan={3} className="text-end font-semibold">{t('products.bom.total')}</TableCell>
+                      <TableCell className="text-end font-semibold tabular-nums">{money(bomTotal)}</TableCell>
                       <TableCell />
                     </TableRow>
                   </TableBody>

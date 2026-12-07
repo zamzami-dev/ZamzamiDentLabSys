@@ -4,8 +4,6 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
 import { Check, Minus, KeyRound, ShieldCheck, Users as UsersIcon } from 'lucide-react';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { permissionsService, rolesService } from '@/api/services';
@@ -18,7 +16,6 @@ function roleHasPermission(role: RoleDto, key: string): boolean {
 
 export default function Permissions() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
 
   const { data: groupsData, loading: groupsLoading, error: groupsError, reload: reloadGroups } =
     useAsyncData<PermissionGroupDto[]>(() => permissionsService.catalog(), []);
@@ -92,7 +89,7 @@ export default function Permissions() {
                   <TableHead className="min-w-[220px]">{t('permissions.permission')}</TableHead>
                   {roles.map((role) => (
                     <TableHead key={role.roleID} className="text-center whitespace-nowrap">
-                      <div className={cn('flex flex-col items-center gap-1', isRTL && 'items-center')}>
+                      <div className="flex flex-col items-center gap-1">
                         <span>{role.name}</span>
                         <Badge variant="outline" className="text-[10px]">
                           {role.permissions.includes('*')

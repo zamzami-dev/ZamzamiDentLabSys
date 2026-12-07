@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui/dialog';
-import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { Plus, ShieldCheck, CheckCircle2, Users as UsersIcon, Lock } from 'lucide-react';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -135,7 +134,7 @@ function RoleDialog({
             <div className="space-y-2">
               <Label htmlFor="roleName">
                 {t('roles.name')}
-                <span className="text-destructive ml-1">*</span>
+                <span className="text-destructive ms-1">*</span>
               </Label>
               <Input
                 id="roleName"
@@ -223,7 +222,6 @@ function RoleDialog({
 
 export default function Roles() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
 
   const { data, loading, error, reload } = useAsyncData<RoleDto[]>(() => rolesService.list(), []);
   const { data: groupsData, error: groupsError } = useAsyncData<PermissionGroupDto[]>(
@@ -291,13 +289,13 @@ export default function Roles() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t('roles.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('roles.subtitle')}</p>
         </div>
         <Button onClick={openCreate}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 me-2" />
           {t('roles.newRole')}
         </Button>
       </div>
@@ -328,14 +326,14 @@ export default function Roles() {
             return (
               <Card key={role.roleID} className={cn('hover:shadow-md transition-shadow', !role.isActive && 'opacity-70')}>
                 <CardContent className="p-5">
-                  <div className={cn('flex items-start justify-between', isRTL && 'flex-row-reverse')}>
-                    <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-3">
                       <div className="w-11 h-11 rounded-full bg-primary/10 flex items-center justify-center">
                         <ShieldCheck className="w-5 h-5 text-primary" />
                       </div>
-                      <div className={isRTL ? 'text-right' : ''}>
+                      <div className="text-start">
                         <h3 className="font-semibold">{role.name}</h3>
-                        <div className={cn('flex items-center gap-2 mt-1', isRTL && 'flex-row-reverse')}>
+                        <div className="flex items-center gap-2 mt-1">
                           <Badge variant={role.isActive ? 'default' : 'secondary'}>
                             {role.isActive ? t('users.active') : t('users.inactive')}
                           </Badge>
@@ -345,7 +343,7 @@ export default function Roles() {
                     </div>
                   </div>
 
-                  <div className={cn('flex items-center gap-4 mt-4 text-sm text-muted-foreground', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
                     <span className="flex items-center gap-1">
                       <UsersIcon className="w-4 h-4" /> {role.userCount} {t('roles.users')}
                     </span>
@@ -357,7 +355,7 @@ export default function Roles() {
                     </span>
                   </div>
 
-                  <div className={cn('flex items-center gap-2 mt-4', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-center gap-2 mt-4">
                     <Button variant="outline" size="sm" onClick={() => openEdit(role)}>
                       {t('common.edit')}
                     </Button>

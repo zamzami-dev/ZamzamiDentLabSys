@@ -230,7 +230,7 @@ export function EntityFormDialog({
               <div key={field.name} className="space-y-2">
                 <Label htmlFor={field.name}>
                   {field.label}
-                  {field.required && <span className="text-destructive ml-1">*</span>}
+                  {field.required && <span className="ms-1 text-destructive">*</span>}
                 </Label>
                 {field.type === 'textarea' ? (
                   <Textarea

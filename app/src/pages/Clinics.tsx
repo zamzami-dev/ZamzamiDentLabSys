@@ -4,8 +4,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
 import { Plus, Search, Building2, Phone, Mail, MapPin } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -21,7 +19,6 @@ const PAYMENT_TERMS = ['Immediate', 'Net15', 'Net30', 'Net60', 'Monthly'];
 
 export default function Clinics() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -144,24 +141,24 @@ export default function Clinics() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('clinics.title')}</h1>
         <Button onClick={openCreate}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 me-2" />
           {t('clinics.newClinic')}
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center gap-4">
             <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('common.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
           </div>
@@ -177,12 +174,12 @@ export default function Clinics() {
           {filtered.map((clinic) => (
             <Card key={clinic.id} className="hover:shadow-md transition-shadow">
               <CardContent className="p-5">
-                <div className={cn('flex items-start justify-between', isRTL && 'flex-row-reverse')}>
-                  <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                       <Building2 className="w-5 h-5 text-primary" />
                     </div>
-                    <div className={isRTL ? 'text-right' : ''}>
+                    <div className="text-start">
                       <h3 className="font-semibold">{clinic.name}</h3>
                       <p className="text-sm text-muted-foreground">{clinic.contactPerson}</p>
                     </div>
@@ -193,28 +190,28 @@ export default function Clinics() {
                 </div>
 
                 <div className="mt-4 space-y-2">
-                  <div className={cn('flex items-center gap-2 text-sm text-muted-foreground', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Phone className="w-4 h-4" />
                     <span>{clinic.phone}</span>
                   </div>
-                  <div className={cn('flex items-center gap-2 text-sm text-muted-foreground', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Mail className="w-4 h-4" />
                     <span>{clinic.email}</span>
                   </div>
-                  <div className={cn('flex items-center gap-2 text-sm text-muted-foreground', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="w-4 h-4" />
                     <span>{clinic.address}{clinic.city ? `, ${clinic.city}` : ''}</span>
                   </div>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-border">
-                  <div className={cn('flex items-center justify-between text-sm', isRTL && 'flex-row-reverse')}>
+                  <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">{t('cases.title')}</span>
                     <span className="font-semibold">{clinic.casesCount}</span>
                   </div>
                 </div>
 
-                <div className={cn('flex items-center gap-2 mt-3', isRTL && 'flex-row-reverse')}>
+                <div className="flex items-center gap-2 mt-3">
                   <Button variant="outline" size="sm" onClick={() => openEdit(clinic)}>
                     {t('common.edit')}
                   </Button>

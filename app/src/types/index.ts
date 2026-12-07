@@ -190,6 +190,7 @@ export interface DashboardStats {
 
 export interface MonthlyData {
   month: string;
+  monthIndex?: number;
   cases: number;
   revenue: number;
 }

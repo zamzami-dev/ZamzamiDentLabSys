@@ -1,11 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#0f766e" />
     <title>DentalLab Pro</title>
+    <script>
+      // Apply the saved language before React mounts to avoid an LTR flash.
+      (function () {
+        try {
+          var lang = localStorage.getItem('i18nextLng') || 'en';
+          if (lang.indexOf('ar') === 0) {
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+          }
+          var theme = localStorage.getItem('dentallab.theme');
+          var dark = theme === 'dark' ||
+            (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.add(dark ? 'dark' : 'light');
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

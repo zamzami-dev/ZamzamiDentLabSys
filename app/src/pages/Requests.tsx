@@ -26,9 +26,8 @@ import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import { ToothPicker } from '@/components/common/ToothPicker';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useAuth } from '@/auth/AuthContext';
-import { useLanguage } from '@/hooks/useLanguage';
+import { useFormat } from '@/hooks/useFormat';
 import { hasPermission } from '@/auth/access';
-import { cn } from '@/lib/utils';
 import { getErrorMessage } from '@/api/client';
 import {
   caseRequestsService,
@@ -116,12 +115,6 @@ function toDateInput(date: Date): string {
   return copy.toISOString().slice(0, 10);
 }
 
-function formatDateTime(value?: string | null): string {
-  if (!value) return '—';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
-}
-
 function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -147,7 +140,7 @@ function emptyItem(products: ProductDto[]): RequestItemForm {
 
 export default function Requests() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { date, dateTime, money, number } = useFormat();
   const { user } = useAuth();
 
   const [statusFilter, setStatusFilter] = useState<string>('all');
@@ -512,14 +505,14 @@ export default function Requests() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t('requests.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('requests.subtitle')}</p>
         </div>
         {canCreate && (
           <Button onClick={openCreate}>
-            <Plus className="w-4 h-4 mr-2" />
+            <Plus className="me-2 h-4 w-4" />
             {t('requests.newRequest')}
           </Button>
         )}
@@ -527,22 +520,19 @@ export default function Requests() {
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex flex-wrap items-center gap-3', isRTL && 'flex-row-reverse')}>
+          <div className="flex flex-wrap items-center gap-3">
             <div className="relative flex-1 min-w-[220px] max-w-sm">
               <Search
-                className={cn(
-                  'absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground',
-                  isRTL ? 'right-3' : 'left-3',
-                )}
+                className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
               />
               <Input
                 placeholder={t('requests.search')}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
-            <div className={cn('flex flex-wrap gap-1', isRTL && 'flex-row-reverse')}>
+            <div className="flex flex-wrap gap-1">
               {statusTabs.map((tab) => (
                 <Button
                   key={tab.value}
@@ -573,15 +563,15 @@ export default function Requests() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.requestNumber')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.patient')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.dentist')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.clinic')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.product')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.status')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.priority')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('requests.dueDate')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                  <TableHead className="text-start">{t('requests.requestNumber')}</TableHead>
+                  <TableHead className="text-start">{t('requests.patient')}</TableHead>
+                  <TableHead className="text-start">{t('requests.dentist')}</TableHead>
+                  <TableHead className="text-start">{t('requests.clinic')}</TableHead>
+                  <TableHead className="text-start">{t('requests.product')}</TableHead>
+                  <TableHead className="text-start">{t('requests.status')}</TableHead>
+                  <TableHead className="text-start">{t('requests.priority')}</TableHead>
+                  <TableHead className="text-start">{t('requests.dueDate')}</TableHead>
+                  <TableHead className="text-start">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -609,9 +599,9 @@ export default function Requests() {
                           {t(`requests.priorities.${request.priority.toLowerCase()}`)}
                         </Badge>
                       </TableCell>
-                      <TableCell>{request.dueDate.slice(0, 10)}</TableCell>
+                      <TableCell className="tabular-nums">{date(request.dueDate)}</TableCell>
                       <TableCell>
-                        <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                        <div className="flex items-center gap-1">
                           <Button variant="ghost" size="icon" onClick={() => openDetails(request.caseRequestID)}>
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -749,17 +739,17 @@ export default function Requests() {
               </div>
 
               <div className="space-y-3">
-                <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+                <div className="flex items-center justify-between">
                   <Label className="text-base">{t('requests.items')}</Label>
                   <Button type="button" size="sm" variant="outline" onClick={addItem}>
-                    <Plus className="w-4 h-4 mr-1" />
+                    <Plus className="me-1 h-4 w-4" />
                     {t('requests.addItem')}
                   </Button>
                 </div>
 
                 {form.items.map((item, index) => (
                   <div key={index} className="rounded-lg border p-3 space-y-3">
-                    <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+                    <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">
                         {t('requests.item')} {index + 1}
                       </span>
@@ -866,7 +856,6 @@ export default function Requests() {
                         value={item.toothNumbers}
                         onChange={(value) => updateItem(index, { toothNumbers: value })}
                         disabled={submitting}
-                        isRTL={isRTL}
                       />
                     </div>
                   </div>
@@ -911,10 +900,10 @@ export default function Requests() {
                     {files.map((file, index) => (
                       <li
                         key={`${file.name}-${index}`}
-                        className={cn('flex items-center justify-between text-sm', isRTL && 'flex-row-reverse')}
+                        className="flex items-center justify-between text-sm"
                       >
                         <span className="truncate">
-                          <Paperclip className="inline w-3 h-3 mr-1" />
+                          <Paperclip className="me-1 inline h-3 w-3" />
                           {file.name} ({formatFileSize(file.size)})
                         </span>
                         <Button
@@ -960,7 +949,7 @@ export default function Requests() {
             <LoadingState />
           ) : (
             <div className="space-y-5">
-              <div className={cn('flex flex-wrap items-center gap-2', isRTL && 'flex-row-reverse')}>
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{details.requestNumber}</span>
                 <Badge variant="outline" className={STATUS_STYLES[details.status]}>
                   {t(`requests.statuses.${details.status.toLowerCase()}`)}
@@ -990,11 +979,11 @@ export default function Requests() {
                 </div>
                 <div>
                   <p className="text-muted-foreground">{t('requests.submittedAt')}</p>
-                  <p className="font-medium">{formatDateTime(details.submittedAt)}</p>
+                  <p className="font-medium">{dateTime(details.submittedAt)}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">{t('requests.dueDate')}</p>
-                  <p className="font-medium">{details.dueDate.slice(0, 10)}</p>
+                  <p className="font-medium tabular-nums">{date(details.dueDate)}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">{t('requests.impressionType')}</p>
@@ -1049,8 +1038,8 @@ export default function Requests() {
                           <TableCell>{item.productName}</TableCell>
                           <TableCell>{item.toothNumbers}</TableCell>
                           <TableCell>{item.shadeCode || item.shadeNote || '—'}</TableCell>
-                          <TableCell>{item.quantity}</TableCell>
-                          <TableCell>{item.unitPrice ?? '—'}</TableCell>
+                          <TableCell className="tabular-nums">{number(item.quantity)}</TableCell>
+                          <TableCell className="tabular-nums">{item.unitPrice != null ? money(item.unitPrice) : '—'}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
@@ -1067,10 +1056,7 @@ export default function Requests() {
                     {details.attachments.map((attachment) => (
                       <li
                         key={attachment.attachmentID}
-                        className={cn(
-                          'flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm',
-                          isRTL && 'flex-row-reverse',
-                        )}
+                        className="flex items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm"
                       >
                         <a
                           href={attachmentHref(attachment.url)}
@@ -1107,27 +1093,27 @@ export default function Requests() {
                 )}
               </div>
 
-              <DialogFooter className={cn('gap-2', isRTL && 'flex-row-reverse')}>
+              <DialogFooter className="gap-2">
                 {canUpdate && details.status === 'Submitted' && (
                   <Button variant="outline" onClick={() => void openEdit(details.caseRequestID)}>
-                    <Pencil className="w-4 h-4 mr-1" />
+                    <Pencil className="me-1 h-4 w-4" />
                     {t('common.edit')}
                   </Button>
                 )}
                 {details.status === 'Submitted' && (canUpdate || canReview) && (
                   <Button variant="outline" onClick={() => setCancelTarget(details)}>
-                    <Ban className="w-4 h-4 mr-1" />
+                    <Ban className="me-1 h-4 w-4" />
                     {t('requests.cancelRequest')}
                   </Button>
                 )}
                 {canReview && details.status === 'Submitted' && (
                   <>
                     <Button variant="outline" onClick={() => setRejectTarget(details)}>
-                      <XCircle className="w-4 h-4 mr-1" />
+                      <XCircle className="me-1 h-4 w-4" />
                       {t('requests.reject')}
                     </Button>
                     <Button onClick={() => setAcceptTarget(details)}>
-                      <CheckCircle2 className="w-4 h-4 mr-1" />
+                      <CheckCircle2 className="me-1 h-4 w-4" />
                       {t('requests.accept')}
                     </Button>
                   </>

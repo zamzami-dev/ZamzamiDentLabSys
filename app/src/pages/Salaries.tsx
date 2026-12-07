@@ -1,14 +1,45 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
+import { Pagination, usePagination } from '@/components/common/Pagination';
 import { salariesService, cashService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
+import { useFormat } from '@/hooks/useFormat';
+import { cn } from '@/lib/utils';
 import type { SalaryPaymentDto, SalaryEmployeeDto, CashAccountDto } from '@/api/types';
+
+const STATUS_COLORS: Record<string, string> = {
+  Pending: 'bg-amber-100 text-amber-700 border-amber-200',
+  Paid: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Settled: 'bg-sky-100 text-sky-700 border-sky-200',
+  Cancelled: 'bg-slate-100 text-slate-700 border-slate-200',
+};
+
+const STATUSES = ['Pending', 'Paid', 'Settled', 'Cancelled'];
+
+interface SalaryFilters {
+  periodYear: string;
+  periodMonth: string;
+  status: string;
+  search: string;
+}
 
 export default function Salaries() {
   const { t } = useTranslation();
+  const { money, date, monthName } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -31,12 +62,28 @@ export default function Salaries() {
   const [generating, setGenerating] = useState(false);
   const [generateError, setGenerateError] = useState<string | null>(null);
 
+  const now = new Date();
+  const emptyFilters: SalaryFilters = {
+    periodYear: String(now.getFullYear()),
+    periodMonth: '',
+    status: '',
+    search: '',
+  };
+  const [draft, setDraft] = useState<SalaryFilters>(emptyFilters);
+  const [filters, setFilters] = useState<SalaryFilters>(emptyFilters);
+
   const load = async () => {
     setLoading(true);
     setError(null);
     try {
       const [list, accs, emps] = await Promise.all([
-        salariesService.list(labId, { pageSize: 100 }),
+        salariesService.list(labId, {
+          periodYear: filters.periodYear ? Number(filters.periodYear) : undefined,
+          periodMonth: filters.periodMonth ? Number(filters.periodMonth) : undefined,
+          status: filters.status || undefined,
+          search: filters.search || undefined,
+          pageSize: 200,
+        }),
         cashService.accounts(labId, true),
         salariesService.employees(labId),
       ]);
@@ -53,11 +100,16 @@ export default function Salaries() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labId]);
+  }, [labId, filters]);
+
+  const pagination = usePagination(items, 25);
 
   const accountOptions = useMemo(
-    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${a.type})` })),
-    [accounts],
+    () => accounts.map((a) => ({
+      value: String(a.cashAccountID),
+      label: `${a.name} (${t(`cash.accountTypes.${a.type.toLowerCase()}`, a.type)})`,
+    })),
+    [accounts, t],
   );
 
   // Employee ids overlap between technicians and users, so the select encodes both.
@@ -67,13 +119,12 @@ export default function Salaries() {
         .filter((e) => e.isActive)
         .map((e) => ({
           value: `${e.employeeType}:${e.employeeID}`,
-          label: `${e.employeeName} (${e.employeeType === 1 ? t('salaries.technician') : t('salaries.user')}) — ${e.monthlySalary}`,
+          label: `${e.employeeName} (${e.employeeType === 1 ? t('salaries.technician') : t('salaries.user')}) — ${money(e.monthlySalary)}`,
         })),
-    [employees, t],
+    [employees, t, money],
   );
 
   const today = new Date().toISOString().slice(0, 10);
-  const now = new Date();
 
   const createFields: FieldDef[] = [
     { name: 'employeeID', label: t('salaries.employee'), type: 'select', required: true, options: employeeOptions },
@@ -224,6 +275,12 @@ export default function Salaries() {
     }
   };
 
+  const yearOptions = useMemo(() => {
+    const current = now.getFullYear();
+    return Array.from({ length: 6 }, (_, index) => current - 3 + index);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -232,7 +289,7 @@ export default function Salaries() {
           <Button variant="outline" onClick={() => { setGenerateError(null); setGenerateOpen(true); }}>
             {t('salaries.generate')}
           </Button>
-          <Button onClick={() => setDialogOpen(true)}>{t('common.add')}</Button>
+          <Button onClick={() => setDialogOpen(true)}>{t('salaries.newSalary')}</Button>
         </div>
       </div>
 
@@ -240,64 +297,139 @@ export default function Salaries() {
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
       {success && <p className="text-sm text-emerald-600">{success}</p>}
 
-      <div className="rounded-lg border bg-card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="p-3 text-start">{t('common.id')}</th>
-              <th className="p-3 text-start">{t('salaries.number')}</th>
-              <th className="p-3 text-start">{t('salaries.employee')}</th>
-              <th className="p-3 text-start">{t('common.type')}</th>
-              <th className="p-3 text-start">{t('salaries.period')}</th>
-              <th className="p-3 text-start">{t('salaries.netAmount')}</th>
-              <th className="p-3 text-start">{t('common.date')}</th>
-              <th className="p-3 text-start">{t('common.status')}</th>
-              <th className="p-3 text-start">{t('common.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td className="p-4" colSpan={9}>{t('common.loading')}</td></tr>
-            ) : items.length === 0 ? (
-              <tr><td className="p-4 text-muted-foreground" colSpan={9}>{t('common.noData')}</td></tr>
-            ) : items.map((s) => (
-              <tr key={s.salaryPaymentID} className="border-b last:border-0">
-                <td className="p-3">{s.salaryPaymentID}</td>
-                <td className="p-3 font-mono">{s.salaryNumber}</td>
-                <td className="p-3">{s.employeeName || s.employeeID}</td>
-                <td className="p-3">{s.paymentType}</td>
-                <td className="p-3">{s.periodYear}/{String(s.periodMonth).padStart(2, '0')}</td>
-                <td className="p-3">{s.netAmount}</td>
-                <td className="p-3">{s.paymentDate}</td>
-                <td className="p-3">{s.status}</td>
-                <td className="p-3">
-                  <div className="flex flex-wrap gap-2">
-                    {s.status === 'Pending' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => { setEditFormError(null); setEditingItem(s); }}
-                      >
-                        {t('common.edit')}
-                      </Button>
-                    )}
-                    {s.status === 'Pending' && (
-                      <Button size="sm" onClick={() => setPayingId(s.salaryPaymentID)}>
-                        {t('salaries.pay')}
-                      </Button>
-                    )}
-                    {s.status !== 'Cancelled' && (
-                      <Button size="sm" variant="outline" onClick={() => void handleCancel(s.salaryPaymentID)}>
-                        {t('common.cancel')}
-                      </Button>
-                    )}
-                  </div>
-                </td>
-              </tr>
+      <FilterBar
+        actions={
+          <>
+            <Button variant="outline" onClick={() => { setDraft(emptyFilters); setFilters(emptyFilters); }}>
+              {t('common.resetFilters')}
+            </Button>
+            <Button onClick={() => setFilters({ ...draft })}>{t('common.applyFilters')}</Button>
+          </>
+        }
+      >
+        <FilterField label={t('salaries.year')} htmlFor="salary-year">
+          <select
+            id="salary-year"
+            value={draft.periodYear}
+            onChange={(e) => setDraft({ ...draft, periodYear: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('salaries.filters.allYears')}</option>
+            {yearOptions.map((year) => (
+              <option key={year} value={year}>{year}</option>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </select>
+        </FilterField>
+        <FilterField label={t('salaries.month')} htmlFor="salary-month">
+          <select
+            id="salary-month"
+            value={draft.periodMonth}
+            onChange={(e) => setDraft({ ...draft, periodMonth: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('salaries.filters.allMonths')}</option>
+            {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => (
+              <option key={month} value={month}>{monthName(month)}</option>
+            ))}
+          </select>
+        </FilterField>
+        <FilterField label={t('common.status')} htmlFor="salary-status">
+          <select
+            id="salary-status"
+            value={draft.status}
+            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('salaries.filters.allStatuses')}</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>{t(`salaries.statuses.${status}`)}</option>
+            ))}
+          </select>
+        </FilterField>
+        <FilterField label={t('common.search')} htmlFor="salary-search">
+          <input
+            id="salary-search"
+            type="search"
+            value={draft.search}
+            onChange={(e) => setDraft({ ...draft, search: e.target.value })}
+            onKeyDown={(e) => { if (e.key === 'Enter') setFilters({ ...draft }); }}
+            placeholder={t('common.search')}
+            className={cn(filterControlClass, 'w-full')}
+          />
+        </FilterField>
+      </FilterBar>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('salaries.number')}</TableHead>
+                <TableHead>{t('salaries.employee')}</TableHead>
+                <TableHead>{t('common.type')}</TableHead>
+                <TableHead>{t('salaries.period')}</TableHead>
+                <TableHead className="text-end">{t('salaries.netAmount')}</TableHead>
+                <TableHead>{t('common.date')}</TableHead>
+                <TableHead>{t('common.status')}</TableHead>
+                <TableHead>{t('common.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow><TableCell colSpan={8} className="p-4">{t('common.loading')}</TableCell></TableRow>
+              ) : pagination.total === 0 ? (
+                <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noFilterResults')}</TableCell></TableRow>
+              ) : pagination.paged.map((s) => (
+                <TableRow key={s.salaryPaymentID}>
+                  <TableCell className="font-mono">{s.salaryNumber}</TableCell>
+                  <TableCell>{s.employeeName || s.employeeID}</TableCell>
+                  <TableCell>{t(`salaries.paymentTypes.${s.paymentType}`, s.paymentType)}</TableCell>
+                  <TableCell className="tabular-nums">{monthName(s.periodMonth)} {s.periodYear}</TableCell>
+                  <TableCell className="text-end font-medium tabular-nums">{money(s.netAmount)}</TableCell>
+                  <TableCell className="tabular-nums">{date(s.paymentDate)}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={STATUS_COLORS[s.status] ?? ''}>
+                      {t(`salaries.statuses.${s.status}`, s.status)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {s.status === 'Pending' && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => { setEditFormError(null); setEditingItem(s); }}
+                        >
+                          {t('common.edit')}
+                        </Button>
+                      )}
+                      {s.status === 'Pending' && (
+                        <Button size="sm" onClick={() => setPayingId(s.salaryPaymentID)}>
+                          {t('salaries.pay')}
+                        </Button>
+                      )}
+                      {s.status !== 'Cancelled' && (
+                        <Button size="sm" variant="outline" onClick={() => void handleCancel(s.salaryPaymentID)}>
+                          {t('common.cancel')}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        total={pagination.total}
+        pageSize={pagination.pageSize}
+        onPageChange={pagination.setPage}
+        onPageSizeChange={pagination.setPageSize}
+      />
 
       <EntityFormDialog
         open={dialogOpen}

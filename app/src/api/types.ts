@@ -623,6 +623,7 @@ export interface LabSettingsDto {
   address?: string | null;
   country?: string | null;
   city?: string | null;
+  currency: string;
   subscriptionPlan: string;
   subscriptionExpiry?: string | null;
   isActive: boolean;
@@ -636,6 +637,7 @@ export interface LabSettingsPayload {
   address?: string | null;
   country?: string | null;
   city?: string | null;
+  currency?: string | null;
 }
 
 // ---- User management / roles / permissions ----

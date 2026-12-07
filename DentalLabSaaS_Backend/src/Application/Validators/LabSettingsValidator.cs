@@ -20,6 +20,15 @@ namespace Application.Validators
             RuleFor(x => x.Data.Address).MaximumLength(250);
             RuleFor(x => x.Data.City).MaximumLength(100);
             RuleFor(x => x.Data.Country).MaximumLength(100);
+            RuleFor(x => x.Data.Currency)
+                .Length(3).WithMessage("Currency must be a 3-letter ISO 4217 code.")
+                .Must(code => code == null || CurrencyCodes.Contains(code.Trim().ToUpperInvariant()))
+                .WithMessage("Unsupported currency code.");
         }
+
+        private static readonly string[] CurrencyCodes =
+        {
+            "SAR", "USD", "EUR", "AED", "KWD", "QAR", "BHD", "OMR", "EGP", "JOD", "GBP"
+        };
     }
 }

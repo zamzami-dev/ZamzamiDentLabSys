@@ -7,8 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/useFormat';
 import { Plus, Search, TestTube } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -25,7 +24,7 @@ const MATERIAL_TYPES = ['Metal', 'Ceramic', 'Resin', 'Zirconia', 'Wax', 'Impress
 
 export default function Materials() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, number } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -153,24 +152,24 @@ export default function Materials() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('materials.title')}</h1>
         <Button onClick={openCreate}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="me-2 h-4 w-4" />
           {t('materials.newMaterial')}
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
-            <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+          <div className="flex items-center gap-4">
+            <div className="relative max-w-sm flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('common.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
           </div>
@@ -187,35 +186,38 @@ export default function Materials() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.name')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.type')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.supplier')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.unitPrice')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.stockQuantity')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.status')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                  <TableHead>{t('materials.name')}</TableHead>
+                  <TableHead>{t('materials.type')}</TableHead>
+                  <TableHead>{t('materials.supplier')}</TableHead>
+                  <TableHead className="text-end">{t('materials.unitPrice')}</TableHead>
+                  <TableHead className="text-end">{t('materials.stockQuantity')}</TableHead>
+                  <TableHead>{t('materials.status')}</TableHead>
+                  <TableHead>{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((m) => (
                   <TableRow key={m.id}>
                     <TableCell>
-                      <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
-                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                          <TestTube className="w-4 h-4 text-primary" />
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                          <TestTube className="h-4 w-4 text-primary" />
                         </div>
                         <span className="font-medium">{m.name}</span>
                       </div>
                     </TableCell>
                     <TableCell>{t(`materials.types.${m.type}`, m.type)}</TableCell>
                     <TableCell>{m.supplier}</TableCell>
-                    <TableCell>${m.unitPrice}</TableCell>
-                    <TableCell>{m.stockQuantity} <span className="text-muted-foreground text-xs">/ {m.minStock} {t('materials.minShort')}</span></TableCell>
+                    <TableCell className="text-end tabular-nums">{money(m.unitPrice)}</TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {number(m.stockQuantity)}
+                      <span className="ms-1 text-xs text-muted-foreground">/ {number(m.minStock)} {t('materials.minShort')}</span>
+                    </TableCell>
                     <TableCell>
                       <Badge variant="outline" className={statusColors[m.status]}>{t(`materials.statuses.${m.status}`, m.status.replace('_', ' '))}</Badge>
                     </TableCell>
                     <TableCell>
-                      <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                      <div className="flex items-center gap-1">
                         <Button variant="ghost" size="sm" onClick={() => openEdit(m)}>{t('common.edit')}</Button>
                         <Button variant="ghost" size="sm" className="text-destructive" onClick={() => setDeleteTarget(m)}>{t('common.delete')}</Button>
                       </div>
