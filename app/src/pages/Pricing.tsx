@@ -1,19 +1,24 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
-import { Plus, Calculator, Layers, Trash2, Pencil } from 'lucide-react';
+import { Plus, Trash2, Pencil } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { useFormat } from '@/hooks/useFormat';
-import { pricingService, techniciansService, workStagesService } from '@/api/services';
+import {
+  pricingService,
+  productsService,
+  techniciansService,
+  workStagesService,
+} from '@/api/services';
 import type {
-  CaseTypeDto,
   PricingBasis,
   PricingUnit,
+  ProductCategoryDto,
+  ProductDto,
   TechnicianPricingPolicyDto,
   TechnicianPricingPolicyPayload,
   WageType,
@@ -24,27 +29,28 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { getErrorMessage } from '@/api/client';
 
 interface PricingData {
-  caseTypes: CaseTypeDto[];
   policies: TechnicianPricingPolicyDto[];
   technicians: { technicianID: number; firstName: string; lastName: string }[];
   stages: { stageTypeID: number; stageName: string }[];
+  products: ProductDto[];
+  categories: ProductCategoryDto[];
 }
 
 export default function Pricing() {
   const { t } = useTranslation();
-  const { money, number } = useFormat();
+  const { isRTL } = useLanguage();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
   const { data, loading, error, reload } = useAsyncData<PricingData>(async () => {
-    const [caseTypes, policies, technicians, stages] = await Promise.all([
-      pricingService.caseTypes(labId, true),
+    const [policies, technicians, stages, products, categories] = await Promise.all([
       pricingService.policies(labId, { includeInactive: true }),
       techniciansService.list(labId),
       workStagesService.list(labId),
+      productsService.list(labId),
+      productsService.categories(labId),
     ]);
     return {
-      caseTypes,
       policies,
       technicians: technicians.map((item) => ({
         technicianID: item.technicianID,
@@ -52,19 +58,16 @@ export default function Pricing() {
         lastName: item.lastName,
       })),
       stages: stages.map((item) => ({ stageTypeID: item.stageTypeID, stageName: item.stageName })),
+      products,
+      categories,
     };
   }, [labId]);
 
-  const caseTypes = useMemo(() => data?.caseTypes ?? [], [data]);
-  const policies = useMemo(() => data?.policies ?? [], [data]);
-  const technicians = useMemo(() => data?.technicians ?? [], [data]);
-  const stages = useMemo(() => data?.stages ?? [], [data]);
-
-  const [caseTypeDialog, setCaseTypeDialog] = useState(false);
-  const [editingCaseType, setEditingCaseType] = useState<CaseTypeDto | null>(null);
-  const [caseTypeSubmitting, setCaseTypeSubmitting] = useState(false);
-  const [caseTypeError, setCaseTypeError] = useState<string | null>(null);
-  const [caseTypeDelete, setCaseTypeDelete] = useState<CaseTypeDto | null>(null);
+  const policies = data?.policies ?? [];
+  const technicians = data?.technicians ?? [];
+  const stages = data?.stages ?? [];
+  const products = data?.products ?? [];
+  const categories = data?.categories ?? [];
 
   const [policyDialog, setPolicyDialog] = useState(false);
   const [editingPolicy, setEditingPolicy] = useState<TechnicianPricingPolicyDto | null>(null);
@@ -80,14 +83,28 @@ export default function Pricing() {
     })),
     [technicians],
   );
-  const caseTypeOptions = useMemo(
-    () => caseTypes.map((item) => ({ value: String(item.caseTypeID), label: item.name })),
-    [caseTypes],
+  const categoryOptions = useMemo(
+    () => categories.map((item) => ({ value: String(item.categoryID), label: item.categoryName })),
+    [categories],
+  );
+  const productOptions = useMemo(
+    () => products.map((item) => ({
+      value: String(item.productID),
+      label: item.categoryName
+        ? `${item.productName} (${item.categoryName})`
+        : item.productName,
+    })),
+    [products],
   );
   const stageOptions = useMemo(
     () => stages.map((item) => ({ value: String(item.stageTypeID), label: item.stageName })),
     [stages],
   );
+  const scopeOptions = [
+    { value: 'all', label: t('pricing.scopeAll') },
+    { value: 'category', label: t('pricing.scopeCategory') },
+    { value: 'product', label: t('pricing.scopeProduct') },
+  ];
   const wageTypeOptions = [
     { value: '1', label: t('pricing.wageTypes.percentage') },
     { value: '2', label: t('pricing.wageTypes.fixed') },
@@ -101,16 +118,23 @@ export default function Pricing() {
     { value: '2', label: t('pricing.bases.listPrice') },
   ];
 
-  const caseTypeFields: FieldDef[] = [
-    { name: 'name', label: t('pricing.caseTypeName'), required: true, minLength: 2, maxLength: 100 },
-    { name: 'code', label: t('pricing.code'), maxLength: 20 },
-    { name: 'description', label: t('pricing.description'), type: 'textarea' },
-    { name: 'isActive', label: t('common.active'), type: 'checkbox' },
-  ];
-
   const policyFields: FieldDef[] = [
     { name: 'technicianID', label: t('pricing.technician'), type: 'select', options: technicianOptions },
-    { name: 'caseTypeID', label: t('pricing.caseType'), type: 'select', options: caseTypeOptions },
+    { name: 'scope', label: t('pricing.scope'), type: 'select', required: true, options: scopeOptions },
+    {
+      name: 'productCategoryID',
+      label: t('pricing.productCategory'),
+      type: 'select',
+      options: categoryOptions,
+      visibleWhen: (values) => values.scope === 'category',
+    },
+    {
+      name: 'productID',
+      label: t('pricing.product'),
+      type: 'select',
+      options: productOptions,
+      visibleWhen: (values) => values.scope === 'product',
+    },
     { name: 'stageTypeID', label: t('pricing.stage'), type: 'select', required: true, options: stageOptions },
     { name: 'wageType', label: t('pricing.wageType'), type: 'select', required: true, options: wageTypeOptions },
     { name: 'unit', label: t('pricing.unit'), type: 'select', required: true, options: unitOptions },
@@ -122,42 +146,19 @@ export default function Pricing() {
     { name: 'notes', label: t('common.notes'), type: 'textarea' },
   ];
 
-  const openCreateCaseType = () => { setEditingCaseType(null); setCaseTypeError(null); setCaseTypeDialog(true); };
-  const openEditCaseType = (item: CaseTypeDto) => { setEditingCaseType(item); setCaseTypeError(null); setCaseTypeDialog(true); };
   const openCreatePolicy = () => { setEditingPolicy(null); setPolicyError(null); setPolicyDialog(true); };
   const openEditPolicy = (item: TechnicianPricingPolicyDto) => { setEditingPolicy(item); setPolicyError(null); setPolicyDialog(true); };
-
-  const submitCaseType = async (values: Record<string, unknown>) => {
-    setCaseTypeSubmitting(true);
-    setCaseTypeError(null);
-    try {
-      const payload = {
-        name: String(values.name ?? '').trim(),
-        code: String(values.code ?? '').trim() || null,
-        description: String(values.description ?? '').trim() || null,
-        isActive: Boolean(values.isActive),
-      };
-      if (editingCaseType) {
-        await pricingService.updateCaseType(editingCaseType.caseTypeID, payload);
-      } else {
-        await pricingService.createCaseType(payload);
-      }
-      setCaseTypeDialog(false);
-      await reload();
-    } catch (err) {
-      setCaseTypeError(getErrorMessage(err));
-    } finally {
-      setCaseTypeSubmitting(false);
-    }
-  };
 
   const submitPolicy = async (values: Record<string, unknown>) => {
     setPolicySubmitting(true);
     setPolicyError(null);
     try {
+      const scope = String(values.scope ?? 'all');
       const payload: TechnicianPricingPolicyPayload = {
         technicianID: values.technicianID ? Number(values.technicianID) : null,
-        caseTypeID: values.caseTypeID ? Number(values.caseTypeID) : null,
+        productCategoryID:
+          scope === 'category' && values.productCategoryID ? Number(values.productCategoryID) : null,
+        productID: scope === 'product' && values.productID ? Number(values.productID) : null,
         stageTypeID: Number(values.stageTypeID),
         wageType: Number(values.wageType) as WageType,
         unit: Number(values.unit) as PricingUnit,
@@ -179,20 +180,6 @@ export default function Pricing() {
       setPolicyError(getErrorMessage(err));
     } finally {
       setPolicySubmitting(false);
-    }
-  };
-
-  const deleteCaseType = async () => {
-    if (!caseTypeDelete) return;
-    setDeleting(true);
-    try {
-      await pricingService.deleteCaseType(caseTypeDelete.caseTypeID);
-      setCaseTypeDelete(null);
-      await reload();
-    } catch (err) {
-      setCaseTypeError(getErrorMessage(err));
-    } finally {
-      setDeleting(false);
     }
   };
 
@@ -232,14 +219,22 @@ export default function Pricing() {
     return map[value] ?? value;
   };
   const priorityLabel = (priority: number) => {
-    if (priority >= 3) return t('pricing.priorities.specialized');
-    if (priority === 2) return t('pricing.priorities.technician');
-    return t('pricing.priorities.default');
+    const map: Record<number, string> = {
+      6: t('pricing.priorities.technicianProduct'),
+      5: t('pricing.priorities.technicianCategory'),
+      4: t('pricing.priorities.technician'),
+      3: t('pricing.priorities.product'),
+      2: t('pricing.priorities.category'),
+      1: t('pricing.priorities.default'),
+    };
+    return map[priority] ?? t('pricing.priorities.default');
   };
+  const scopeLabel = (policy: TechnicianPricingPolicyDto) =>
+    policy.productName ?? policy.productCategoryName ?? t('pricing.allProducts');
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
         <div>
           <h1 className="text-2xl font-bold">{t('pricing.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('pricing.subtitle')}</p>
@@ -251,128 +246,54 @@ export default function Pricing() {
       {error && <ErrorState message={error} onRetry={reload} />}
 
       {!loading && !error && (
-        <Tabs defaultValue="policies">
-          <TabsList className="mb-4">
-            <TabsTrigger value="policies" className="gap-2">
-              <Calculator className="w-4 h-4" /> {t('pricing.tabs.policies')}
-            </TabsTrigger>
-            <TabsTrigger value="caseTypes" className="gap-2">
-              <Layers className="w-4 h-4" /> {t('pricing.tabs.caseTypes')}
-            </TabsTrigger>
-          </TabsList>
+        <div className="space-y-4">
+          <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+            <p className="text-sm text-muted-foreground">{t('pricing.hierarchyHint')}</p>
+            <Button onClick={openCreatePolicy}>
+              <Plus className="w-4 h-4 mr-2" /> {t('pricing.newPolicy')}
+            </Button>
+          </div>
 
-          <TabsContent value="policies" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">{t('pricing.hierarchyHint')}</p>
-              <Button onClick={openCreatePolicy}>
-                <Plus className="w-4 h-4 me-2" /> {t('pricing.newPolicy')}
-              </Button>
+          {policies.length === 0 ? <EmptyState /> : (
+            <div className="space-y-3">
+              {policies.map((policy) => (
+                <Card key={policy.policyID} className={cn(!policy.isActive && 'opacity-60')}>
+                  <CardContent className="p-4">
+                    <div className={cn('flex flex-wrap items-center gap-2', isRTL && 'flex-row-reverse')}>
+                      <Badge variant={policy.priority >= 5 ? 'default' : policy.priority >= 3 ? 'secondary' : 'outline'}>
+                        {priorityLabel(policy.priority)}
+                      </Badge>
+                      <h3 className="font-semibold">{policy.stageName}</h3>
+                      <span className="text-sm text-muted-foreground">
+                        {policy.technicianName ?? t('pricing.allTechnicians')}
+                        {' · '}
+                        {scopeLabel(policy)}
+                      </span>
+                      {!policy.isActive && <Badge variant="outline">{t('common.inactive')}</Badge>}
+                    </div>
+                    <div className={cn('mt-3 flex flex-wrap items-center gap-4 text-sm', isRTL && 'flex-row-reverse')}>
+                      <span className="font-medium">
+                        {typeLabel(policy.wageType)}: {policy.rate}{policy.wageType === 'Percentage' ? '%' : ''}
+                      </span>
+                      <span className="text-muted-foreground">{unitLabel(policy.unit)}</span>
+                      <span className="text-muted-foreground">{basisLabel(policy.basis)}</span>
+                      {policy.notes && <span className="text-muted-foreground">{policy.notes}</span>}
+                    </div>
+                    <div className={cn('mt-3 flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+                      <Button variant="outline" size="sm" onClick={() => openEditPolicy(policy)}>
+                        <Pencil className="w-3.5 h-3.5 mr-1" /> {t('common.edit')}
+                      </Button>
+                      <Button variant="destructive" size="sm" onClick={() => setPolicyDelete(policy)}>
+                        <Trash2 className="w-3.5 h-3.5 mr-1" /> {t('common.delete')}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
-
-            {policies.length === 0 ? <EmptyState /> : (
-              <div className="space-y-3">
-                {policies.map((policy) => (
-                  <Card key={policy.policyID} className={cn(!policy.isActive && 'opacity-60')}>
-                    <CardContent className="p-4">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant={policy.priority >= 3 ? 'default' : policy.priority === 2 ? 'secondary' : 'outline'}>
-                          {priorityLabel(policy.priority)}
-                        </Badge>
-                        <h3 className="font-semibold">{policy.stageName}</h3>
-                        <span className="text-sm text-muted-foreground">
-                          {policy.technicianName ?? t('pricing.allTechnicians')}
-                          {' · '}
-                          {policy.caseTypeName ?? t('pricing.allCaseTypes')}
-                        </span>
-                        {!policy.isActive && <Badge variant="outline">{t('common.inactive')}</Badge>}
-                      </div>
-                      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
-                        <span className="font-medium">
-                          {typeLabel(policy.wageType)}:{' '}
-                          <span className="tabular-nums">
-                            {policy.wageType === 'Percentage' ? `${number(policy.rate)}%` : money(policy.rate)}
-                          </span>
-                        </span>
-                        <span className="text-muted-foreground">{unitLabel(policy.unit)}</span>
-                        <span className="text-muted-foreground">{basisLabel(policy.basis)}</span>
-                        {policy.notes && <span className="text-muted-foreground">{policy.notes}</span>}
-                      </div>
-                      <div className="mt-3 flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={() => openEditPolicy(policy)}>
-                          <Pencil className="w-3.5 h-3.5 me-1" /> {t('common.edit')}
-                        </Button>
-                        <Button variant="destructive" size="sm" onClick={() => setPolicyDelete(policy)}>
-                          <Trash2 className="w-3.5 h-3.5 me-1" /> {t('common.delete')}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-
-          <TabsContent value="caseTypes" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">{t('pricing.caseTypesHint')}</p>
-              <Button onClick={openCreateCaseType}>
-                <Plus className="w-4 h-4 me-2" /> {t('pricing.newCaseType')}
-              </Button>
-            </div>
-
-            {caseTypes.length === 0 ? <EmptyState /> : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {caseTypes.map((item) => (
-                  <Card key={item.caseTypeID} className={cn(!item.isActive && 'opacity-60')}>
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-base flex items-center justify-between gap-2">
-                        <span>{item.name}</span>
-                        {item.code && <Badge variant="outline">{item.code}</Badge>}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      {item.description && (
-                        <p className="text-sm text-muted-foreground">{item.description}</p>
-                      )}
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                        <span>{t('pricing.caseCount')}: {number(item.caseCount)}</span>
-                        <span>{t('pricing.policyCount')}: {number(item.policyCount)}</span>
-                        {!item.isActive && <Badge variant="outline">{t('common.inactive')}</Badge>}
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button variant="outline" size="sm" onClick={() => openEditCaseType(item)}>
-                          <Pencil className="w-3.5 h-3.5 me-1" /> {t('common.edit')}
-                        </Button>
-                        <Button variant="destructive" size="sm" onClick={() => setCaseTypeDelete(item)}>
-                          <Trash2 className="w-3.5 h-3.5 me-1" /> {t('common.delete')}
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            )}
-          </TabsContent>
-        </Tabs>
+          )}
+        </div>
       )}
-
-      <EntityFormDialog
-        open={caseTypeDialog}
-        onOpenChange={setCaseTypeDialog}
-        title={editingCaseType ? t('pricing.editCaseType') : t('pricing.newCaseType')}
-        fields={caseTypeFields}
-        initialValues={editingCaseType
-          ? {
-              name: editingCaseType.name,
-              code: editingCaseType.code ?? '',
-              description: editingCaseType.description ?? '',
-              isActive: editingCaseType.isActive,
-            }
-          : { name: '', code: '', description: '', isActive: true }}
-        onSubmit={submitCaseType}
-        submitting={caseTypeSubmitting}
-        error={caseTypeError}
-      />
 
       <EntityFormDialog
         open={policyDialog}
@@ -382,7 +303,9 @@ export default function Pricing() {
         initialValues={editingPolicy
           ? {
               technicianID: editingPolicy.technicianID ? String(editingPolicy.technicianID) : '',
-              caseTypeID: editingPolicy.caseTypeID ? String(editingPolicy.caseTypeID) : '',
+              scope: editingPolicy.productID ? 'product' : editingPolicy.productCategoryID ? 'category' : 'all',
+              productCategoryID: editingPolicy.productCategoryID ? String(editingPolicy.productCategoryID) : '',
+              productID: editingPolicy.productID ? String(editingPolicy.productID) : '',
               stageTypeID: String(editingPolicy.stageTypeID),
               wageType: editingPolicy.wageType === 'FixedAmount' ? '2' : '1',
               unit: editingPolicy.unit === 'PerTooth' ? '1' : '2',
@@ -395,7 +318,9 @@ export default function Pricing() {
             }
           : {
               technicianID: '',
-              caseTypeID: '',
+              scope: 'all',
+              productCategoryID: '',
+              productID: '',
               stageTypeID: stages[0] ? String(stages[0].stageTypeID) : '',
               wageType: '1',
               unit: '2',
@@ -409,15 +334,6 @@ export default function Pricing() {
         onSubmit={submitPolicy}
         submitting={policySubmitting}
         error={policyError}
-      />
-
-      <ConfirmDialog
-        open={Boolean(caseTypeDelete)}
-        onOpenChange={(open) => !open && setCaseTypeDelete(null)}
-        title={t('common.delete')}
-        description={t('common.deleteConfirm', { name: caseTypeDelete?.name ?? '' })}
-        loading={deleting}
-        onConfirm={deleteCaseType}
       />
 
       <ConfirmDialog

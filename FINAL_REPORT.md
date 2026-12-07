@@ -275,3 +275,30 @@ Localization:
 - Browser smoke: login, `/notification-rules` renders the 7 rules in Arabic, "Send test" produces both the success toast and the realtime toast, the bell dropdown shows translated template text, mark-all-read clears the badge, and the database shows 0 unread for the admin.
 - Remaining console noise: React StrictMode stops the first SignalR connection during negotiation on mount (`The connection was stopped during negotiation`); the second mount connects normally and realtime delivery works.
 
+## Seventh pass - product-based pricing and per-item routing (phase 10)
+
+### Pricing model
+- `TechnicianPricingPolicy` now targets `ProductCategoryID` or `ProductID` (mutually exclusive) instead of `CaseTypeID`. `CaseType` remains an administrative label on the case and no longer participates in wage calculation.
+- Resolution priority: technician + product (12), technician + category (10), technician (8), product (4), category (2), stage default (0), still honoring active flag, effective dates and overlap validation.
+- `TechnicianPricingService` resolves the policy per case item (through `CaseStep.ItemID`) and computes the base from that item's list price or its invoice line (proportional allocation when no dedicated line). Per-tooth quantity uses the item's tooth numbers.
+- `PricingPreviewRequest` accepts `CaseItemID` and the preview returns the resolved item, product, category and policy level.
+
+### Per-product routing
+- New `ProductStage` entity with `GET/PUT /api/Products/{id}/stages` and a "Stages" dialog on the Products page. Products without a route keep using every lab stage.
+- Case creation (manual or accepted request) generates `CaseStep` rows per `CaseItem` from the product route, each linked to its item.
+- Fixed the legacy `CaseSteps` shadow foreign key (`CaseItemItemID` → `ItemID`) and linked `CaseStageLogs` to `CaseItemID`.
+
+### Migration
+- `Phase10_Product_Routing_Pricing`: backfills `CaseSteps.ItemID` from `CaseItemItemID` before dropping the shadow column, links existing wage logs to their items, maps legacy case-type policies to matching products by name, and deactivates unmatched or duplicate policies. `CaseStageLogs.CaseTypeID` stays as historical data only.
+- Applied to `DentalLabSaaS5`: 60/60 steps linked, 1/1 wage log linked, policy 7 mapped to Zirconia Crown.
+
+### Verification
+- Backend build succeeds with **0 errors**; frontend build succeeds.
+- API: a two-item case produced 2 steps for the routed product and 6 for the default product; preview resolved Technician+Product+Stage (fixed 150) for Zirconia and Category+Stage (20%) over StageDefault (12%) for PFM; completing a step wrote a `CaseStageLog` with `CaseItemID` and `PolicyID`.
+- Browser: the pricing page renders product scopes in Arabic, the policy dialog shows/hides the category or product field by scope, and the product stages dialog lists and saves a route.
+
+### Case screens
+- Case details now group production steps by product (case item), so each product's workflow and technician assignment is shown separately.
+- The new-case dialog edits multiple product items in one case (product, teeth, shade, quantity, unit price); every item generates its own steps from its product route.
+- Verified in the browser: a two-product case was created from the UI and stored with one item row and six steps per product.
+

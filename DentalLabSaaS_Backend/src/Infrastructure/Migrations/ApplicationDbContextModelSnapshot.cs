@@ -473,6 +473,9 @@ namespace Infrastructure.Migrations
                     b.Property<int>("CaseID")
                         .HasColumnType("int");
 
+                    b.Property<int?>("CaseItemID")
+                        .HasColumnType("int");
+
                     b.Property<int?>("CaseStepID")
                         .HasColumnType("int");
 
@@ -532,6 +535,8 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CaseID");
 
+                    b.HasIndex("CaseItemID");
+
                     b.HasIndex("CaseStepID");
 
                     b.HasIndex("CaseTypeID");
@@ -556,9 +561,6 @@ namespace Infrastructure.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StepID"));
 
                     b.Property<int?>("CaseID")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CaseItemItemID")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("CompletedAt")
@@ -595,7 +597,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("CaseID");
 
-                    b.HasIndex("CaseItemItemID");
+                    b.HasIndex("ItemID");
 
                     b.HasIndex("StageTypeID");
 
@@ -2123,6 +2125,44 @@ namespace Infrastructure.Migrations
                     b.ToTable("ProductMaterials");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProductStage", b =>
+                {
+                    b.Property<int>("ProductStageID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ProductStageID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ProductID")
+                        .HasColumnType("int");
+
+                    b.Property<byte>("SortOrder")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("StageTypeID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ProductStageID");
+
+                    b.HasIndex("StageTypeID");
+
+                    b.HasIndex("ProductID", "SortOrder");
+
+                    b.HasIndex("ProductID", "StageTypeID")
+                        .IsUnique();
+
+                    b.ToTable("ProductStages", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Purchase", b =>
                 {
                     b.Property<int>("PurchaseID")
@@ -2730,9 +2770,6 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Basis")
                         .HasColumnType("int");
 
-                    b.Property<int?>("CaseTypeID")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -2757,6 +2794,12 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ProductCategoryID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductID")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("Rate")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -2778,9 +2821,11 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("PolicyID");
 
-                    b.HasIndex("CaseTypeID");
-
                     b.HasIndex("LabID");
+
+                    b.HasIndex("ProductCategoryID");
+
+                    b.HasIndex("ProductID");
 
                     b.HasIndex("StageTypeID");
 
@@ -3339,6 +3384,10 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Domain.Entities.CaseItem", "CaseItem")
+                        .WithMany()
+                        .HasForeignKey("CaseItemID");
+
                     b.HasOne("Domain.Entities.CaseStep", "CaseStep")
                         .WithMany("StageLogs")
                         .HasForeignKey("CaseStepID");
@@ -3371,6 +3420,8 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Case");
 
+                    b.Navigation("CaseItem");
+
                     b.Navigation("CaseStep");
 
                     b.Navigation("CaseType");
@@ -3392,7 +3443,7 @@ namespace Infrastructure.Migrations
 
                     b.HasOne("Domain.Entities.CaseItem", "CaseItem")
                         .WithMany("CaseSteps")
-                        .HasForeignKey("CaseItemItemID");
+                        .HasForeignKey("ItemID");
 
                     b.HasOne("Domain.Entities.WorkStageType", "StageType")
                         .WithMany("CaseSteps")
@@ -3867,6 +3918,25 @@ namespace Infrastructure.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProductStage", b =>
+                {
+                    b.HasOne("Domain.Entities.Product", "Product")
+                        .WithMany("ProductStages")
+                        .HasForeignKey("ProductID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.WorkStageType", "StageType")
+                        .WithMany()
+                        .HasForeignKey("StageTypeID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+
+                    b.Navigation("StageType");
+                });
+
             modelBuilder.Entity("Domain.Entities.Purchase", b =>
                 {
                     b.HasOne("Domain.Entities.Lab", "Lab")
@@ -4043,15 +4113,19 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.TechnicianPricingPolicy", b =>
                 {
-                    b.HasOne("Domain.Entities.CaseType", "CaseType")
-                        .WithMany("PricingPolicies")
-                        .HasForeignKey("CaseTypeID");
-
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
                         .HasForeignKey("LabID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Domain.Entities.ProductCategory", "ProductCategory")
+                        .WithMany()
+                        .HasForeignKey("ProductCategoryID");
+
+                    b.HasOne("Domain.Entities.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductID");
 
                     b.HasOne("Domain.Entities.WorkStageType", "StageType")
                         .WithMany()
@@ -4063,9 +4137,11 @@ namespace Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("TechnicianID");
 
-                    b.Navigation("CaseType");
-
                     b.Navigation("Lab");
+
+                    b.Navigation("Product");
+
+                    b.Navigation("ProductCategory");
 
                     b.Navigation("StageType");
 
@@ -4228,8 +4304,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.CaseType", b =>
                 {
                     b.Navigation("Cases");
-
-                    b.Navigation("PricingPolicies");
                 });
 
             modelBuilder.Entity("Domain.Entities.CashAccount", b =>
@@ -4324,6 +4398,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("CaseItems");
 
                     b.Navigation("ProductMaterials");
+
+                    b.Navigation("ProductStages");
 
                     b.Navigation("WarrantyPolicies");
                 });

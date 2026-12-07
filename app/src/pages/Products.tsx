@@ -9,15 +9,15 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useFormat } from '@/hooks/useFormat';
-import { Plus, Search, Package, Trash2, Pencil, Layers } from 'lucide-react';
+import { Plus, Search, Package, Trash2, Pencil, Layers, Workflow } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
-import { inventoryService, productsService, unitsService } from '@/api/services';
+import { inventoryService, productsService, unitsService, workStagesService } from '@/api/services';
 import { mapMaterial, mapProduct } from '@/api/mappers';
 import type { Material, Product } from '@/types';
-import type { ProductCategoryDto, ProductMaterialDto, UnitDto } from '@/api/types';
+import type { ProductCategoryDto, ProductMaterialDto, SaveProductStageItem, UnitDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncState';
@@ -45,9 +45,14 @@ export default function Products() {
     async () => (await inventoryService.materials(labId)).map(mapMaterial),
     [labId],
   );
+  const { data: workStageData } = useAsyncData(
+    async () => await workStagesService.list(labId),
+    [labId],
+  );
 
   const products = data ?? [];
   const materials = materialData ?? [];
+  const workStages = workStageData ?? [];
   const categoryOptions = (categories ?? []).map((c) => ({
     value: String(c.categoryID),
     label: c.categoryName,
@@ -93,6 +98,13 @@ export default function Products() {
   const [bomNotes, setBomNotes] = useState('');
   const [bomDeleteTarget, setBomDeleteTarget] = useState<ProductMaterialDto | null>(null);
   const [bomDeleting, setBomDeleting] = useState(false);
+
+  // Product routing (stages) state
+  const [routeProduct, setRouteProduct] = useState<Product | null>(null);
+  const [routeRows, setRouteRows] = useState<SaveProductStageItem[]>([]);
+  const [routeLoading, setRouteLoading] = useState(false);
+  const [routeSubmitting, setRouteSubmitting] = useState(false);
+  const [routeError, setRouteError] = useState<string | null>(null);
 
   const filtered = products.filter(
     (p) =>
@@ -360,6 +372,67 @@ export default function Products() {
 
   const bomTotal = bomLines.reduce((sum, line) => sum + line.lineCost, 0);
 
+  const openRoute = async (p: Product) => {
+    setRouteProduct(p);
+    setRouteError(null);
+    setRouteLoading(true);
+    try {
+      const existing = await productsService.stages(p.id);
+      setRouteRows(existing.map((s) => ({
+        stageTypeID: s.stageTypeID,
+        sortOrder: s.sortOrder,
+        isRequired: s.isRequired,
+      })));
+    } catch (err) {
+      setRouteError(getErrorMessage(err));
+    } finally {
+      setRouteLoading(false);
+    }
+  };
+
+  const addRouteRow = () => {
+    const next = workStages.find((s) => !routeRows.some((r) => r.stageTypeID === s.stageTypeID));
+    if (!next) return;
+    setRouteRows((prev) => [...prev, {
+      stageTypeID: next.stageTypeID,
+      sortOrder: prev.length + 1,
+      isRequired: true,
+    }]);
+  };
+
+  const moveRouteRow = (index: number, direction: -1 | 1) => {
+    setRouteRows((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((row, i) => ({ ...row, sortOrder: i + 1 }));
+    });
+  };
+
+  const removeRouteRow = (index: number) => {
+    setRouteRows((prev) => prev
+      .filter((_, i) => i !== index)
+      .map((row, i) => ({ ...row, sortOrder: i + 1 })));
+  };
+
+  const saveRoute = async () => {
+    if (!routeProduct) return;
+    setRouteSubmitting(true);
+    setRouteError(null);
+    try {
+      await productsService.saveStages(routeProduct.id, routeRows.map((row, i) => ({
+        ...row,
+        sortOrder: i + 1,
+      })));
+      setRouteProduct(null);
+    } catch (err) {
+      setRouteError(getErrorMessage(err));
+    } finally {
+      setRouteSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -429,6 +502,10 @@ export default function Products() {
                       <Button variant="outline" size="sm" onClick={() => openBom(p)}>
                         <Layers className="w-4 h-4 me-1" />
                         {t('products.bom.manage')}
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => void openRoute(p)}>
+                        <Workflow className="w-4 h-4 me-1" />
+                        {t('products.stages.manage')}
                       </Button>
                       <Button variant="outline" size="sm" onClick={() => openEdit(p)}>
                         {t('common.edit')}
@@ -689,6 +766,70 @@ export default function Products() {
               </CardContent>
             </Card>
           )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(routeProduct)} onOpenChange={(open) => !open && setRouteProduct(null)}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>
+              {t('products.stages.title')} — {routeProduct?.name}
+            </DialogTitle>
+          </DialogHeader>
+
+          <p className="text-sm text-muted-foreground">{t('products.stages.hint')}</p>
+          {routeError && <ErrorState message={routeError} />}
+
+          {routeLoading ? <LoadingState /> : (
+            <div className="space-y-2">
+              {routeRows.length === 0 && <EmptyState message={t('products.stages.empty')} />}
+              {routeRows.map((row, index) => (
+                <div key={`${row.stageTypeID}-${index}`} className="flex items-center gap-2">
+                  <span className="w-6 text-sm text-muted-foreground">{index + 1}</span>
+                  <select
+                    value={row.stageTypeID}
+                    onChange={(e) => setRouteRows((prev) => prev.map((item, i) =>
+                      i === index ? { ...item, stageTypeID: Number(e.target.value) } : item))}
+                    disabled={routeSubmitting}
+                    className="flex h-9 flex-1 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                  >
+                    {workStages.map((stage) => (
+                      <option
+                        key={stage.stageTypeID}
+                        value={stage.stageTypeID}
+                        disabled={routeRows.some((r, i) => i !== index && r.stageTypeID === stage.stageTypeID)}
+                      >
+                        {stage.stageName}
+                      </option>
+                    ))}
+                  </select>
+                  <Button variant="ghost" size="sm" onClick={() => moveRouteRow(index, -1)} disabled={index === 0}>↑</Button>
+                  <Button variant="ghost" size="sm" onClick={() => moveRouteRow(index, 1)} disabled={index === routeRows.length - 1}>↓</Button>
+                  <Button variant="ghost" size="sm" className="text-destructive" onClick={() => removeRouteRow(index)}>
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={addRouteRow}
+                disabled={routeRows.length >= workStages.length}
+              >
+                <Plus className="w-4 h-4 me-1" />
+                {t('products.stages.add')}
+              </Button>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRouteProduct(null)} disabled={routeSubmitting}>
+              {t('common.cancel')}
+            </Button>
+            <Button onClick={() => void saveRoute()} disabled={routeSubmitting || routeLoading}>
+              {t('common.save')}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

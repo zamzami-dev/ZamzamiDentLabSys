@@ -36,6 +36,8 @@ export interface FieldDef {
   dateNotFuture?: boolean;
   /** Require a date strictly after today (matches the API due-date rules). */
   dateAfterToday?: boolean;
+  /** Show this field only when the predicate is true for the current form values. */
+  visibleWhen?: (values: Record<string, unknown>) => boolean;
   validate?: (value: unknown, values: Record<string, unknown>) => string | null;
 }
 
@@ -153,9 +155,12 @@ function EntityFormDialogContent({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
+  const visibleFields = (candidate: Record<string, unknown>) =>
+    fields.filter((field) => !field.visibleWhen || field.visibleWhen(candidate));
+
   const runValidation = (candidate: Record<string, unknown>) => {
     const next: Record<string, string> = {};
-    for (const field of fields) {
+    for (const field of visibleFields(candidate)) {
       const message = validateField(field, candidate[field.name], candidate, t);
       if (message) next[field.name] = message;
     }
@@ -198,7 +203,7 @@ function EntityFormDialogContent({
     setTouched(Object.fromEntries(fields.map((field) => [field.name, true])));
 
     if (Object.keys(nextErrors).length > 0) {
-      const firstInvalid = fields.find((field) => nextErrors[field.name]);
+      const firstInvalid = visibleFields(values).find((field) => nextErrors[field.name]);
       if (firstInvalid) document.getElementById(firstInvalid.name)?.focus();
       return;
     }
@@ -220,7 +225,7 @@ function EntityFormDialogContent({
             </div>
           )}
 
-          {fields.map((field) => {
+          {visibleFields(values).map((field) => {
             const fieldError = errors[field.name];
             return (
               <div key={field.name} className="space-y-2">

@@ -71,7 +71,10 @@ namespace Application.Features.Cases.Queries
                 Items = caseEntity.CaseItems.Select(i => new CaseItemDto
                 {
                     ItemID = i.ItemID,
+                    ProductID = i.ProductID,
                     ProductName = i.Product?.ProductName ?? "",
+                    CategoryID = i.Product?.CategoryID,
+                    CategoryName = i.Product?.Category?.CategoryName,
                     ToothNumbers = i.ToothNumbers,
                     ShadeCode = i.Shade?.ShadeCode ?? i.ShadeNote,
                     Quantity = i.Quantity,
@@ -81,6 +84,8 @@ namespace Application.Features.Cases.Queries
                 Steps = caseEntity.CaseSteps.Select(s => new CaseStepDto
                 {
                     StepID = s.StepID,
+                    ItemID = s.ItemID,
+                    ProductName = s.CaseItem?.Product?.ProductName,
                     StageName = s.StageType?.StageName ?? "",
                     TechnicianName = s.Technician != null ? $"{s.Technician.FirstName} {s.Technician.LastName}" : null,
                     Status = s.Status.ToString(),
@@ -96,6 +101,8 @@ namespace Application.Features.Cases.Queries
                 {
                     StageLogID = l.StageLogID,
                     CaseStepID = l.CaseStepID,
+                    CaseItemID = l.CaseItemID,
+                    ProductName = l.CaseItem?.Product?.ProductName,
                     StageTypeID = l.StageTypeID,
                     StageName = l.StageType?.StageName ?? "",
                     TechnicianID = l.TechnicianID,

@@ -230,6 +230,7 @@ namespace Application.Features.Cases.Commands
             }
 
             target.CaseTypeID = caseEntity.CaseTypeID;
+            target.CaseItemID = step.ItemID;
             target.PolicyID = calculation.Policy?.PolicyID;
             target.WageType = calculation.WageType;
             target.Unit = calculation.Unit;

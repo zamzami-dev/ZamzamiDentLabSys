@@ -8,7 +8,7 @@
  */
 
 export const CURRENCY_STORAGE_KEY = 'dentallab.currency';
-export const DEFAULT_CURRENCY = 'SAR';
+export const DEFAULT_CURRENCY = 'YER';
 
 export const SUPPORTED_CURRENCIES = [
   { code: 'SAR', en: 'Saudi Riyal', ar: 'ريال سعودي' },
@@ -21,7 +21,7 @@ export const SUPPORTED_CURRENCIES = [
   { code: 'OMR', en: 'Omani Rial', ar: 'ريال عماني' },
   { code: 'EGP', en: 'Egyptian Pound', ar: 'جنيه مصري' },
   { code: 'JOD', en: 'Jordanian Dinar', ar: 'دينار أردني' },
-  { code: 'GBP', en: 'British Pound', ar: 'جنيه إسترليني' },
+  { code: 'YER', en: ' Rial Yemeni', ar: ' ريال يمني' },
 ] as const;
 
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number]['code'];

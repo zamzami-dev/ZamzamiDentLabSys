@@ -69,4 +69,20 @@ namespace Application.DTOs
         public decimal QtyPerUnit { get; set; }
         public string? Notes { get; set; }
     }
+
+    public class ProductStageDto
+    {
+        public int ProductStageID { get; set; }
+        public int StageTypeID { get; set; }
+        public string StageName { get; set; } = string.Empty;
+        public byte SortOrder { get; set; }
+        public bool IsRequired { get; set; }
+    }
+
+    public class SaveProductStageItem
+    {
+        public int StageTypeID { get; set; }
+        public byte SortOrder { get; set; }
+        public bool IsRequired { get; set; } = true;
+    }
 }

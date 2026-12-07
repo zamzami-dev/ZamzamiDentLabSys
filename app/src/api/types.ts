@@ -53,7 +53,10 @@ export interface CaseListDto {
 
 export interface CaseItemDto {
   itemID: number;
+  productID: number;
   productName: string;
+  categoryID?: number | null;
+  categoryName?: string | null;
   toothNumbers: string;
   shadeCode?: string | null;
   quantity: number;
@@ -63,6 +66,8 @@ export interface CaseItemDto {
 
 export interface CaseStepDto {
   stepID: number;
+  itemID?: number | null;
+  productName?: string | null;
   stageName: string;
   technicianName?: string | null;
   status: string;
@@ -295,6 +300,20 @@ export interface ProductMaterialPayload {
   materialID: number;
   qtyPerUnit: number;
   notes?: string | null;
+}
+
+export interface ProductStageDto {
+  productStageID: number;
+  stageTypeID: number;
+  stageName: string;
+  sortOrder: number;
+  isRequired: boolean;
+}
+
+export interface SaveProductStageItem {
+  stageTypeID: number;
+  sortOrder: number;
+  isRequired: boolean;
 }
 
 export interface MaterialDto {
@@ -1145,7 +1164,6 @@ export interface CaseTypeDto {
   description?: string | null;
   isActive: boolean;
   caseCount: number;
-  policyCount: number;
 }
 
 export interface CaseTypePayload {
@@ -1159,8 +1177,10 @@ export interface TechnicianPricingPolicyDto {
   policyID: number;
   technicianID?: number | null;
   technicianName?: string | null;
-  caseTypeID?: number | null;
-  caseTypeName?: string | null;
+  productCategoryID?: number | null;
+  productCategoryName?: string | null;
+  productID?: number | null;
+  productName?: string | null;
   stageTypeID: number;
   stageName: string;
   wageType: string;
@@ -1176,7 +1196,8 @@ export interface TechnicianPricingPolicyDto {
 
 export interface TechnicianPricingPolicyPayload {
   technicianID?: number | null;
-  caseTypeID?: number | null;
+  productCategoryID?: number | null;
+  productID?: number | null;
   stageTypeID: number;
   wageType: WageType;
   unit: PricingUnit;
@@ -1191,6 +1212,8 @@ export interface TechnicianPricingPolicyPayload {
 export interface CaseStageLogDto {
   stageLogID: number;
   caseStepID?: number | null;
+  caseItemID?: number | null;
+  productName?: string | null;
   stageTypeID: number;
   stageName: string;
   technicianID: number;
@@ -1215,6 +1238,9 @@ export interface CaseStageLogDto {
 export interface PricingPreviewDto {
   policyID?: number | null;
   policyLevel: string;
+  caseItemID?: number | null;
+  productName?: string | null;
+  productCategoryName?: string | null;
   wageType: string;
   unit: string;
   basis: string;
@@ -1230,6 +1256,7 @@ export interface PricingPreviewDto {
 
 export interface PricingPreviewRequest {
   caseID: number;
+  caseItemID?: number | null;
   technicianID: number;
   stageTypeID: number;
   isRework: boolean;

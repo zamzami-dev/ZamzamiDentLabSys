@@ -35,7 +35,10 @@ namespace Application.DTOs
     public class CaseItemDto
     {
         public int ItemID { get; set; }
+        public int ProductID { get; set; }
         public string ProductName { get; set; } = string.Empty;
+        public int? CategoryID { get; set; }
+        public string? CategoryName { get; set; }
         public string ToothNumbers { get; set; } = string.Empty;
         public string? ShadeCode { get; set; }
         public byte Quantity { get; set; }
@@ -46,6 +49,8 @@ namespace Application.DTOs
     public class CaseStepDto
     {
         public int StepID { get; set; }
+        public int? ItemID { get; set; }
+        public string? ProductName { get; set; }
         public string StageName { get; set; } = string.Empty;
         public string? TechnicianName { get; set; }
         public string Status { get; set; } = string.Empty;
@@ -135,6 +140,8 @@ namespace Application.DTOs
     {
         public int StageLogID { get; set; }
         public int? CaseStepID { get; set; }
+        public int? CaseItemID { get; set; }
+        public string? ProductName { get; set; }
         public int StageTypeID { get; set; }
         public string StageName { get; set; } = string.Empty;
         public int TechnicianID { get; set; }

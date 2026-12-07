@@ -41,6 +41,8 @@ import type {
   ProductMaterialDto,
   ProductMaterialPayload,
   ProductPayload,
+  ProductStageDto,
+  SaveProductStageItem,
   RevenueReportDto,
   RoleDto,
   RolePayload,
@@ -199,6 +201,9 @@ export const productsService = {
     data(api.put<boolean>(`/Products/categories/${id}`, payload)),
   deleteCategory: (id: number) => data(api.delete<boolean>(`/Products/categories/${id}`)),
   bom: (productId: number) => data(api.get<ProductMaterialDto[]>(`/Products/${productId}/materials`)),
+  stages: (productId: number) => data(api.get<ProductStageDto[]>(`/Products/${productId}/stages`)),
+  saveStages: (productId: number, stages: SaveProductStageItem[]) =>
+    data(api.put<boolean>(`/Products/${productId}/stages`, stages)),
   addBomLine: (productId: number, payload: ProductMaterialPayload) =>
     data(api.post<number>(`/Products/${productId}/materials`, payload)),
   updateBomLine: (productId: number, lineId: number, payload: ProductMaterialPayload) =>
@@ -489,7 +494,7 @@ export const pricingService = {
   updateCaseType: (id: number, payload: CaseTypePayload) =>
     data(api.put<boolean>(`/CaseTypes/${id}`, payload)),
   deleteCaseType: (id: number) => data(api.delete<boolean>(`/CaseTypes/${id}`)),
-  policies: (labId: number, params: { technicianId?: number; caseTypeId?: number; stageTypeId?: number; includeInactive?: boolean } = {}) =>
+  policies: (labId: number, params: { technicianId?: number; productCategoryId?: number; productId?: number; stageTypeId?: number; includeInactive?: boolean } = {}) =>
     data(api.get<TechnicianPricingPolicyDto[]>('/Pricing/policies', { params: { labId, ...params } })),
   createPolicy: (payload: TechnicianPricingPolicyPayload) =>
     data(api.post<number>('/Pricing/policies', payload)),

@@ -41,11 +41,6 @@ namespace Application.Features.Pricing
                                     ids.Contains(c.CaseTypeID.Value) && !c.IsDeleted))
                 .GroupBy(c => c.CaseTypeID!.Value)
                 .ToDictionary(g => g.Key, g => g.Count());
-            var policyCounts = (await _unitOfWork.Repository<TechnicianPricingPolicy>()
-                    .FindAsync(p => p.LabID == request.LabID && p.CaseTypeID.HasValue &&
-                                    ids.Contains(p.CaseTypeID.Value) && !p.IsDeleted))
-                .GroupBy(p => p.CaseTypeID!.Value)
-                .ToDictionary(g => g.Key, g => g.Count());
 
             return types.Select(t => new CaseTypeDto
             {
@@ -54,8 +49,7 @@ namespace Application.Features.Pricing
                 Code = t.Code,
                 Description = t.Description,
                 IsActive = t.IsActive,
-                CaseCount = caseCounts.TryGetValue(t.CaseTypeID, out var cc) ? cc : 0,
-                PolicyCount = policyCounts.TryGetValue(t.CaseTypeID, out var pc) ? pc : 0
+                CaseCount = caseCounts.TryGetValue(t.CaseTypeID, out var cc) ? cc : 0
             }).ToList();
         }
     }
@@ -171,15 +165,6 @@ namespace Application.Features.Pricing
                 {
                     "Cannot delete a case type that is already used by cases. Deactivate it instead."
                 });
-
-            var policies = (await _unitOfWork.Repository<TechnicianPricingPolicy>()
-                    .FindAsync(p => p.LabID == labId && p.CaseTypeID == request.CaseTypeID && !p.IsDeleted))
-                .ToList();
-            foreach (var policy in policies)
-            {
-                policy.IsDeleted = true;
-                policy.DeletedAt = DateTime.UtcNow;
-            }
 
             entity.IsDeleted = true;
             entity.DeletedAt = DateTime.UtcNow;

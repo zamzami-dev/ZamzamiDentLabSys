@@ -173,21 +173,20 @@ export function mapCaseListItem(dto: CaseListDto): Case {
 }
 
 export function mapCase(dto: CaseDto): Case {
-  const firstItem = dto.items[0];
   return {
     id: dto.caseID,
     caseNumber: dto.caseNumber,
     patientName: dto.patientName ?? '',
     dentistName: dto.dentistName,
     clinicName: dto.clinicName,
-    product: firstItem?.productName ?? '',
+    product: dto.items.map((i) => i.productName).filter(Boolean).join(' + '),
     material: '',
     status: mapCaseStatus(dto.status),
     priority: mapPriority(dto.priority),
     dueDate: formatDate(dto.dueDate),
     receivedDate: formatDate(dto.receivedDate),
-    teeth: firstItem?.toothNumbers ?? '',
-    shade: firstItem?.shadeCode ?? '',
+    teeth: dto.items.map((i) => i.toothNumbers).filter(Boolean).join(' / '),
+    shade: dto.items.map((i) => i.shadeCode).filter(Boolean).join(', '),
     notes: dto.clinicalNotes ?? '',
     steps: dto.steps.map(mapCaseStep),
   };
@@ -196,6 +195,8 @@ export function mapCase(dto: CaseDto): Case {
 function mapCaseStep(dto: CaseStepDto): CaseStep {
   return {
     id: dto.stepID,
+    itemID: dto.itemID ?? null,
+    productName: dto.productName ?? null,
     name: dto.stageName,
     status: STEP_STATUS_MAP[dto.status] ?? 'pending',
     technician: dto.technicianName ?? '',

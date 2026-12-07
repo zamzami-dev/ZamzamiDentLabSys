@@ -11,7 +11,6 @@ namespace Application.DTOs
         public string? Description { get; set; }
         public bool IsActive { get; set; }
         public int CaseCount { get; set; }
-        public int PolicyCount { get; set; }
     }
 
     public class CaseTypePayload
@@ -27,8 +26,10 @@ namespace Application.DTOs
         public int PolicyID { get; set; }
         public int? TechnicianID { get; set; }
         public string? TechnicianName { get; set; }
-        public int? CaseTypeID { get; set; }
-        public string? CaseTypeName { get; set; }
+        public int? ProductCategoryID { get; set; }
+        public string? ProductCategoryName { get; set; }
+        public int? ProductID { get; set; }
+        public string? ProductName { get; set; }
         public int StageTypeID { get; set; }
         public string StageName { get; set; } = string.Empty;
         public string WageType { get; set; } = string.Empty;
@@ -39,14 +40,15 @@ namespace Application.DTOs
         public DateTime? EffectiveTo { get; set; }
         public bool IsActive { get; set; }
         public string? Notes { get; set; }
-        /// <summary>مستوى الأولوية: 3 = فني+نوع+مرحلة، 2 = فني+مرحلة، 1 = افتراضي.</summary>
+        /// <summary>مستوى الأولوية: 1..6 من الأعم إلى الأخص.</summary>
         public int Priority { get; set; }
     }
 
     public class TechnicianPricingPolicyPayload
     {
         public int? TechnicianID { get; set; }
-        public int? CaseTypeID { get; set; }
+        public int? ProductCategoryID { get; set; }
+        public int? ProductID { get; set; }
         public int StageTypeID { get; set; }
         public Domain.Enums.WageType WageType { get; set; } = Domain.Enums.WageType.Percentage;
         public Domain.Enums.PricingUnit Unit { get; set; } = Domain.Enums.PricingUnit.PerCase;
@@ -61,6 +63,7 @@ namespace Application.DTOs
     public class PricingPreviewRequest
     {
         public int CaseID { get; set; }
+        public int? CaseItemID { get; set; }
         public int TechnicianID { get; set; }
         public int StageTypeID { get; set; }
         public bool IsRework { get; set; }
@@ -72,6 +75,9 @@ namespace Application.DTOs
     {
         public int? PolicyID { get; set; }
         public string PolicyLevel { get; set; } = string.Empty;
+        public int? CaseItemID { get; set; }
+        public string? ProductName { get; set; }
+        public string? ProductCategoryName { get; set; }
         public string WageType { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;
         public string Basis { get; set; } = string.Empty;
