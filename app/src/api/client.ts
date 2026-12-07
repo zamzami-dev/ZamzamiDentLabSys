@@ -7,6 +7,11 @@ export const UNAUTHORIZED_EVENT = 'dentallab:unauthorized';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api';
 
+/** SignalR hub endpoint. It lives beside the API, not under the `/api` prefix. */
+export const HUB_URL =
+  import.meta.env.VITE_HUB_URL ||
+  `${BASE_URL.replace(/\/api\/?$/i, '')}/hubs/notifications`;
+
 export class ApiError extends Error {
   readonly status?: number;
 

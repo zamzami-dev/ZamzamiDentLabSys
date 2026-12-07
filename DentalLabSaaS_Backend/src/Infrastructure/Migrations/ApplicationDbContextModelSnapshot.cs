@@ -1714,6 +1714,10 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("DedupeKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
@@ -1726,6 +1730,17 @@ namespace Infrastructure.Migrations
 
                     b.Property<int?>("RelatedID")
                         .HasColumnType("int");
+
+                    b.Property<int?>("RuleID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TemplateData")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("TemplateKey")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -1745,9 +1760,15 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("NotificationID");
 
-                    b.HasIndex("LabID");
+                    b.HasIndex("RuleID");
 
-                    b.HasIndex("UserID", "IsRead", "CreatedAt");
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("LabID", "UserID", "DedupeKey")
+                        .IsUnique()
+                        .HasFilter("[DedupeKey] IS NOT NULL AND [UserID] IS NOT NULL");
+
+                    b.HasIndex("LabID", "UserID", "IsRead", "CreatedAt");
 
                     b.ToTable("Notifications", (string)null);
                 });
@@ -1783,6 +1804,94 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UserID");
 
                     b.ToTable("NotificationPreferences");
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotificationRule", b =>
+                {
+                    b.Property<int>("NotificationRuleID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationRuleID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EmailEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("InAppEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCritical")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("SmsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("WhatsAppEnabled")
+                        .HasColumnType("bit");
+
+                    b.HasKey("NotificationRuleID");
+
+                    b.HasIndex("LabID", "Type", "IsActive");
+
+                    b.ToTable("NotificationRules", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotificationRuleTarget", b =>
+                {
+                    b.Property<int>("NotificationRuleTargetID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("NotificationRuleTargetID"));
+
+                    b.Property<int>("NotificationRuleID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PermissionKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("RoleID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("NotificationRuleTargetID");
+
+                    b.HasIndex("RoleID");
+
+                    b.HasIndex("UserID");
+
+                    b.HasIndex("NotificationRuleID", "TargetType");
+
+                    b.ToTable("NotificationRuleTargets", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Patient", b =>
@@ -3601,11 +3710,18 @@ namespace Infrastructure.Migrations
                         .WithMany("Notifications")
                         .HasForeignKey("LabID");
 
+                    b.HasOne("Domain.Entities.NotificationRule", "Rule")
+                        .WithMany()
+                        .HasForeignKey("RuleID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Domain.Entities.User", "User")
                         .WithMany("Notifications")
                         .HasForeignKey("UserID");
 
                     b.Navigation("Lab");
+
+                    b.Navigation("Rule");
 
                     b.Navigation("User");
                 });
@@ -3617,6 +3733,42 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("UserID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotificationRule", b =>
+                {
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany("NotificationRules")
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Lab");
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotificationRuleTarget", b =>
+                {
+                    b.HasOne("Domain.Entities.NotificationRule", "Rule")
+                        .WithMany("Targets")
+                        .HasForeignKey("NotificationRuleID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Role");
+
+                    b.Navigation("Rule");
 
                     b.Navigation("User");
                 });
@@ -4128,6 +4280,8 @@ namespace Infrastructure.Migrations
 
                     b.Navigation("Materials");
 
+                    b.Navigation("NotificationRules");
+
                     b.Navigation("Notifications");
 
                     b.Navigation("Products");
@@ -4153,6 +4307,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("Materials");
 
                     b.Navigation("Products");
+                });
+
+            modelBuilder.Entity("Domain.Entities.NotificationRule", b =>
+                {
+                    b.Navigation("Targets");
                 });
 
             modelBuilder.Entity("Domain.Entities.Patient", b =>

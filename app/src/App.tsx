@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ProtectedRoute } from '@/auth/ProtectedRoute';
 import { AdminRoute } from '@/auth/AdminRoute';
+import { PermissionRoute } from '@/auth/PermissionRoute';
 import { LoadingState } from '@/components/common/AsyncState';
 import Login from '@/pages/Login';
 
@@ -23,6 +24,7 @@ const Payments = lazy(() => import('@/pages/Payments'));
 const Technicians = lazy(() => import('@/pages/Technicians'));
 const WorkStages = lazy(() => import('@/pages/WorkStages'));
 const Pricing = lazy(() => import('@/pages/Pricing'));
+const NotificationRules = lazy(() => import('@/pages/NotificationRules'));
 const Users = lazy(() => import('@/pages/Users'));
 const Roles = lazy(() => import('@/pages/Roles'));
 const Permissions = lazy(() => import('@/pages/Permissions'));
@@ -70,6 +72,9 @@ export default function App() {
               <Route path="/users" element={<Users />} />
               <Route path="/roles" element={<Roles />} />
               <Route path="/permissions" element={<Permissions />} />
+            </Route>
+            <Route element={<PermissionRoute permission="notifications.manage" />}>
+              <Route path="/notification-rules" element={<NotificationRules />} />
             </Route>
             <Route path="/settings" element={<Settings />} />
           </Route>

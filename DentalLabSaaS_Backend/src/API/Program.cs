@@ -1,6 +1,8 @@
+using API.Hubs;
 using API.Middlewares;
 using API.Services;
 using Application;
+using Application.Common.Interfaces;
 using Infrastructure;
 using Infrastructure.Persistence;
 using Infrastructure.Persistence.Seeds;
@@ -24,6 +26,9 @@ builder.Services.Configure<FormOptions>(options =>
 });
 builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddHostedService<BackupBackgroundService>();
+builder.Services.AddHostedService<NotificationScanWorker>();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<INotificationRealtimePublisher, SignalRNotificationPublisher>();
 
 // JWT Authentication
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -46,6 +51,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
         options.Events = new JwtBearerEvents
         {
+            OnMessageReceived = context =>
+            {
+                // WebSocket/SSE transports cannot send an Authorization header, so
+                // the SignalR client passes the token as a query string value.
+                var accessToken = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(accessToken) &&
+                    context.HttpContext.Request.Path.StartsWithSegments("/hubs/notifications"))
+                {
+                    context.Token = accessToken;
+                }
+                return Task.CompletedTask;
+            },
             OnAuthenticationFailed = context =>
             {
                 Console.WriteLine($"[JWT Error]: {context.Exception.Message}");
@@ -152,5 +169,6 @@ app.UseMiddleware<LocalizationMiddleware>();
 app.UseMiddleware<TenantResolutionMiddleware>();
 
 app.MapControllers();
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

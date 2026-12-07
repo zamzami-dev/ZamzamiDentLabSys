@@ -92,6 +92,9 @@ import type {
   NotificationDto,
   NotificationPreferenceDto,
   NotificationPreferencePayload,
+  NotificationRuleDto,
+  NotificationRuleMetaDto,
+  NotificationRulePayload,
   BackupFileDto,
   BackupResultDto,
 } from './types';
@@ -505,9 +508,20 @@ export const notificationsService = {
   unreadCount: () => data(api.get<number>('/Notifications/unread-count')),
   markRead: (id: number) => data(api.post<boolean>(`/Notifications/${id}/read`)),
   markAllRead: () => data(api.post<number>('/Notifications/read-all')),
+  sendTest: () => data(api.post<boolean>('/Notifications/test')),
   preferences: () => data(api.get<NotificationPreferenceDto[]>('/Notifications/preferences')),
   updatePreferences: (items: NotificationPreferencePayload[]) =>
     data(api.put<NotificationPreferenceDto[]>('/Notifications/preferences', items)),
+};
+
+export const notificationRulesService = {
+  list: () => data(api.get<NotificationRuleDto[]>('/NotificationRules')),
+  meta: () => data(api.get<NotificationRuleMetaDto>('/NotificationRules/meta')),
+  create: (payload: NotificationRulePayload) =>
+    data(api.post<number>('/NotificationRules', payload)),
+  update: (id: number, payload: NotificationRulePayload) =>
+    data(api.put<boolean>(`/NotificationRules/${id}`, payload)),
+  remove: (id: number) => data(api.delete<boolean>(`/NotificationRules/${id}`)),
 };
 
 export const backupsService = {

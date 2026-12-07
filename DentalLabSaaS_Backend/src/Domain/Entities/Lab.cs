@@ -57,5 +57,6 @@ namespace Domain.Entities
         public ICollection<Supplier> Suppliers { get; set; } = new List<Supplier>();
         public ICollection<Invoice> Invoices { get; set; } = new List<Invoice>();
         public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
+        public ICollection<NotificationRule> NotificationRules { get; set; } = new List<NotificationRule>();
     }
 }

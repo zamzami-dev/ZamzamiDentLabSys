@@ -46,7 +46,7 @@ namespace Application.Common.Security
             ["workStages"] = new[] { "view", "create", "update", "delete" },
             ["caseTypes"] = new[] { "view", "create", "update", "delete" },
             ["pricing"] = new[] { "view", "create", "update", "delete" },
-            ["notifications"] = new[] { "view", "update" },
+            ["notifications"] = new[] { "view", "update", "manage" },
             ["backups"] = new[] { "view", "create", "delete" },
             ["reports"] = new[] { "view" },
             ["users"] = new[] { "view", "create", "update", "delete" },

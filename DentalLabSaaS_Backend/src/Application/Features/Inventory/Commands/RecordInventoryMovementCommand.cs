@@ -107,7 +107,14 @@ namespace Application.Features.Inventory.Commands
                     "تنبيه مخزون منخفض",
                     $"المادة {material.MaterialName} وصلت للحد الأدنى ({material.QtyOnHand} {material.Unit})",
                     "Material",
-                    material.MaterialID);
+                    material.MaterialID,
+                    templateKey: "stockLow",
+                    templateData: System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        materialName = material.MaterialName,
+                        quantity = material.QtyOnHand,
+                        unit = material.Unit
+                    }));
             }
             else if (material.QtyOnHand == 0)
             {
@@ -118,7 +125,12 @@ namespace Application.Features.Inventory.Commands
                     "نفاد المخزون",
                     $"المادة {material.MaterialName} نفدت من المخزون",
                     "Material",
-                    material.MaterialID);
+                    material.MaterialID,
+                    templateKey: "stockOut",
+                    templateData: System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        materialName = material.MaterialName
+                    }));
             }
 
             return movement.MovementID;

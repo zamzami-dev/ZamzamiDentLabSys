@@ -52,6 +52,13 @@ namespace API.Controllers
             return Ok(await _mediator.Send(new MarkAllNotificationsReadCommand()));
         }
 
+        [HttpPost("test")]
+        [Permission("notifications.view")]
+        public async Task<ActionResult<bool>> SendTest()
+        {
+            return Ok(await _mediator.Send(new SendTestNotificationCommand()));
+        }
+
         [HttpGet("preferences")]
         [Permission("notifications.view")]
         [ProducesResponseType(typeof(List<NotificationPreferenceDto>), 200)]

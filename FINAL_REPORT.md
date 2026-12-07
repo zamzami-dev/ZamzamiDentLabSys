@@ -246,3 +246,32 @@ Localization:
 ### Still incomplete
 - Automated tests and CI were not added in this pass.
 - The seeder does not backfill `CaseTypeID` on pre-existing cases, so historical cases keep using technician/stage/default policies.
+
+## Sixth pass - realtime notifications and audience rules (phase 9)
+
+### Realtime delivery
+- Added a SignalR hub at `/hubs/notifications` with JWT authentication (token passed through the `access_token` query string for WebSocket transports). Each connection joins its lab and role groups; personal events are sent with `Clients.User(userId)`.
+- `INotificationRealtimePublisher` / `SignalRNotificationPublisher` publish `notification`, `notificationRead` and `allRead` events from the domain service, so the API keeps working even when no client is connected.
+- The frontend now has a `NotificationProvider` (in `app/src/notifications/NotificationProvider.tsx`) that connects with `@microsoft/signalr`, reconnects automatically, updates the bell badge and dropdown from events, shows a toast for every new notification, and keeps the previous 60-second poll as a fallback while disconnected.
+- `AppNavbar` was refactored to consume the provider instead of polling; `<Toaster />` is mounted once in `main.tsx`.
+
+### Per-user notifications
+- Notifications are now stored per user (`UserID` is required by every query). Existing lab-wide rows (`UserID = NULL`) are fanned out to each active lab user by the `Phase9_Notification_Rules` migration, preserving each user's independent read state.
+- Notification templates: `TemplateKey` + `TemplateData` (JSON) were added; producers for case ready, case due, low stock/out of stock, payment received, rework request and invoice overdue send structured data. The UI translates the templates into Arabic/English, with the stored title/body as a fallback.
+- `NotificationScanWorker` periodically emits `CaseDue` and `InvoiceOverdue` notifications with a daily `DedupeKey` (`case-due:{id}:{yyyyMMdd}`, `invoice-overdue:{id}:{yyyyMMdd}`) and a filtered unique index prevents duplicates.
+
+### Notification rules
+- New entities `NotificationRule` and `NotificationRuleTarget` select an audience per event: all users, a role, a specific user, or a permission. Rules can be active/inactive, critical (bypasses a user's in-app mute), and expose channel flags; email/SMS/WhatsApp sending is intentionally deferred to the next release.
+- `api/NotificationRules` provides list, metadata (roles/users/permissions), create, update and delete under the new `notifications.manage` permission. LabAdmin receives the permission automatically through the existing role-claim merge.
+- Default rules are seeded idempotently for every lab (7 events, permission-based audiences). When a lab has no rules, `NotificationService` falls back to the same permission map.
+- New admin page `/notification-rules` with create/edit dialog, multi-target audience editor, delete confirmation, and a "Send test" action; the sidebar entry is hidden unless the user has `notifications.manage` (or is an admin), and `PermissionRoute` blocks direct URL access.
+
+### Build / test results (sixth pass)
+- Backend: `dotnet build` succeeds with **0 errors** (only pre-existing warnings and `NU1900` while nuget.org is unreachable).
+- Frontend: `npm run build` succeeds with the new `NotificationRules` chunk.
+- Migration `20261207004333_Phase9_Notification_Rules` applied to `DentalLabSaaS5`; the backfill left **0** `UserID = NULL` rows.
+- API smoke tests: login returns `notifications.manage`; 7 default rules and 105 permissions are exposed; rule create/update/delete works and resolves display names; SignalR negotiate succeeds with WebSockets/SSE/long polling.
+- Fan-out check: 6 overdue cases produced 6 rows for each of the 6 lab users.
+- Browser smoke: login, `/notification-rules` renders the 7 rules in Arabic, "Send test" produces both the success toast and the realtime toast, the bell dropdown shows translated template text, mark-all-read clears the badge, and the database shows 0 unread for the admin.
+- Remaining console noise: React StrictMode stops the first SignalR connection during negotiation on mount (`The connection was stopped during negotiation`); the second mount connects normally and realtime delivery works.
+

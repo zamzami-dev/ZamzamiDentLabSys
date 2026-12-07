@@ -26,8 +26,7 @@ import {
   Check,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { notificationsService } from '@/api/services';
-import type { NotificationDto } from '@/api/types';
+import { useNotifications, formatNotification } from '@/notifications/NotificationProvider';
 import { CommandPalette } from './CommandPalette';
 
 interface AppNavbarProps {
@@ -54,50 +53,8 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [theme, setTheme] = useState<'light' | 'dark'>(readTheme);
-  const [notifications, setNotifications] = useState<NotificationDto[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
-
-  const loadNotifications = async () => {
-    try {
-      const [items, count] = await Promise.all([
-        notificationsService.list({ take: 8 }),
-        notificationsService.unreadCount(),
-      ]);
-      setNotifications(items);
-      setUnreadCount(count);
-    } catch {
-      // The navbar must never break the shell when notifications are unavailable.
-    }
-  };
-
-  useEffect(() => {
-    void loadNotifications();
-    const timer = window.setInterval(() => void loadNotifications(), 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const markRead = async (notification: NotificationDto) => {
-    if (notification.isRead) return;
-    try {
-      await notificationsService.markRead(notification.notificationID);
-      setNotifications((current) => current.map((item) =>
-        item.notificationID === notification.notificationID ? { ...item, isRead: true } : item));
-      setUnreadCount((count) => Math.max(0, count - 1));
-    } catch {
-      // Ignore; the next poll will resync.
-    }
-  };
-
-  const markAllRead = async () => {
-    try {
-      await notificationsService.markAllRead();
-      setNotifications((current) => current.map((item) => ({ ...item, isRead: true })));
-      setUnreadCount(0);
-    } catch {
-      // Ignore; the next poll will resync.
-    }
-  };
+  const { notifications, unreadCount, markRead, markAllRead } = useNotifications();
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -226,23 +183,28 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
                   </div>
                 ) : (
                   <div className="max-h-80 overflow-y-auto">
-                    {notifications.map((notification) => (
-                      <DropdownMenuItem
-                        key={notification.notificationID}
-                        className="flex flex-col items-start gap-0.5 py-2"
-                        onClick={() => void markRead(notification)}
-                      >
-                        <span className={cn('text-sm', !notification.isRead && 'font-semibold')}>
-                          {notification.title}
-                        </span>
-                        {notification.body && (
-                          <span className="line-clamp-2 text-xs text-muted-foreground">{notification.body}</span>
-                        )}
-                        <span className="text-[10px] text-muted-foreground">
-                          {dateTime(notification.createdAt)}
-                        </span>
-                      </DropdownMenuItem>
-                    ))}
+                    {notifications.map((notification) => {
+                      const text = formatNotification(notification, t);
+                      return (
+                        <DropdownMenuItem
+                          key={notification.notificationID}
+                          className="flex flex-col items-start gap-0.5 py-2"
+                          onClick={() => {
+                            if (!notification.isRead) void markRead(notification.notificationID);
+                          }}
+                        >
+                          <span className={cn('text-sm', !notification.isRead && 'font-semibold')}>
+                            {text.title}
+                          </span>
+                          {text.body && (
+                            <span className="line-clamp-2 text-xs text-muted-foreground">{text.body}</span>
+                          )}
+                          <span className="text-[10px] text-muted-foreground">
+                            {dateTime(notification.createdAt)}
+                          </span>
+                        </DropdownMenuItem>
+                      );
+                    })}
                   </div>
                 )}
               </DropdownMenuContent>

@@ -29,17 +29,20 @@ namespace Application.Features.Cases.Commands
         private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
         private readonly ITechnicianPricingService _pricing;
+        private readonly INotificationService _notification;
 
         public UpdateCaseStepCommandHandler(
             IUnitOfWork unitOfWork,
             ICurrentUserService currentUser,
             IDateTimeService dateTime,
-            ITechnicianPricingService pricing)
+            ITechnicianPricingService pricing,
+            INotificationService notification)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _dateTime = dateTime;
             _pricing = pricing;
+            _notification = notification;
         }
 
         public async Task<bool> Handle(UpdateCaseStepCommand request, CancellationToken cancellationToken)
@@ -94,6 +97,7 @@ namespace Application.Features.Cases.Commands
             await SyncStageLogAsync(labId, caseEntity, step, technicianId,
                 request, cancellationToken);
 
+            var previousStatus = caseEntity.Status;
             caseEntity.Status = CalculateCaseStatus(caseEntity);
             caseEntity.UpdatedAt = now;
 
@@ -107,7 +111,68 @@ namespace Application.Features.Cases.Commands
                     await _unitOfWork.SaveChangesAsync();
             }
 
+            await NotifyStepEventsAsync(labId, caseEntity, step, technicianId,
+                request, previousStatus);
+
             return true;
+        }
+
+        private async Task NotifyStepEventsAsync(
+            int labId,
+            Case caseEntity,
+            CaseStep step,
+            int? technicianId,
+            UpdateCaseStepCommand request,
+            CaseStatus previousStatus)
+        {
+            var isRework = request.IsRework || request.QCPassed == false;
+            if (isRework && technicianId.HasValue)
+            {
+                var technicianUser = (await _unitOfWork.Repository<User>()
+                        .FindAsync(u => u.LabID == labId &&
+                                        !u.IsDeleted &&
+                                        u.LinkedEntityType == "Technician" &&
+                                        u.LinkedEntityID == technicianId.Value))
+                    .FirstOrDefault();
+
+                var additional = technicianUser != null
+                    ? new[] { technicianUser.Id }
+                    : Array.Empty<int>();
+
+                await _notification.SendNotificationAsync(
+                    labId,
+                    null,
+                    NotificationType.ReworkRequest,
+                    "طلب إعادة عمل",
+                    $"الحالة {caseEntity.CaseNumber} تحتاج إعادة عمل في مرحلة {step.StageType?.StageName ?? "غير محددة"}.",
+                    "Case",
+                    caseEntity.CaseID,
+                    templateKey: "reworkRequest",
+                    templateData: System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        caseNumber = caseEntity.CaseNumber,
+                        stageName = step.StageType?.StageName,
+                        remarks = request.Remarks
+                    }),
+                    additionalUserIds: additional);
+            }
+
+            if (previousStatus != CaseStatus.Ready && caseEntity.Status == CaseStatus.Ready)
+            {
+                await _notification.SendNotificationAsync(
+                    labId,
+                    null,
+                    NotificationType.CaseReady,
+                    "حالة جاهزة للتسليم",
+                    $"الحالة {caseEntity.CaseNumber} جاهزة للتسليم",
+                    "Case",
+                    caseEntity.CaseID,
+                    templateKey: "caseReady",
+                    templateData: System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        caseNumber = caseEntity.CaseNumber
+                    }));
+            }
         }
 
         private async Task SyncStageLogAsync(
