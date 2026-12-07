@@ -23,6 +23,10 @@ namespace Domain.Entities
         public string? Country { get; set; }
         public string? City { get; set; }
         public string? LogoURL { get; set; }
+        /// <summary>
+        /// رمز العملة ISO 4217 المستخدم في عرض المبالغ - ISO 4217 currency code used for money display.
+        /// </summary>
+        public string Currency { get; set; } = "SAR";
         public SubscriptionPlan SubscriptionPlan { get; set; } = SubscriptionPlan.Basic;
         public DateTime? SubscriptionExpiry { get; set; }
         public bool IsActive { get; set; } = true;

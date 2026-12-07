@@ -7,7 +7,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useCurrency } from '@/contexts/CurrencyContext';
+import { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } from '@/lib/format';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { labsService, authService, notificationsService } from '@/api/services';
@@ -30,6 +31,7 @@ const NOTIFICATION_TYPE_VALUES: Record<string, number> = {
 export default function Settings() {
   const { t } = useTranslation();
   const { language, isRTL, setLanguage } = useLanguage();
+  const { setCurrency } = useCurrency();
   const { user } = useAuth();
 
   const { data: lab, loading, error, reload } = useAsyncData(
@@ -45,6 +47,7 @@ export default function Settings() {
     address: '',
     country: '',
     city: '',
+    currency: DEFAULT_CURRENCY,
   });
   const [labSaving, setLabSaving] = useState(false);
   const [labError, setLabError] = useState<string | null>(null);
@@ -73,12 +76,14 @@ export default function Settings() {
         address: lab.address ?? '',
         country: lab.country ?? '',
         city: lab.city ?? '',
+        currency: lab.currency || DEFAULT_CURRENCY,
       });
     }
   }, [lab]);
 
   // password change
-  const [currentPassword, setCurrentPassword] = useState('');  const [newPassword, setNewPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
@@ -146,6 +151,7 @@ export default function Settings() {
     setLabSuccess(false);
     try {
       await labsService.updateCurrent(labForm);
+      setCurrency(labForm.currency);
       setLabSuccess(true);
       await reload();
     } catch (err) {
@@ -319,8 +325,24 @@ export default function Settings() {
                     <p id="lab-country-error" className="text-xs text-destructive">{labFieldErrors.country}</p>
                   )}
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lab-currency">{t('common.currency')}</Label>
+                  <select
+                    id="lab-currency"
+                    value={labForm.currency}
+                    onChange={(e) => setLabForm({ ...labForm, currency: e.target.value })}
+                    className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                  >
+                    {SUPPORTED_CURRENCIES.map((item) => (
+                      <option key={item.code} value={item.code}>
+                        {item.code} — {language === 'ar' ? item.ar : item.en}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs text-muted-foreground">{t('settings.currencyHint')}</p>
+                </div>
               </div>
-              <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
+              <div className="flex justify-end">
                 <Button onClick={handleLabSave} disabled={labSaving}>
                   {labSaving ? t('common.saving') : t('common.save')}
                 </Button>
@@ -333,7 +355,7 @@ export default function Settings() {
           <Card>
             <CardHeader><CardTitle className="text-base">{t('common.language')}</CardTitle></CardHeader>
             <CardContent className="space-y-4">
-              <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+              <div className="flex items-center gap-4">
                 <Button
                   variant={language === 'en' ? 'default' : 'outline'}
                   onClick={() => setLanguage('en')}
@@ -375,7 +397,7 @@ export default function Settings() {
               )}
               {!prefsLoading && (
                 <>
-                  <div className={cn('grid grid-cols-[1fr_auto_auto] gap-4 text-xs font-semibold uppercase text-muted-foreground', isRTL && 'text-right')}>
+                  <div className="grid grid-cols-[1fr_auto_auto] gap-4 text-xs font-semibold uppercase text-muted-foreground">
                     <span>{t('settings.notificationType')}</span>
                     <span>{t('settings.inApp')}</span>
                     <span>{t('settings.emailChannel')}</span>
@@ -398,7 +420,7 @@ export default function Settings() {
                       />
                     </div>
                   ))}
-                  <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
+                  <div className="flex justify-end">
                     <Button onClick={savePreferences} disabled={prefsSaving || prefsLoading}>
                       {prefsSaving ? t('common.saving') : t('common.save')}
                     </Button>
@@ -465,7 +487,7 @@ export default function Settings() {
                   <p id="confirmPassword-error" className="text-xs text-destructive">{pwFieldErrors.confirmPassword}</p>
                 )}
               </div>
-              <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
+              <div className="flex justify-end">
                 <Button onClick={handlePasswordChange} disabled={pwSaving}>
                   {pwSaving ? t('common.saving') : t('common.save')}
                 </Button>

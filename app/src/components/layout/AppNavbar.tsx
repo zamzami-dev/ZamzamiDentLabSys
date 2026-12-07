@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '@/hooks/useLanguage';
+import { useFormat } from '@/hooks/useFormat';
 import { useAuth } from '@/auth/AuthContext';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,24 +23,40 @@ import {
   LogOut,
   Menu,
   Settings,
+  Check,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { notificationsService } from '@/api/services';
 import type { NotificationDto } from '@/api/types';
+import { CommandPalette } from './CommandPalette';
 
 interface AppNavbarProps {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
 }
 
+const THEME_KEY = 'dentallab.theme';
+
+function readTheme(): 'light' | 'dark' {
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    if (stored === 'light' || stored === 'dark') return stored;
+  } catch {
+    // ignore
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
   const { t } = useTranslation();
-  const { isRTL, toggleLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const { dateTime } = useFormat();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(readTheme);
   const [notifications, setNotifications] = useState<NotificationDto[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const loadNotifications = async () => {
     try {
@@ -87,162 +103,184 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
     const root = window.document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      // ignore
+    }
   }, [theme]);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  };
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setSearchOpen((current) => !current);
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
+
+  const displayName = user?.fullName || user?.username || t('nav.profile');
 
   return (
-    <header className="fixed top-0 right-0 left-0 h-16 bg-card/80 backdrop-blur-md border-b border-border z-30 flex items-center px-4">
-      <div className={cn(
-        'flex items-center justify-between w-full',
-        isRTL ? 'mr-64' : 'ml-64',
-        !sidebarOpen && (isRTL ? 'mr-16' : 'ml-16')
-      )}>
-        <div className="flex items-center gap-4 flex-1">
-          {/* Mobile menu toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onToggleSidebar}
-            className="lg:hidden"
-          >
-            <Menu className="w-5 h-5" />
-          </Button>
+    <>
+      <header
+        className={cn(
+          'fixed start-0 end-0 top-0 z-30 flex h-16 items-center border-b border-border bg-card/80 px-4 backdrop-blur-md transition-[margin] duration-300',
+          sidebarOpen ? 'lg:ms-64' : 'lg:ms-16',
+        )}
+      >
+        <div className="flex w-full items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            {/* Mobile drawer toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onToggleSidebar}
+              className="lg:hidden"
+              aria-label={t('common.menu')}
+            >
+              <Menu className="h-5 w-5" />
+            </Button>
 
-          {/* Search */}
-          <div className="relative w-full max-w-md">
-            <Search className={cn(
-              'absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground',
-              isRTL ? 'right-3' : 'left-3'
-            )} />
-            <Input
-              placeholder={t('common.search')}
-              className={cn(
-                'bg-background',
-                isRTL ? 'pr-10' : 'pl-10'
-              )}
-            />
+            {/* Global quick search */}
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="flex h-9 w-full max-w-md items-center gap-2 rounded-md border border-input bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-accent"
+            >
+              <Search className="h-4 w-4 flex-shrink-0" />
+              <span className="truncate">{t('nav.quickSearch')}</span>
+              <kbd className="ms-auto hidden rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium sm:inline">
+                Ctrl K
+              </kbd>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Language menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  title={t('common.switchLanguage')}
+                >
+                  <Globe className="h-5 w-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuLabel>{t('common.language')}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => setLanguage('ar')}>
+                  <span className="flex-1">العربية</span>
+                  {language === 'ar' && <Check className="ms-2 h-4 w-4" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLanguage('en')}>
+                  <span className="flex-1">English</span>
+                  {language === 'en' && <Check className="ms-2 h-4 w-4" />}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Theme toggle */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))}
+              title={theme === 'light' ? t('common.darkMode') : t('common.lightMode')}
+            >
+              {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+            </Button>
+
+            {/* Notifications */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="relative">
+                  <Bell className="h-5 w-5" />
+                  {unreadCount > 0 && (
+                    <span className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-destructive text-xs font-medium text-destructive-foreground">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </span>
+                  )}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-80">
+                <div className="flex items-center justify-between px-2">
+                  <DropdownMenuLabel className="p-0">{t('common.notifications')}</DropdownMenuLabel>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      className="text-xs text-primary hover:underline"
+                      onClick={(event) => { event.preventDefault(); void markAllRead(); }}
+                    >
+                      {t('common.markAllRead')}
+                    </button>
+                  )}
+                </div>
+                <DropdownMenuSeparator />
+                {notifications.length === 0 ? (
+                  <div className="p-4 text-center text-sm text-muted-foreground">
+                    {t('common.noData')}
+                  </div>
+                ) : (
+                  <div className="max-h-80 overflow-y-auto">
+                    {notifications.map((notification) => (
+                      <DropdownMenuItem
+                        key={notification.notificationID}
+                        className="flex flex-col items-start gap-0.5 py-2"
+                        onClick={() => void markRead(notification)}
+                      >
+                        <span className={cn('text-sm', !notification.isRead && 'font-semibold')}>
+                          {notification.title}
+                        </span>
+                        {notification.body && (
+                          <span className="line-clamp-2 text-xs text-muted-foreground">{notification.body}</span>
+                        )}
+                        <span className="text-[10px] text-muted-foreground">
+                          {dateTime(notification.createdAt)}
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </div>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* User profile */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary">
+                    <User className="h-4 w-4 text-primary-foreground" />
+                  </div>
+                  <span className="hidden text-sm font-medium sm:inline">{displayName}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>{displayName}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                  <User className="me-2 h-4 w-4" />
+                  {t('nav.profile')}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                  <Settings className="me-2 h-4 w-4" />
+                  {t('nav.settings')}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="text-destructive" onClick={() => logout()}>
+                  <LogOut className="me-2 h-4 w-4" />
+                  {t('nav.logout')}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
+      </header>
 
-        <div className="flex items-center gap-2">
-          {/* Language Toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleLanguage}
-            title={isRTL ? 'Switch to English' : 'التبديل إلى العربية'}
-          >
-            <Globe className="w-5 h-5" />
-          </Button>
-
-          {/* Theme Toggle */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            title={theme === 'light' ? t('common.darkMode') : t('common.lightMode')}
-          >
-            {theme === 'light' ? (
-              <Moon className="w-5 h-5" />
-            ) : (
-              <Sun className="w-5 h-5" />
-            )}
-          </Button>
-
-          {/* Notifications */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative">
-                <Bell className="w-5 h-5" />
-                {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-destructive text-destructive-foreground rounded-full text-xs flex items-center justify-center font-medium">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </span>
-                )}
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-80">
-              <div className="flex items-center justify-between px-2">
-                <DropdownMenuLabel className="p-0">{t('common.notifications')}</DropdownMenuLabel>
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    className="text-xs text-primary hover:underline"
-                    onClick={(event) => { event.preventDefault(); void markAllRead(); }}
-                  >
-                    {t('common.markAllRead')}
-                  </button>
-                )}
-              </div>
-              <DropdownMenuSeparator />
-              {notifications.length === 0 ? (
-                <div className="p-4 text-sm text-muted-foreground text-center">
-                  {t('common.noData')}
-                </div>
-              ) : (
-                <div className="max-h-80 overflow-y-auto">
-                  {notifications.map((notification) => (
-                    <DropdownMenuItem
-                      key={notification.notificationID}
-                      className="flex flex-col items-start gap-0.5 py-2"
-                      onClick={() => void markRead(notification)}
-                    >
-                      <span className={cn('text-sm', !notification.isRead && 'font-semibold')}>
-                        {notification.title}
-                      </span>
-                      {notification.body && (
-                        <span className="text-xs text-muted-foreground line-clamp-2">{notification.body}</span>
-                      )}
-                      <span className="text-[10px] text-muted-foreground">
-                        {new Date(notification.createdAt).toLocaleString()}
-                      </span>
-                    </DropdownMenuItem>
-                  ))}
-                </div>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* User Profile */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="gap-2">
-                <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-                  <User className="w-4 h-4 text-primary-foreground" />
-                </div>
-                <span className="hidden sm:inline text-sm font-medium">
-                  {user?.fullName || user?.username || 'User'}
-                </span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>{user?.fullName || user?.username || 'User'}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => navigate('/settings')}>
-                <User className="w-4 h-4 mr-2" />
-                {t('nav.profile')}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => navigate('/settings')}>
-                <Settings className="w-4 h-4 mr-2" />
-                {t('nav.settings')}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive"
-                onClick={() => {
-                  logout();
-                }}
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                {t('nav.logout')}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </div>
-    </header>
+      <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />
+    </>
   );
 }

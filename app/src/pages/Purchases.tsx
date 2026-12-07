@@ -1,11 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
+import { Pagination, usePagination } from '@/components/common/Pagination';
 import { purchasesService, suppliersService, inventoryService, cashService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
+import { useFormat } from '@/hooks/useFormat';
+import { cn } from '@/lib/utils';
 import type {
   PurchaseListItemDto,
   PurchasePaymentDto,
@@ -20,10 +34,33 @@ interface DraftLine {
   unitCost: number;
 }
 
+interface PurchaseFilters {
+  search: string;
+  supplierId: string;
+  status: string;
+  from: string;
+  to: string;
+}
+
+const EMPTY_FILTERS: PurchaseFilters = {
+  search: '',
+  supplierId: '',
+  status: '',
+  from: '',
+  to: '',
+};
+
 const METHOD_OPTIONS = [1, 2, 3, 4, 5, 6];
+
+const STATUS_COLORS: Record<string, string> = {
+  Draft: 'bg-slate-100 text-slate-700 border-slate-200',
+  Received: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Cancelled: 'bg-rose-100 text-rose-700 border-rose-200',
+};
 
 export default function Purchases() {
   const { t } = useTranslation();
+  const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -34,7 +71,9 @@ export default function Purchases() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState('');
+
+  const [draft, setDraft] = useState<PurchaseFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<PurchaseFilters>(EMPTY_FILTERS);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPurchase, setEditingPurchase] = useState<PurchaseListItemDto | null>(null);
@@ -65,7 +104,14 @@ export default function Purchases() {
     setError(null);
     try {
       const [list, sups, mats, accs] = await Promise.all([
-        purchasesService.list(labId, { status: statusFilter || undefined, pageSize: 100 }),
+        purchasesService.list(labId, {
+          supplierId: filters.supplierId ? Number(filters.supplierId) : undefined,
+          status: filters.status || undefined,
+          from: filters.from || undefined,
+          to: filters.to || undefined,
+          search: filters.search || undefined,
+          pageSize: 200,
+        }),
         suppliersService.list(labId),
         inventoryService.materials(labId),
         cashService.accounts(labId, true),
@@ -84,12 +130,17 @@ export default function Purchases() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labId, statusFilter]);
+  }, [labId, filters]);
+
+  const pagination = usePagination(items, 25);
 
   const supplierOptions = useMemo(
     () => suppliers.filter((s) => s.isActive).map((s) => ({ value: String(s.supplierID), label: s.supplierName })),
     [suppliers],
   );
+
+  const accountLabel = (account: CashAccountDto) =>
+    `${account.name} (${t(`cash.accountTypes.${account.type.toLowerCase()}`, account.type)})`;
 
   const linesTotal = lines.reduce((sum, l) => sum + l.qty * l.unitCost, 0);
 
@@ -239,84 +290,156 @@ export default function Purchases() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('nav.purchases')}</h1>
-        <div className="flex items-center gap-2">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-          >
-            <option value="">{t('common.status')}: {t('common.all')}</option>
-            <option value="Draft">{t('purchases.statusDraft')}</option>
-            <option value="Received">{t('purchases.statusReceived')}</option>
-            <option value="Cancelled">{t('purchases.statusCancelled')}</option>
-          </select>
-          <Button onClick={() => { setLines([]); setDialogOpen(true); }}>{t('common.add')}</Button>
-        </div>
+        <Button onClick={() => { setEditingPurchase(null); setLines([]); setDialogOpen(true); }}>
+          {t('purchases.newPurchase')}
+        </Button>
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
 
-      <div className="rounded-lg border bg-card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="p-3 text-start">{t('purchases.number')}</th>
-              <th className="p-3 text-start">{t('purchases.supplier')}</th>
-              <th className="p-3 text-start">{t('common.date')}</th>
-              <th className="p-3 text-start">{t('purchases.total')}</th>
-              <th className="p-3 text-start">{t('purchases.paid')}</th>
-              <th className="p-3 text-start">{t('purchases.balance')}</th>
-              <th className="p-3 text-start">{t('common.status')}</th>
-              <th className="p-3 text-start">{t('common.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td className="p-4" colSpan={8}>{t('common.loading')}</td></tr>
-            ) : items.length === 0 ? (
-              <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
-            ) : items.map((p) => (
-              <tr key={p.purchaseID} className="border-b last:border-0">
-                <td className="p-3 font-mono">{p.purchaseNumber}</td>
-                <td className="p-3">{p.supplierName}</td>
-                <td className="p-3">{p.purchaseDate}</td>
-                <td className="p-3">{p.totalAmount}</td>
-                <td className="p-3">{p.amountPaid}</td>
-                <td className="p-3">{p.balance}</td>
-                <td className="p-3">{p.status}</td>
-                <td className="p-3">
-                  <div className="flex flex-wrap gap-2">
-                    {p.status === 'Draft' && (
-                      <>
-                        <Button size="sm" variant="ghost" onClick={() => void openEdit(p)}>
-                          {t('common.edit')}
-                        </Button>
-                        <Button size="sm" onClick={() => void runAction(() => purchasesService.receive(p.purchaseID))}>
-                          {t('purchases.receive')}
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => void runAction(() => purchasesService.delete(p.purchaseID))}>
-                          {t('common.delete')}
-                        </Button>
-                      </>
-                    )}
-                    {p.status === 'Received' && p.balance > 0 && (
-                      <Button size="sm" onClick={() => void openPayments(p)}>
-                        {t('purchases.pay')}
-                      </Button>
-                    )}
-                    {p.status !== 'Cancelled' && (
-                      <Button size="sm" variant="outline" onClick={() => void runAction(() => purchasesService.cancel(p.purchaseID))}>
-                        {t('common.cancel')}
-                      </Button>
-                    )}
-                  </div>
-                </td>
-              </tr>
+      <FilterBar
+        actions={
+          <>
+            <Button variant="outline" onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); }}>
+              {t('common.resetFilters')}
+            </Button>
+            <Button onClick={() => setFilters({ ...draft })}>{t('common.applyFilters')}</Button>
+          </>
+        }
+      >
+        <FilterField label={t('common.search')} htmlFor="purchase-search">
+          <input
+            id="purchase-search"
+            type="search"
+            value={draft.search}
+            onChange={(e) => setDraft({ ...draft, search: e.target.value })}
+            onKeyDown={(e) => { if (e.key === 'Enter') setFilters({ ...draft }); }}
+            placeholder={t('purchases.searchPlaceholder')}
+            className={cn(filterControlClass, 'w-full')}
+          />
+        </FilterField>
+        <FilterField label={t('purchases.filters.supplier')} htmlFor="purchase-supplier">
+          <select
+            id="purchase-supplier"
+            value={draft.supplierId}
+            onChange={(e) => setDraft({ ...draft, supplierId: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('purchases.filters.allSuppliers')}</option>
+            {supplierOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </select>
+        </FilterField>
+        <FilterField label={t('common.status')} htmlFor="purchase-status">
+          <select
+            id="purchase-status"
+            value={draft.status}
+            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('purchases.filters.allStatuses')}</option>
+            {['Draft', 'Received', 'Cancelled'].map((status) => (
+              <option key={status} value={status}>{t(`purchases.statuses.${status}`)}</option>
+            ))}
+          </select>
+        </FilterField>
+        <FilterField label={t('common.fromDate')} htmlFor="purchase-from">
+          <input
+            id="purchase-from"
+            type="date"
+            value={draft.from}
+            onChange={(e) => setDraft({ ...draft, from: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          />
+        </FilterField>
+        <FilterField label={t('common.toDate')} htmlFor="purchase-to">
+          <input
+            id="purchase-to"
+            type="date"
+            value={draft.to}
+            onChange={(e) => setDraft({ ...draft, to: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          />
+        </FilterField>
+      </FilterBar>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('purchases.number')}</TableHead>
+                <TableHead>{t('purchases.supplier')}</TableHead>
+                <TableHead>{t('common.date')}</TableHead>
+                <TableHead className="text-end">{t('purchases.total')}</TableHead>
+                <TableHead className="text-end">{t('purchases.paid')}</TableHead>
+                <TableHead className="text-end">{t('purchases.balance')}</TableHead>
+                <TableHead>{t('common.status')}</TableHead>
+                <TableHead>{t('common.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow><TableCell colSpan={8} className="p-4">{t('common.loading')}</TableCell></TableRow>
+              ) : pagination.total === 0 ? (
+                <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noFilterResults')}</TableCell></TableRow>
+              ) : pagination.paged.map((p) => (
+                <TableRow key={p.purchaseID}>
+                  <TableCell className="font-mono">{p.purchaseNumber}</TableCell>
+                  <TableCell>{p.supplierName}</TableCell>
+                  <TableCell className="tabular-nums">{date(p.purchaseDate)}</TableCell>
+                  <TableCell className="text-end tabular-nums">{money(p.totalAmount)}</TableCell>
+                  <TableCell className="text-end tabular-nums">{money(p.amountPaid)}</TableCell>
+                  <TableCell className="text-end font-medium tabular-nums">{money(p.balance)}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={STATUS_COLORS[p.status] ?? ''}>
+                      {t(`purchases.statuses.${p.status}`, p.status)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {p.status === 'Draft' && (
+                        <>
+                          <Button size="sm" variant="ghost" onClick={() => void openEdit(p)}>
+                            {t('common.edit')}
+                          </Button>
+                          <Button size="sm" onClick={() => void runAction(() => purchasesService.receive(p.purchaseID))}>
+                            {t('purchases.receive')}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => void runAction(() => purchasesService.delete(p.purchaseID))}>
+                            {t('common.delete')}
+                          </Button>
+                        </>
+                      )}
+                      {p.status === 'Received' && p.balance > 0 && (
+                        <Button size="sm" onClick={() => void openPayments(p)}>
+                          {t('purchases.pay')}
+                        </Button>
+                      )}
+                      {p.status !== 'Cancelled' && (
+                        <Button size="sm" variant="outline" onClick={() => void runAction(() => purchasesService.cancel(p.purchaseID))}>
+                          {t('common.cancel')}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        total={pagination.total}
+        pageSize={pagination.pageSize}
+        onPageChange={pagination.setPage}
+        onPageSizeChange={pagination.setPageSize}
+      />
 
       {/* Create / edit purchase dialog */}
       <EntityFormDialog
@@ -341,7 +464,7 @@ export default function Purchases() {
             <select
               value={lineMaterial}
               onChange={(e) => setLineMaterial(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             >
               <option value="">{t('purchases.material')}</option>
               {materials.map((m) => (
@@ -355,7 +478,7 @@ export default function Purchases() {
               placeholder={t('purchases.qty')}
               value={lineQty}
               onChange={(e) => setLineQty(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             />
             <input
               type="number"
@@ -364,31 +487,31 @@ export default function Purchases() {
               placeholder={t('purchases.unitCost')}
               value={lineCost}
               onChange={(e) => setLineCost(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             />
             <Button type="button" variant="outline" onClick={addLine}>{t('common.add')}</Button>
           </div>
           {lines.length > 0 && (
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b">
-                  <th className="p-1 text-start">{t('purchases.material')}</th>
-                  <th className="p-1 text-start">{t('purchases.qty')}</th>
-                  <th className="p-1 text-start">{t('purchases.unitCost')}</th>
-                  <th className="p-1 text-start">{t('purchases.lineTotal')}</th>
-                  <th className="p-1" />
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('purchases.material')}</TableHead>
+                  <TableHead>{t('purchases.qty')}</TableHead>
+                  <TableHead>{t('purchases.unitCost')}</TableHead>
+                  <TableHead>{t('purchases.lineTotal')}</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {lines.map((l) => {
                   const material = materials.find((m) => m.materialID === l.materialID);
                   return (
-                    <tr key={l.materialID} className="border-b last:border-0">
-                      <td className="p-1">{material?.materialName ?? l.materialID}</td>
-                      <td className="p-1">{l.qty}</td>
-                      <td className="p-1">{l.unitCost}</td>
-                      <td className="p-1">{(l.qty * l.unitCost).toFixed(2)}</td>
-                      <td className="p-1 text-end">
+                    <TableRow key={l.materialID}>
+                      <TableCell>{material?.materialName ?? l.materialID}</TableCell>
+                      <TableCell className="tabular-nums">{l.qty}</TableCell>
+                      <TableCell className="tabular-nums">{money(l.unitCost)}</TableCell>
+                      <TableCell className="tabular-nums">{money(l.qty * l.unitCost)}</TableCell>
+                      <TableCell className="text-end">
                         <Button
                           type="button"
                           size="sm"
@@ -397,14 +520,14 @@ export default function Purchases() {
                         >
                           {t('common.delete')}
                         </Button>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
-          <p className="text-sm">{t('purchases.subtotal')}: <strong>{linesTotal.toFixed(2)}</strong></p>
+          <p className="text-sm">{t('purchases.subtotal')}: <strong className="tabular-nums">{money(linesTotal)}</strong></p>
         </div>
       </EntityFormDialog>
 
@@ -422,7 +545,7 @@ export default function Purchases() {
       >
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            {t('purchases.balance')}: <strong>{payingPurchase?.balance ?? 0}</strong>
+            {t('purchases.balance')}: <strong className="tabular-nums">{money(payingPurchase?.balance ?? 0)}</strong>
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input
@@ -432,12 +555,12 @@ export default function Purchases() {
               placeholder={t('common.amount')}
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             />
             <select
               value={payMethod}
               onChange={(e) => setPayMethod(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             >
               {METHOD_OPTIONS.map((m) => (
                 <option key={m} value={m}>{t(`purchases.methods.${m}`)}</option>
@@ -446,58 +569,58 @@ export default function Purchases() {
             <select
               value={payAccount}
               onChange={(e) => setPayAccount(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             >
               <option value="">{t('cash.account')}</option>
               {accounts.map((a) => (
-                <option key={a.cashAccountID} value={a.cashAccountID}>{a.name} ({a.type})</option>
+                <option key={a.cashAccountID} value={a.cashAccountID}>{accountLabel(a)}</option>
               ))}
             </select>
             <input
               type="date"
               value={payDate}
               onChange={(e) => setPayDate(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={filterControlClass}
             />
             <input
               type="text"
               placeholder={t('common.reference')}
               value={payReference}
               onChange={(e) => setPayReference(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm sm:col-span-2"
+              className={cn(filterControlClass, 'sm:col-span-2')}
             />
           </div>
           <div className="rounded-md border">
-            <table className="w-full text-xs">
-              <thead className="border-b bg-muted/50">
-                <tr>
-                  <th className="p-2 text-start">{t('common.date')}</th>
-                  <th className="p-2 text-start">{t('common.amount')}</th>
-                  <th className="p-2 text-start">{t('cash.account')}</th>
-                  <th className="p-2 text-start">{t('common.reference')}</th>
-                  <th className="p-2 text-start">{t('common.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t('common.date')}</TableHead>
+                  <TableHead>{t('common.amount')}</TableHead>
+                  <TableHead>{t('cash.account')}</TableHead>
+                  <TableHead>{t('common.reference')}</TableHead>
+                  <TableHead>{t('common.actions')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {paymentsLoading ? (
-                  <tr><td className="p-2" colSpan={5}>{t('common.loading')}</td></tr>
+                  <TableRow><TableCell colSpan={5} className="p-2">{t('common.loading')}</TableCell></TableRow>
                 ) : payments.length === 0 ? (
-                  <tr><td className="p-2 text-muted-foreground" colSpan={5}>{t('common.noData')}</td></tr>
+                  <TableRow><TableCell colSpan={5} className="p-2 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
                 ) : payments.map((p) => (
-                  <tr key={p.purchasePaymentID} className="border-b last:border-0">
-                    <td className="p-2">{p.paymentDate}</td>
-                    <td className="p-2">{p.amount}</td>
-                    <td className="p-2">{p.cashAccountName}</td>
-                    <td className="p-2">{p.reference || '-'}</td>
-                    <td className="p-2">
+                  <TableRow key={p.purchasePaymentID}>
+                    <TableCell className="tabular-nums">{date(p.paymentDate)}</TableCell>
+                    <TableCell className="tabular-nums">{money(p.amount)}</TableCell>
+                    <TableCell>{p.cashAccountName}</TableCell>
+                    <TableCell>{p.reference || '—'}</TableCell>
+                    <TableCell>
                       <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDeletePaymentTarget(p)}>
                         {t('common.delete')}
                       </Button>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       </EntityFormDialog>

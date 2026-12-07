@@ -69,7 +69,14 @@
   * {
     @apply border-border;
   }
+  html {
+    font-family: theme('fontFamily.sans');
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+  }
+  /* Financial values stay aligned and readable in both directions. */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }

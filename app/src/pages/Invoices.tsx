@@ -10,8 +10,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/useFormat';
 import { Plus, Search, Eye } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -34,7 +33,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function Invoices() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -140,24 +139,24 @@ export default function Invoices() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('invoices.title')}</h1>
         <Button onClick={() => { setFormError(null); setDialogOpen(true); }}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="me-2 h-4 w-4" />
           {t('invoices.newInvoice')}
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
-            <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+          <div className="flex items-center gap-4">
+            <div className="relative max-w-sm flex-1">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('common.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
           </div>
@@ -174,14 +173,14 @@ export default function Invoices() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.invoiceNumber')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.clinic')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.date')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.total')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.paid')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.balance')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.status')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                  <TableHead>{t('invoices.invoiceNumber')}</TableHead>
+                  <TableHead>{t('invoices.clinic')}</TableHead>
+                  <TableHead>{t('invoices.date')}</TableHead>
+                  <TableHead className="text-end">{t('invoices.total')}</TableHead>
+                  <TableHead className="text-end">{t('invoices.paid')}</TableHead>
+                  <TableHead className="text-end">{t('invoices.balance')}</TableHead>
+                  <TableHead>{t('invoices.status')}</TableHead>
+                  <TableHead>{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -189,15 +188,15 @@ export default function Invoices() {
                   <TableRow key={inv.id}>
                     <TableCell className="font-medium">{inv.invoiceNumber}</TableCell>
                     <TableCell>{inv.clinicName}</TableCell>
-                    <TableCell>{inv.date}</TableCell>
-                    <TableCell>${inv.total.toLocaleString()}</TableCell>
-                    <TableCell className="text-green-600">${inv.paid.toLocaleString()}</TableCell>
-                    <TableCell className={inv.balance > 0 ? 'text-red-600' : ''}>${inv.balance.toLocaleString()}</TableCell>
+                    <TableCell className="tabular-nums">{date(inv.date)}</TableCell>
+                    <TableCell className="text-end tabular-nums">{money(inv.total)}</TableCell>
+                    <TableCell className="text-end tabular-nums text-green-600">{money(inv.paid)}</TableCell>
+                    <TableCell className={`text-end tabular-nums ${inv.balance > 0 ? 'text-red-600' : ''}`}>{money(inv.balance)}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={STATUS_COLORS[inv.status]}>{t(`invoices.statuses.${inv.status}`)}</Badge>
                     </TableCell>
                     <TableCell>
-                      <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                      <div className="flex items-center gap-1">
                         <Dialog>
                           <DialogTrigger asChild>
                             <Button variant="ghost" size="icon" onClick={() => openDetails(inv)}>
@@ -256,7 +255,7 @@ export default function Invoices() {
 
 function InvoiceDetails({ invoice }: { invoice: Invoice }) {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, date } = useFormat();
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
@@ -266,11 +265,11 @@ function InvoiceDetails({ invoice }: { invoice: Invoice }) {
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('invoices.date')}</label>
-          <p className="font-medium">{invoice.date}</p>
+          <p className="font-medium tabular-nums">{date(invoice.date)}</p>
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('invoices.dueDate')}</label>
-          <p className="font-medium">{invoice.dueDate}</p>
+          <p className="font-medium tabular-nums">{date(invoice.dueDate)}</p>
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('invoices.status')}</label>
@@ -280,36 +279,36 @@ function InvoiceDetails({ invoice }: { invoice: Invoice }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className={isRTL ? 'text-right' : ''}>{t('common.description')}</TableHead>
-            <TableHead className={isRTL ? 'text-right' : ''}>{t('invoices.total')}</TableHead>
+            <TableHead>{t('common.description')}</TableHead>
+            <TableHead className="text-end">{t('invoices.total')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {invoice.items.map((item) => (
             <TableRow key={item.id}>
               <TableCell>{item.description}</TableCell>
-              <TableCell>${item.total.toLocaleString()}</TableCell>
+              <TableCell className="text-end tabular-nums">{money(item.total)}</TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
-      <div className={cn('flex justify-end', isRTL && 'flex-row-reverse')}>
-        <div className="space-y-1 text-right">
-          <div className={cn('flex justify-between gap-8', isRTL && 'flex-row-reverse')}>
+      <div className="flex justify-end">
+        <div className="space-y-1 text-end">
+          <div className="flex justify-between gap-8">
             <span className="text-muted-foreground">{t('invoices.subtotal')}</span>
-            <span>${invoice.subtotal.toLocaleString()}</span>
+            <span className="tabular-nums">{money(invoice.subtotal)}</span>
           </div>
-          <div className={cn('flex justify-between gap-8', isRTL && 'flex-row-reverse')}>
+          <div className="flex justify-between gap-8">
             <span className="text-muted-foreground">{t('invoices.tax')}</span>
-            <span>${invoice.tax.toLocaleString()}</span>
+            <span className="tabular-nums">{money(invoice.tax)}</span>
           </div>
-          <div className={cn('flex justify-between gap-8', isRTL && 'flex-row-reverse')}>
+          <div className="flex justify-between gap-8">
             <span className="text-muted-foreground">{t('invoices.discount')}</span>
-            <span className="text-red-500">-${invoice.discount.toLocaleString()}</span>
+            <span className="tabular-nums text-red-500">{money(-invoice.discount)}</span>
           </div>
-          <div className={cn('flex justify-between gap-8 font-bold text-lg', isRTL && 'flex-row-reverse')}>
+          <div className="flex justify-between gap-8 text-lg font-bold">
             <span>{t('invoices.total')}</span>
-            <span>${invoice.total.toLocaleString()}</span>
+            <span className="tabular-nums">{money(invoice.total)}</span>
           </div>
         </div>
       </div>

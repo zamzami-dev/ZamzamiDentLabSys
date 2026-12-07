@@ -16,14 +16,14 @@
     "inventory": "المخزون",
     "invoices": "الفواتير",
     "payments": "المدفوعات",
-    "expenses": "المصاريف",
+    "expenses": "المصروفات",
     "salaries": "الرواتب",
-    "vouchers": "السندات",
+    "vouchers": "سندات القبض والصرف",
     "purchases": "المشتريات",
     "custody": "العهد",
     "balances": "الأرصدة",
     "cash": "الصندوق",
-    "technicians": "الفنيين",
+    "technicians": "الفنيون",
     "workStages": "مراحل العمل",
     "pricing": "تسعير الفنيين",
     "users": "المستخدمون",
@@ -39,7 +39,11 @@
       "inventory": "المنتجات والمخزون",
       "finance": "المالية",
       "administration": "الإدارة"
-    }
+    },
+    "version": "الإصدار 1.0",
+    "quickSearch": "بحث سريع",
+    "quickSearchHint": "انتقل إلى صفحة أو ابحث عن إجراء",
+    "quickSearchEmpty": "لا توجد نتائج"
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -69,6 +73,20 @@
       "casesByStatus": "الحالات حسب الحالة",
       "topClinics": "أفضل العيادات",
       "recentActivity": "النشاط الأخير"
+    },
+    "activity": {
+      "case": "الحالة {{number}} — {{status}}",
+      "invoiceOverdue": "الفاتورة {{number}} متأخرة",
+      "stock": "تنبيه {{type}} للمادة {{material}}"
+    },
+    "chartLabels": {
+      "cases": "الحالات",
+      "revenue": "الإيرادات"
+    },
+    "alertTypes": {
+      "LowStock": "نقص المخزون",
+      "OutOfStock": "نفاد المخزون",
+      "Overstock": "مخزون زائد"
     }
   },
   "requests": {
@@ -306,7 +324,8 @@
     "statementTitle": "كشف حساب المورد",
     "totalPurchases": "إجمالي المشتريات",
     "totalPaid": "إجمالي المدفوع",
-    "purchases": "المشتريات"
+    "purchases": "المشتريات",
+    "searchPlaceholder": "بحث بالاسم أو جهة الاتصال..."
   },
   "materials": {
     "title": "المواد",
@@ -471,7 +490,7 @@
     "categoryCustodyReturn": "عهدة مرتجعة"
   },
   "technicians": {
-    "title": "الفنيين",
+    "title": "الفنيون",
     "newTechnician": "فني جديد",
     "editTechnician": "تعديل الفني",
     "name": "الاسم",
@@ -487,6 +506,8 @@
     "newStage": "مرحلة جديدة",
     "editStage": "تعديل المرحلة",
     "stageName": "اسم المرحلة",
+    "estimatedDuration": "المدة التقديرية: {{count}} دقيقة",
+    "qcDescription": "افحص وتحقق من الجودة",
     "description": "الوصف",
     "order": "الترتيب",
     "color": "اللون"
@@ -677,7 +698,8 @@
     "passwordsMismatch": "كلمات المرور الجديدة غير متطابقة.",
     "currentDirection": "الاتجاه الحالي: {{direction}}",
     "rtl": "من اليمين إلى اليسار",
-    "ltr": "من اليسار إلى اليمين"
+    "ltr": "من اليسار إلى اليمين",
+    "currencyHint": "تُستخدم هذه العملة في عرض جميع المبالغ داخل النظام."
   },
   "vouchers": {
     "title": "السندات",
@@ -694,7 +716,13 @@
     "editVoucher": "تعديل السند",
     "statusDraft": "مسودة",
     "statusPosted": "مرحّل",
-    "statusCancelled": "ملغي"
+    "statusCancelled": "ملغي",
+    "statuses": {
+      "Draft": "مسودة",
+      "Posted": "مرحّل",
+      "Cancelled": "ملغى"
+    },
+    "searchPlaceholder": "بحث بالرقم أو الطرف..."
   },
   "expenses": {
     "title": "المصروفات",
@@ -716,7 +744,19 @@
       "Travel": "نقل",
       "Equipment": "معدات",
       "Other": "أخرى"
-    }
+    },
+    "statuses": {
+      "Pending": "معلّق",
+      "Approved": "معتمد",
+      "Rejected": "مرفوض",
+      "Paid": "مدفوع",
+      "Cancelled": "ملغى"
+    },
+    "filters": {
+      "category": "التصنيف",
+      "allCategories": "كل التصنيفات"
+    },
+    "searchPlaceholder": "بحث بالمرجع أو الرقم..."
   },
   "salaries": {
     "title": "الرواتب",
@@ -743,7 +783,26 @@
       "deduction": "خصم",
       "bonus": "مكافأة",
       "overtime": "عمل إضافي"
-    }
+    },
+    "statuses": {
+      "Pending": "معلّق",
+      "Paid": "مدفوع",
+      "Settled": "مسوّى",
+      "Cancelled": "ملغى"
+    },
+    "paymentTypes": {
+      "BaseSalary": "راتب أساسي",
+      "Allowance": "بدل",
+      "Deduction": "خصم",
+      "Bonus": "مكافأة",
+      "Overtime": "عمل إضافي"
+    },
+    "filters": {
+      "allYears": "كل السنوات",
+      "allMonths": "كل الأشهر",
+      "allStatuses": "كل الحالات"
+    },
+    "searchPlaceholder": "بحث باسم الموظف أو الرقم..."
   },
   "purchases": {
     "title": "المشتريات",
@@ -780,7 +839,18 @@
     },
     "editPurchase": "تعديل الشراء",
     "deletePayment": "حذف الدفعة",
-    "deletePaymentConfirm": "حذف دفعة بمبلغ {{amount}}؟"
+    "deletePaymentConfirm": "حذف دفعة بمبلغ {{amount}}؟",
+    "statuses": {
+      "Draft": "مسودة",
+      "Received": "مستلمة",
+      "Cancelled": "ملغاة"
+    },
+    "filters": {
+      "supplier": "المورد",
+      "allSuppliers": "كل الموردين",
+      "allStatuses": "كل الحالات"
+    },
+    "searchPlaceholder": "بحث برقم الشراء أو المورد..."
   },
   "custody": {
     "title": "العهد",
@@ -804,7 +874,12 @@
       "PartiallySettled": "مسوّاة جزئيًا",
       "Closed": "مغلقة",
       "Cancelled": "ملغاة"
-    }
+    },
+    "filters": {
+      "employee": "الموظف",
+      "allEmployees": "كل الموظفين"
+    },
+    "searchPlaceholder": "بحث بالرقم أو الموظف..."
   },
   "balances": {
     "title": "الأرصدة",
@@ -917,12 +992,23 @@
     "language": "اللغة",
     "arabic": "العربية",
     "english": "الإنجليزية",
+    "switchLanguage": "التبديل إلى الإنجليزية",
+    "menu": "القائمة",
+    "rowsPerPage": "صفوف لكل صفحة",
     "darkMode": "الوضع الداكن",
     "lightMode": "الوضع الفاتح",
     "accessDenied": "تم رفض الوصول",
     "markAllRead": "تعليم الكل كمقروء",
     "accessDeniedHint": "ليس لديك صلاحية لعرض هذه الصفحة.",
-    "total": "الإجمالي"
+    "total": "الإجمالي",
+    "currency": "العملة",
+    "fromDate": "من تاريخ",
+    "toDate": "إلى تاريخ",
+    "applyFilters": "تطبيق التصفية",
+    "resetFilters": "مسح التصفية",
+    "pageInfo": "صفحة {{page}} من {{total}}",
+    "totalRecords": "الإجمالي: {{count}}",
+    "noFilterResults": "لا توجد نتائج مطابقة للتصفية."
   },
   "validation": {
     "required": "حقل {{field}} مطلوب.",

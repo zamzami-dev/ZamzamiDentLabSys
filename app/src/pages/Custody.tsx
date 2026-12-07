@@ -1,10 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
+import { Pagination, usePagination } from '@/components/common/Pagination';
 import { custodyService, cashService, expensesService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
+import { useFormat } from '@/hooks/useFormat';
+import { cn } from '@/lib/utils';
 import type {
   CashAccountDto,
   CustodyDto,
@@ -14,8 +28,24 @@ import type {
 
 const STATUSES = ['Open', 'PartiallySettled', 'Closed', 'Cancelled'] as const;
 
+const STATUS_COLORS: Record<string, string> = {
+  Open: 'bg-sky-100 text-sky-700 border-sky-200',
+  PartiallySettled: 'bg-amber-100 text-amber-700 border-amber-200',
+  Closed: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Cancelled: 'bg-slate-100 text-slate-700 border-slate-200',
+};
+
+interface CustodyFilters {
+  status: string;
+  employeeId: string;
+  search: string;
+}
+
+const EMPTY_FILTERS: CustodyFilters = { status: '', employeeId: '', search: '' };
+
 export default function Custody() {
   const { t } = useTranslation();
+  const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -26,8 +56,9 @@ export default function Custody() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState('');
-  const [search, setSearch] = useState('');
+
+  const [draft, setDraft] = useState<CustodyFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<CustodyFilters>(EMPTY_FILTERS);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +81,12 @@ export default function Custody() {
     setError(null);
     try {
       const [list, emps, accs, cats] = await Promise.all([
-        custodyService.list(labId, { status: statusFilter || undefined, pageSize: 100 }),
+        custodyService.list(labId, {
+          status: filters.status || undefined,
+          employeeId: filters.employeeId ? Number(filters.employeeId) : undefined,
+          search: filters.search || undefined,
+          pageSize: 200,
+        }),
         custodyService.employees(labId),
         cashService.accounts(labId, true),
         expensesService.categories(labId),
@@ -69,25 +105,20 @@ export default function Custody() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labId, statusFilter]);
+  }, [labId, filters]);
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    if (!term) return items;
-    return items.filter((c) =>
-      c.custodyNumber.toLowerCase().includes(term) ||
-      (c.employeeName ?? '').toLowerCase().includes(term) ||
-      (c.purpose ?? '').toLowerCase().includes(term),
-    );
-  }, [items, search]);
+  const pagination = usePagination(items, 25);
 
   const employeeOptions = useMemo(
     () => employees.map((e) => ({ value: String(e.employeeID), label: e.employeeName })),
     [employees],
   );
   const accountOptions = useMemo(
-    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${a.type})` })),
-    [accounts],
+    () => accounts.map((a) => ({
+      value: String(a.cashAccountID),
+      label: `${a.name} (${t(`cash.accountTypes.${a.type.toLowerCase()}`, a.type)})`,
+    })),
+    [accounts, t],
   );
 
   const fields: FieldDef[] = [
@@ -188,78 +219,123 @@ export default function Custody() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('custody.title')}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('common.search')}
-            className="h-9 w-44 rounded-md border border-input bg-transparent px-3 text-sm"
-          />
+        <Button onClick={() => setDialogOpen(true)}>{t('custody.newCustody')}</Button>
+      </div>
+
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      {actionError && <p className="text-sm text-destructive">{actionError}</p>}
+
+      <FilterBar
+        actions={
+          <>
+            <Button variant="outline" onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); }}>
+              {t('common.resetFilters')}
+            </Button>
+            <Button onClick={() => setFilters({ ...draft })}>{t('common.applyFilters')}</Button>
+          </>
+        }
+      >
+        <FilterField label={t('common.status')} htmlFor="custody-status">
           <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
+            id="custody-status"
+            value={draft.status}
+            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
           >
             <option value="">{t('common.status')}: {t('common.all')}</option>
             {STATUSES.map((status) => (
               <option key={status} value={status}>{t(`custody.statuses.${status}`)}</option>
             ))}
           </select>
-          <Button onClick={() => setDialogOpen(true)}>{t('common.add')}</Button>
-        </div>
-      </div>
-
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {actionError && <p className="text-sm text-destructive">{actionError}</p>}
-
-      <div className="rounded-lg border bg-card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="p-3 text-start">{t('custody.number')}</th>
-              <th className="p-3 text-start">{t('custody.employee')}</th>
-              <th className="p-3 text-start">{t('common.date')}</th>
-              <th className="p-3 text-start">{t('common.amount')}</th>
-              <th className="p-3 text-start">{t('custody.spent')}</th>
-              <th className="p-3 text-start">{t('custody.returned')}</th>
-              <th className="p-3 text-start">{t('custody.remaining')}</th>
-              <th className="p-3 text-start">{t('common.status')}</th>
-              <th className="p-3 text-start">{t('common.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td className="p-4" colSpan={9}>{t('common.loading')}</td></tr>
-            ) : filtered.length === 0 ? (
-              <tr><td className="p-4 text-muted-foreground" colSpan={9}>{t('common.noData')}</td></tr>
-            ) : filtered.map((c) => (
-              <tr key={c.custodyID} className="border-b last:border-0">
-                <td className="p-3 font-mono">{c.custodyNumber}</td>
-                <td className="p-3">{c.employeeName || '-'}</td>
-                <td className="p-3">{c.custodyDate}</td>
-                <td className="p-3">{c.amount}</td>
-                <td className="p-3">{c.totalSpent}</td>
-                <td className="p-3">{c.totalReturned}</td>
-                <td className="p-3">{c.remaining}</td>
-                <td className="p-3">{t(`custody.statuses.${c.status}`)}</td>
-                <td className="p-3">
-                  <div className="flex flex-wrap gap-2">
-                    {(c.status === 'Open' || c.status === 'PartiallySettled') && (
-                      <Button size="sm" onClick={() => openSettle(c)}>{t('custody.settle')}</Button>
-                    )}
-                    {c.status === 'Open' && c.totalSpent === 0 && c.totalReturned === 0 && (
-                      <Button size="sm" variant="outline" onClick={() => void cancelCustody(c)}>
-                        {t('common.cancel')}
-                      </Button>
-                    )}
-                  </div>
-                </td>
-              </tr>
+        </FilterField>
+        <FilterField label={t('custody.filters.employee')} htmlFor="custody-employee">
+          <select
+            id="custody-employee"
+            value={draft.employeeId}
+            onChange={(e) => setDraft({ ...draft, employeeId: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('custody.filters.allEmployees')}</option>
+            {employeeOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </select>
+        </FilterField>
+        <FilterField label={t('common.search')} htmlFor="custody-search">
+          <input
+            id="custody-search"
+            type="search"
+            value={draft.search}
+            onChange={(e) => setDraft({ ...draft, search: e.target.value })}
+            onKeyDown={(e) => { if (e.key === 'Enter') setFilters({ ...draft }); }}
+            placeholder={t('custody.searchPlaceholder')}
+            className={cn(filterControlClass, 'w-full')}
+          />
+        </FilterField>
+      </FilterBar>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('custody.number')}</TableHead>
+                <TableHead>{t('custody.employee')}</TableHead>
+                <TableHead>{t('common.date')}</TableHead>
+                <TableHead className="text-end">{t('common.amount')}</TableHead>
+                <TableHead className="text-end">{t('custody.spent')}</TableHead>
+                <TableHead className="text-end">{t('custody.returned')}</TableHead>
+                <TableHead className="text-end">{t('custody.remaining')}</TableHead>
+                <TableHead>{t('common.status')}</TableHead>
+                <TableHead>{t('common.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow><TableCell colSpan={9} className="p-4">{t('common.loading')}</TableCell></TableRow>
+              ) : pagination.total === 0 ? (
+                <TableRow><TableCell colSpan={9} className="p-4 text-muted-foreground">{t('common.noFilterResults')}</TableCell></TableRow>
+              ) : pagination.paged.map((c) => (
+                <TableRow key={c.custodyID}>
+                  <TableCell className="font-mono">{c.custodyNumber}</TableCell>
+                  <TableCell>{c.employeeName || '—'}</TableCell>
+                  <TableCell className="tabular-nums">{date(c.custodyDate)}</TableCell>
+                  <TableCell className="text-end tabular-nums">{money(c.amount)}</TableCell>
+                  <TableCell className="text-end tabular-nums">{money(c.totalSpent)}</TableCell>
+                  <TableCell className="text-end tabular-nums">{money(c.totalReturned)}</TableCell>
+                  <TableCell className="text-end font-medium tabular-nums">{money(c.remaining)}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={STATUS_COLORS[c.status] ?? ''}>
+                      {t(`custody.statuses.${c.status}`, c.status)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {(c.status === 'Open' || c.status === 'PartiallySettled') && (
+                        <Button size="sm" onClick={() => openSettle(c)}>{t('custody.settle')}</Button>
+                      )}
+                      {c.status === 'Open' && c.totalSpent === 0 && c.totalReturned === 0 && (
+                        <Button size="sm" variant="outline" onClick={() => void cancelCustody(c)}>
+                          {t('common.cancel')}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        total={pagination.total}
+        pageSize={pagination.pageSize}
+        onPageChange={pagination.setPage}
+        onPageSizeChange={pagination.setPageSize}
+      />
 
       <EntityFormDialog
         open={dialogOpen}
@@ -285,7 +361,7 @@ export default function Custody() {
       >
         <div className="space-y-3">
           <p className="text-sm text-muted-foreground">
-            {t('custody.remaining')}: <strong>{settling?.remaining ?? 0}</strong>
+            {t('custody.remaining')}: <strong className="tabular-nums">{money(settling?.remaining ?? 0)}</strong>
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <input
@@ -295,7 +371,7 @@ export default function Custody() {
               placeholder={t('custody.amountSpent')}
               value={spent}
               onChange={(e) => setSpent(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={cn(filterControlClass, 'w-full')}
             />
             <input
               type="number"
@@ -304,12 +380,12 @@ export default function Custody() {
               placeholder={t('custody.amountReturned')}
               value={returned}
               onChange={(e) => setReturned(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={cn(filterControlClass, 'w-full')}
             />
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={cn(filterControlClass, 'w-full')}
             >
               <option value="">{t('custody.expenseCategory')}</option>
               {categories.map((cat) => (
@@ -319,50 +395,52 @@ export default function Custody() {
             <select
               value={returnAccount}
               onChange={(e) => setReturnAccount(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={cn(filterControlClass, 'w-full')}
             >
               <option value="">{t('cash.account')}</option>
               {accounts.map((a) => (
-                <option key={a.cashAccountID} value={a.cashAccountID}>{a.name} ({a.type})</option>
+                <option key={a.cashAccountID} value={a.cashAccountID}>
+                  {a.name} ({t(`cash.accountTypes.${a.type.toLowerCase()}`, a.type)})
+                </option>
               ))}
             </select>
             <input
               type="date"
               value={settleDate}
               onChange={(e) => setSettleDate(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={cn(filterControlClass, 'w-full')}
             />
             <input
               type="text"
               placeholder={t('common.notes')}
               value={settleNotes}
               onChange={(e) => setSettleNotes(e.target.value)}
-              className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+              className={cn(filterControlClass, 'w-full')}
             />
           </div>
 
           {settling && settling.settlements.length > 0 && (
             <div className="rounded-md border">
-              <table className="w-full text-xs">
-                <thead className="border-b bg-muted/50">
-                  <tr>
-                    <th className="p-2 text-start">{t('common.date')}</th>
-                    <th className="p-2 text-start">{t('custody.spent')}</th>
-                    <th className="p-2 text-start">{t('custody.returned')}</th>
-                    <th className="p-2 text-start">{t('custody.expenseCategory')}</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('common.date')}</TableHead>
+                    <TableHead>{t('custody.spent')}</TableHead>
+                    <TableHead>{t('custody.returned')}</TableHead>
+                    <TableHead>{t('custody.expenseCategory')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {settling.settlements.map((s) => (
-                    <tr key={s.settlementID} className="border-b last:border-0">
-                      <td className="p-2">{s.settlementDate}</td>
-                      <td className="p-2">{s.amountSpent}</td>
-                      <td className="p-2">{s.amountReturned}</td>
-                      <td className="p-2">{s.expenseCategoryName || '-'}</td>
-                    </tr>
+                    <TableRow key={s.settlementID}>
+                      <TableCell className="tabular-nums">{date(s.settlementDate)}</TableCell>
+                      <TableCell className="tabular-nums">{money(s.amountSpent)}</TableCell>
+                      <TableCell className="tabular-nums">{money(s.amountReturned)}</TableCell>
+                      <TableCell>{s.expenseCategoryName || '—'}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
         </div>

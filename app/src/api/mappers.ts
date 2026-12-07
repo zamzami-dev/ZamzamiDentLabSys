@@ -421,7 +421,9 @@ export function mapDashboardStats(dto: DashboardReportDto) {
 
 export function mapStatusBreakdown(dto: DashboardReportDto): StatusBreakdown[] {
   return dto.statusBreakdown.map((item) => ({
-    status: item.status,
+    // Normalise to the camelCase key so the chart legend can reuse the same
+    // translations as the case tables (`cases.statuses.*`).
+    status: mapCaseStatus(item.status),
     count: item.count,
     color: STATUS_COLORS[mapCaseStatus(item.status)] ?? '#94a3b8',
   }));
@@ -435,6 +437,7 @@ export function mapMonthlyRevenue(report: RevenueReportDto[]): MonthlyData[] {
     const monthIndex = Number(month) - 1;
     return {
       month: MONTH_LABELS[monthIndex] ?? item.period,
+      monthIndex: monthIndex >= 0 && monthIndex < 12 ? monthIndex : undefined,
       cases: item.caseCount,
       revenue: item.revenue,
     };
@@ -443,7 +446,8 @@ export function mapMonthlyRevenue(report: RevenueReportDto[]): MonthlyData[] {
 
 export interface ActivityItem {
   id: string;
-  action: string;
+  actionKey: string;
+  actionParams: Record<string, string | number>;
   user: string;
   time: string;
   type: 'case' | 'invoice' | 'payment' | 'inventory' | 'clinic';
@@ -453,7 +457,12 @@ export interface ActivityItem {
 export function mapRecentActivity(dto: DashboardReportDto): ActivityItem[] {
   const items: ActivityItem[] = dto.recentCases.map((item) => ({
     id: `case-${item.caseID}`,
-    action: `Case ${item.caseNumber} is ${item.status}`,
+    actionKey: 'dashboard.activity.case',
+    actionParams: {
+      number: item.caseNumber,
+      status: item.status,
+      statusKey: mapCaseStatus(item.status),
+    },
     user: item.clinicName,
     time: formatDate(item.dueDate),
     type: 'case',
@@ -462,7 +471,8 @@ export function mapRecentActivity(dto: DashboardReportDto): ActivityItem[] {
   dto.overdueInvoices.forEach((invoice) => {
     items.push({
       id: `invoice-${invoice.invoiceID}`,
-      action: `Invoice ${invoice.invoiceNumber} is overdue`,
+      actionKey: 'dashboard.activity.invoiceOverdue',
+      actionParams: { number: invoice.invoiceNumber },
       user: invoice.clinicName,
       time: formatDate(invoice.dueDate),
       type: 'invoice',
@@ -472,7 +482,8 @@ export function mapRecentActivity(dto: DashboardReportDto): ActivityItem[] {
   dto.stockAlerts.forEach((alert) => {
     items.push({
       id: `stock-${alert.alertID}`,
-      action: `${alert.alertType} alert for ${alert.materialName}`,
+      actionKey: 'dashboard.activity.stock',
+      actionParams: { type: alert.alertType, material: alert.materialName },
       user: `${alert.currentQty} / ${alert.minLevel}`,
       time: formatDate(alert.createdAt),
       type: 'inventory',

@@ -9,8 +9,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/useFormat';
 import { AlertTriangle, ArrowLeftRight, Package, TrendingUp } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -49,8 +48,8 @@ const MOVEMENT_BADGE: Record<string, string> = {
 };
 
 export default function Inventory() {
-  const { t, i18n } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { t } = useTranslation();
+  const { money, number, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -165,15 +164,14 @@ export default function Inventory() {
     label: t(`inventory.movements.${v}`, v),
   }));
 
-  const formatDate = (value: string) =>
-    new Date(value).toLocaleDateString(i18n.language === 'ar' ? 'ar-EG' : 'en-US');
+  const formatDate = (value: string) => date(value);
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('inventory.title')}</h1>
         <Button variant="outline" onClick={() => { setFormError(null); setMovementOpen(true); }}>
-          <TrendingUp className="w-4 h-4 mr-2" />
+          <TrendingUp className="me-2 h-4 w-4" />
           {t('inventory.adjustStock')}
         </Button>
       </div>
@@ -195,12 +193,12 @@ export default function Inventory() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Card>
                   <CardContent className="p-4">
-                    <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
-                      <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                        <Package className="w-5 h-5 text-green-500" />
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-500/10">
+                        <Package className="h-5 w-5 text-green-500" />
                       </div>
-                      <div className={isRTL ? 'text-right' : ''}>
-                        <p className="text-2xl font-bold">{inStock.length}</p>
+                      <div>
+                        <p className="text-2xl font-bold tabular-nums">{number(inStock.length)}</p>
                         <p className="text-xs text-muted-foreground">{t('inventory.currentStock')}</p>
                       </div>
                     </div>
@@ -208,12 +206,12 @@ export default function Inventory() {
                 </Card>
                 <Card>
                   <CardContent className="p-4">
-                    <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
-                      <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-                        <AlertTriangle className="w-5 h-5 text-amber-500" />
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10">
+                        <AlertTriangle className="h-5 w-5 text-amber-500" />
                       </div>
-                      <div className={isRTL ? 'text-right' : ''}>
-                        <p className="text-2xl font-bold">{lowStock.length}</p>
+                      <div>
+                        <p className="text-2xl font-bold tabular-nums">{number(lowStock.length)}</p>
                         <p className="text-xs text-muted-foreground">{t('inventory.lowStock')}</p>
                       </div>
                     </div>
@@ -221,12 +219,12 @@ export default function Inventory() {
                 </Card>
                 <Card>
                   <CardContent className="p-4">
-                    <div className={cn('flex items-center gap-3', isRTL && 'flex-row-reverse')}>
-                      <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-                        <ArrowLeftRight className="w-5 h-5 text-blue-500" />
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10">
+                        <ArrowLeftRight className="h-5 w-5 text-blue-500" />
                       </div>
-                      <div className={isRTL ? 'text-right' : ''}>
-                        <p className="text-2xl font-bold">${totalStockValue.toLocaleString()}</p>
+                      <div>
+                        <p className="text-2xl font-bold tabular-nums">{money(totalStockValue)}</p>
                         <p className="text-xs text-muted-foreground">{t('inventory.stockValue')}</p>
                       </div>
                     </div>
@@ -242,13 +240,13 @@ export default function Inventory() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('common.material')}</TableHead>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.unit')}</TableHead>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('inventory.onHand')}</TableHead>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('inventory.minLevel')}</TableHead>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('common.unitCost')}</TableHead>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('inventory.stockValue')}</TableHead>
-                          <TableHead className={isRTL ? 'text-right' : ''}>{t('materials.status')}</TableHead>
+                          <TableHead>{t('common.material')}</TableHead>
+                          <TableHead>{t('materials.unit')}</TableHead>
+                          <TableHead className="text-end">{t('inventory.onHand')}</TableHead>
+                          <TableHead className="text-end">{t('inventory.minLevel')}</TableHead>
+                          <TableHead className="text-end">{t('common.unitCost')}</TableHead>
+                          <TableHead className="text-end">{t('inventory.stockValue')}</TableHead>
+                          <TableHead>{t('materials.status')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -256,10 +254,10 @@ export default function Inventory() {
                           <TableRow key={m.id}>
                             <TableCell className="font-medium">{m.name}</TableCell>
                             <TableCell>{m.unit || '—'}</TableCell>
-                            <TableCell>{m.stockQuantity}</TableCell>
-                            <TableCell>{m.minStock}</TableCell>
-                            <TableCell>${m.unitPrice}</TableCell>
-                            <TableCell>${(m.stockQuantity * m.unitPrice).toLocaleString()}</TableCell>
+                            <TableCell className="text-end tabular-nums">{number(m.stockQuantity)}</TableCell>
+                            <TableCell className="text-end tabular-nums">{number(m.minStock)}</TableCell>
+                            <TableCell className="text-end tabular-nums">{money(m.unitPrice)}</TableCell>
+                            <TableCell className="text-end tabular-nums">{money(m.stockQuantity * m.unitPrice)}</TableCell>
                             <TableCell>
                               <Badge variant="outline" className={
                                 m.status === 'out_of_stock'
@@ -330,9 +328,9 @@ export default function Inventory() {
                   />
                 </div>
               </div>
-              <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
-                <Button size="sm" onClick={applyFilters}>{t('common.apply')}</Button>
-                <Button size="sm" variant="outline" onClick={resetFilters}>{t('common.reset')}</Button>
+              <div className="flex items-center gap-2">
+                <Button size="sm" onClick={applyFilters}>{t('common.applyFilters')}</Button>
+                <Button size="sm" variant="outline" onClick={resetFilters}>{t('common.resetFilters')}</Button>
               </div>
             </CardContent>
           </Card>
@@ -349,29 +347,29 @@ export default function Inventory() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.date')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.material')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.movementType')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.quantity')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.unitCost')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('inventory.totalCost')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('inventory.source')}</TableHead>
-                      <TableHead className={isRTL ? 'text-right' : ''}>{t('common.reference')}</TableHead>
+                      <TableHead>{t('common.date')}</TableHead>
+                      <TableHead>{t('common.material')}</TableHead>
+                      <TableHead>{t('common.movementType')}</TableHead>
+                      <TableHead className="text-end">{t('common.quantity')}</TableHead>
+                      <TableHead className="text-end">{t('common.unitCost')}</TableHead>
+                      <TableHead className="text-end">{t('inventory.totalCost')}</TableHead>
+                      <TableHead>{t('inventory.source')}</TableHead>
+                      <TableHead>{t('common.reference')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {movementData!.items.map((m) => (
                       <TableRow key={m.movementID}>
-                        <TableCell>{formatDate(m.movementDate)}</TableCell>
+                        <TableCell className="tabular-nums">{formatDate(m.movementDate)}</TableCell>
                         <TableCell className="font-medium">{m.materialName}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className={MOVEMENT_BADGE[m.movementType] ?? ''}>
                             {t(`inventory.movements.${m.movementType}`, m.movementType)}
                           </Badge>
                         </TableCell>
-                        <TableCell>{m.qty}</TableCell>
-                        <TableCell>${m.unitCost}</TableCell>
-                        <TableCell>${m.totalCost.toLocaleString()}</TableCell>
+                        <TableCell className="text-end tabular-nums">{number(m.qty)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(m.unitCost)}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(m.totalCost)}</TableCell>
                         <TableCell>{t(`inventory.sourceTypes.${m.sourceType}`, m.sourceType)}</TableCell>
                         <TableCell>{m.reference || m.notes || '—'}</TableCell>
                       </TableRow>
@@ -383,15 +381,11 @@ export default function Inventory() {
           )}
 
           {movementData && movementData.totalPages > 1 && (
-            <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
-                {t('inventory.pageInfo', {
-                  page: movementData.page,
-                  total: movementData.totalPages,
-                  count: movementData.totalCount,
-                })}
+                {t('common.totalRecords', { count: movementData.totalCount })}
               </p>
-              <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+              <div className="flex items-center gap-2">
                 <Button
                   size="sm"
                   variant="outline"
@@ -400,6 +394,9 @@ export default function Inventory() {
                 >
                   {t('common.previous')}
                 </Button>
+                <span className="text-xs text-muted-foreground">
+                  {t('common.pageInfo', { page: movementData.page, total: movementData.totalPages })}
+                </span>
                 <Button
                   size="sm"
                   variant="outline"
@@ -417,8 +414,8 @@ export default function Inventory() {
         <TabsContent value="alerts" className="space-y-4">
           <Card className="border-amber-200 dark:border-amber-800">
             <CardHeader>
-              <CardTitle className="text-base flex items-center gap-2 text-amber-700 dark:text-amber-400">
-                <AlertTriangle className="w-5 h-5" />
+              <CardTitle className="flex items-center gap-2 text-base text-amber-700 dark:text-amber-400">
+                <AlertTriangle className="h-5 w-5" />
                 {t('inventory.lowStock')}
               </CardTitle>
             </CardHeader>
@@ -428,11 +425,11 @@ export default function Inventory() {
               ) : (
                 <div className="space-y-4">
                   {lowStock.map((m) => (
-                    <div key={m.id} className={cn('flex items-center justify-between rounded-lg border border-border p-3', isRTL && 'flex-row-reverse')}>
-                      <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
-                        <span className="font-medium text-sm">{m.name}</span>
+                    <div key={m.id} className="flex items-center justify-between rounded-lg border border-border p-3">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium">{m.name}</span>
                         <Badge variant="outline" className={m.status === 'out_of_stock' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}>
-                          {m.stockQuantity} / {m.minStock}
+                          {number(m.stockQuantity)} / {number(m.minStock)}
                         </Badge>
                       </div>
                       <Badge variant="outline" className={m.status === 'out_of_stock' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}>

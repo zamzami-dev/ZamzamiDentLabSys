@@ -2,9 +2,18 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { balancesService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
+import { useFormat } from '@/hooks/useFormat';
 import type {
   BalanceSummaryDto,
   CashBalanceDto,
@@ -14,10 +23,11 @@ import type {
   SupplierBalanceDto,
 } from '@/api/types';
 
-const money = (value: number | undefined) => (value ?? 0).toFixed(2);
+const AGING_COLUMNS = ['current', 'days31To60', 'days61To90', 'over90'] as const;
 
 export default function Balances() {
   const { t } = useTranslation();
+  const { money, number, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -62,12 +72,12 @@ export default function Balances() {
   }, [labId]);
 
   const cards = [
-    { key: 'receivables', value: summary?.totalReceivables, color: 'text-emerald-500' },
-    { key: 'payables', value: summary?.totalPayables, color: 'text-rose-500' },
-    { key: 'cashOnHand', value: summary?.totalCashOnHand, color: 'text-blue-500' },
-    { key: 'custodyOutstanding', value: summary?.totalCustodyOutstanding, color: 'text-amber-500' },
-    { key: 'salariesDue', value: summary?.totalSalariesDue, color: 'text-orange-500' },
-    { key: 'netPosition', value: summary?.netPosition, color: 'text-violet-500' },
+    { key: 'receivables', value: summary?.totalReceivables, color: 'text-emerald-600' },
+    { key: 'payables', value: summary?.totalPayables, color: 'text-rose-600' },
+    { key: 'cashOnHand', value: summary?.totalCashOnHand, color: 'text-blue-600' },
+    { key: 'custodyOutstanding', value: summary?.totalCustodyOutstanding, color: 'text-amber-600' },
+    { key: 'salariesDue', value: summary?.totalSalariesDue, color: 'text-orange-600' },
+    { key: 'netPosition', value: summary?.netPosition, color: 'text-violet-600' },
   ];
 
   return (
@@ -83,7 +93,7 @@ export default function Balances() {
         {cards.map((card) => (
           <Card key={card.key}>
             <CardContent className="p-4">
-              <p className={`text-xl font-bold ${card.color}`}>{money(card.value)}</p>
+              <p className={`truncate text-xl font-bold tabular-nums ${card.color}`}>{money(card.value)}</p>
               <p className="text-xs text-muted-foreground">{t(`balances.cards.${card.key}`)}</p>
             </CardContent>
           </Card>
@@ -102,160 +112,168 @@ export default function Balances() {
         {loading && <p className="text-sm text-muted-foreground">{t('common.loading')}</p>}
 
         <TabsContent value="clinics">
-          <div className="rounded-lg border bg-card overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start">{t('balances.clinic')}</th>
-                  <th className="p-3 text-start">{t('balances.billed')}</th>
-                  <th className="p-3 text-start">{t('balances.paid')}</th>
-                  <th className="p-3 text-start">{t('balances.balance')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.current')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.days31To60')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.days61To90')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.over90')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {clinics.length === 0 ? (
-                  <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
-                ) : clinics.map((c) => (
-                  <tr key={c.clinicID} className="border-b last:border-0">
-                    <td className="p-3">{c.clinicName}</td>
-                    <td className="p-3">{money(c.totalBilled)}</td>
-                    <td className="p-3">{money(c.totalPaid)}</td>
-                    <td className="p-3 font-medium">{money(c.balance)}</td>
-                    <td className="p-3">{money(c.current)}</td>
-                    <td className="p-3">{money(c.days31To60)}</td>
-                    <td className="p-3">{money(c.days61To90)}</td>
-                    <td className="p-3">{money(c.over90)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card>
+            <CardContent className="overflow-x-auto p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('balances.clinic')}</TableHead>
+                    <TableHead className="text-end">{t('balances.billed')}</TableHead>
+                    <TableHead className="text-end">{t('balances.paid')}</TableHead>
+                    <TableHead className="text-end">{t('balances.balance')}</TableHead>
+                    {AGING_COLUMNS.map((key) => (
+                      <TableHead key={key} className="text-end">{t(`balances.aging.${key}`)}</TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {clinics.length === 0 ? (
+                    <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
+                  ) : clinics.map((c) => (
+                    <TableRow key={c.clinicID}>
+                      <TableCell>{c.clinicName}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.totalBilled)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.totalPaid)}</TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">{money(c.balance)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.current)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.days31To60)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.days61To90)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.over90)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="suppliers">
-          <div className="rounded-lg border bg-card overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start">{t('balances.supplier')}</th>
-                  <th className="p-3 text-start">{t('balances.purchases')}</th>
-                  <th className="p-3 text-start">{t('balances.paid')}</th>
-                  <th className="p-3 text-start">{t('balances.balance')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.current')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.days31To60')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.days61To90')}</th>
-                  <th className="p-3 text-start">{t('balances.aging.over90')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {suppliers.length === 0 ? (
-                  <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
-                ) : suppliers.map((s) => (
-                  <tr key={s.supplierID} className="border-b last:border-0">
-                    <td className="p-3">{s.supplierName}</td>
-                    <td className="p-3">{money(s.totalPurchases)}</td>
-                    <td className="p-3">{money(s.totalPaid)}</td>
-                    <td className="p-3 font-medium">{money(s.balance)}</td>
-                    <td className="p-3">{money(s.current)}</td>
-                    <td className="p-3">{money(s.days31To60)}</td>
-                    <td className="p-3">{money(s.days61To90)}</td>
-                    <td className="p-3">{money(s.over90)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card>
+            <CardContent className="overflow-x-auto p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('balances.supplier')}</TableHead>
+                    <TableHead className="text-end">{t('balances.purchases')}</TableHead>
+                    <TableHead className="text-end">{t('balances.paid')}</TableHead>
+                    <TableHead className="text-end">{t('balances.balance')}</TableHead>
+                    {AGING_COLUMNS.map((key) => (
+                      <TableHead key={key} className="text-end">{t(`balances.aging.${key}`)}</TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {suppliers.length === 0 ? (
+                    <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
+                  ) : suppliers.map((s) => (
+                    <TableRow key={s.supplierID}>
+                      <TableCell>{s.supplierName}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(s.totalPurchases)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(s.totalPaid)}</TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">{money(s.balance)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(s.current)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(s.days31To60)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(s.days61To90)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(s.over90)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="cash">
-          <div className="rounded-lg border bg-card overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start">{t('cash.account')}</th>
-                  <th className="p-3 text-start">{t('balances.type')}</th>
-                  <th className="p-3 text-start">{t('balances.openingBalance')}</th>
-                  <th className="p-3 text-start">{t('balances.currentBalance')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {cash.length === 0 ? (
-                  <tr><td className="p-4 text-muted-foreground" colSpan={4}>{t('common.noData')}</td></tr>
-                ) : cash.map((a) => (
-                  <tr key={a.cashAccountID} className="border-b last:border-0">
-                    <td className="p-3">{a.name}</td>
-                    <td className="p-3">{a.type}</td>
-                    <td className="p-3">{money(a.openingBalance)}</td>
-                    <td className="p-3 font-medium">{money(a.currentBalance)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card>
+            <CardContent className="overflow-x-auto p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('cash.account')}</TableHead>
+                    <TableHead>{t('balances.type')}</TableHead>
+                    <TableHead className="text-end">{t('balances.openingBalance')}</TableHead>
+                    <TableHead className="text-end">{t('balances.currentBalance')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {cash.length === 0 ? (
+                    <TableRow><TableCell colSpan={4} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
+                  ) : cash.map((a) => (
+                    <TableRow key={a.cashAccountID}>
+                      <TableCell>{a.name}</TableCell>
+                      <TableCell>{t(`cash.accountTypes.${a.type.toLowerCase()}`, a.type)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(a.openingBalance)}</TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">{money(a.currentBalance)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="custody">
-          <div className="rounded-lg border bg-card overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start">{t('custody.number')}</th>
-                  <th className="p-3 text-start">{t('custody.employee')}</th>
-                  <th className="p-3 text-start">{t('common.date')}</th>
-                  <th className="p-3 text-start">{t('common.amount')}</th>
-                  <th className="p-3 text-start">{t('custody.spent')}</th>
-                  <th className="p-3 text-start">{t('custody.returned')}</th>
-                  <th className="p-3 text-start">{t('custody.remaining')}</th>
-                  <th className="p-3 text-start">{t('common.status')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {custody.length === 0 ? (
-                  <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
-                ) : custody.map((c) => (
-                  <tr key={c.custodyID} className="border-b last:border-0">
-                    <td className="p-3 font-mono">{c.custodyNumber}</td>
-                    <td className="p-3">{c.employeeName || '-'}</td>
-                    <td className="p-3">{c.custodyDate}</td>
-                    <td className="p-3">{money(c.amount)}</td>
-                    <td className="p-3">{money(c.totalSpent)}</td>
-                    <td className="p-3">{money(c.totalReturned)}</td>
-                    <td className="p-3 font-medium">{money(c.remaining)}</td>
-                    <td className="p-3">{t(`custody.statuses.${c.status}`)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card>
+            <CardContent className="overflow-x-auto p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('custody.number')}</TableHead>
+                    <TableHead>{t('custody.employee')}</TableHead>
+                    <TableHead>{t('common.date')}</TableHead>
+                    <TableHead className="text-end">{t('common.amount')}</TableHead>
+                    <TableHead className="text-end">{t('custody.spent')}</TableHead>
+                    <TableHead className="text-end">{t('custody.returned')}</TableHead>
+                    <TableHead className="text-end">{t('custody.remaining')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {custody.length === 0 ? (
+                    <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
+                  ) : custody.map((c) => (
+                    <TableRow key={c.custodyID}>
+                      <TableCell className="font-mono">{c.custodyNumber}</TableCell>
+                      <TableCell>{c.employeeName || '—'}</TableCell>
+                      <TableCell className="tabular-nums">{date(c.custodyDate)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.amount)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.totalSpent)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.totalReturned)}</TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">{money(c.remaining)}</TableCell>
+                      <TableCell>{t(`custody.statuses.${c.status}`, c.status)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="salaries">
-          <div className="rounded-lg border bg-card overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-muted/50">
-                <tr>
-                  <th className="p-3 text-start">{t('custody.employee')}</th>
-                  <th className="p-3 text-start">{t('balances.pendingCount')}</th>
-                  <th className="p-3 text-start">{t('balances.totalDue')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {salaries.length === 0 ? (
-                  <tr><td className="p-4 text-muted-foreground" colSpan={3}>{t('common.noData')}</td></tr>
-                ) : salaries.map((s) => (
-                  <tr key={`${s.employeeType}-${s.employeeID}`} className="border-b last:border-0">
-                    <td className="p-3">{s.employeeName}</td>
-                    <td className="p-3">{s.pendingCount}</td>
-                    <td className="p-3 font-medium">{money(s.totalDue)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Card>
+            <CardContent className="overflow-x-auto p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('custody.employee')}</TableHead>
+                    <TableHead className="text-end">{t('balances.pendingCount')}</TableHead>
+                    <TableHead className="text-end">{t('balances.totalDue')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {salaries.length === 0 ? (
+                    <TableRow><TableCell colSpan={3} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
+                  ) : salaries.map((s) => (
+                    <TableRow key={`${s.employeeType}-${s.employeeID}`}>
+                      <TableCell>{s.employeeName}</TableCell>
+                      <TableCell className="text-end tabular-nums">{number(s.pendingCount)}</TableCell>
+                      <TableCell className="text-end font-medium tabular-nums">{money(s.totalDue)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

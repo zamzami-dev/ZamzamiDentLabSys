@@ -1,13 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
+import { Pagination, usePagination } from '@/components/common/Pagination';
 import { expensesService, cashService, suppliersService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
-import type { ExpenseDto, ExpenseCategoryDto, CashAccountDto, SupplierDto } from '@/api/types';
+import { useFormat } from '@/hooks/useFormat';
 import { cn } from '@/lib/utils';
+import type { ExpenseDto, ExpenseCategoryDto, CashAccountDto, SupplierDto } from '@/api/types';
 
 const CATEGORY_TYPES = [
   { value: '1', key: 'Rent' },
@@ -18,8 +32,24 @@ const CATEGORY_TYPES = [
   { value: '6', key: 'Other' },
 ];
 
+const STATUS_COLORS: Record<string, string> = {
+  Pending: 'bg-amber-100 text-amber-700 border-amber-200',
+  Approved: 'bg-sky-100 text-sky-700 border-sky-200',
+  Rejected: 'bg-rose-100 text-rose-700 border-rose-200',
+  Paid: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Cancelled: 'bg-slate-100 text-slate-700 border-slate-200',
+};
+
+interface ExpenseFilters {
+  search: string;
+  categoryId: string;
+}
+
+const EMPTY_FILTERS: ExpenseFilters = { search: '', categoryId: '' };
+
 export default function Expenses() {
   const { t } = useTranslation();
+  const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -31,6 +61,9 @@ export default function Expenses() {
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'expenses' | 'categories'>('expenses');
+
+  const [draft, setDraft] = useState<ExpenseFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<ExpenseFilters>(EMPTY_FILTERS);
 
   // Expense dialog
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -53,7 +86,11 @@ export default function Expenses() {
     setError(null);
     try {
       const [list, cats, accs, sups] = await Promise.all([
-        expensesService.list(labId, { pageSize: 200 }),
+        expensesService.list(labId, {
+          categoryId: filters.categoryId ? Number(filters.categoryId) : undefined,
+          search: filters.search || undefined,
+          pageSize: 200,
+        }),
         expensesService.categories(labId),
         cashService.accounts(labId, true),
         suppliersService.list(labId, undefined, true),
@@ -72,16 +109,26 @@ export default function Expenses() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labId]);
+  }, [labId, filters]);
+
+  const pagination = usePagination(items, 25);
+
+  const categoryLabel = (name: string) =>
+    name ? t(`expenses.categoryTypes.${name}`, { defaultValue: name }) : '—';
 
   const categoryOptions = useMemo(
-    () => categories.filter((c) => c.isActive).map((c) => ({ value: String(c.expenseCategoryID), label: c.name })),
-    [categories],
+    () => categories.filter((c) => c.isActive).map((c) => ({ value: String(c.expenseCategoryID), label: categoryLabel(c.name) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [categories, t],
   );
 
+  const accountLabel = (account: CashAccountDto) =>
+    `${account.name} (${t(`cash.accountTypes.${account.type.toLowerCase()}`, account.type)})`;
+
   const accountOptions = useMemo(
-    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${a.type})` })),
-    [accounts],
+    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: accountLabel(a) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [accounts, t],
   );
 
   const supplierOptions = useMemo(
@@ -244,104 +291,155 @@ export default function Expenses() {
         </Button>
       </div>
 
-      <div className="flex gap-3 border-b">
-        <button
-          onClick={() => setActiveTab('expenses')}
-          className={cn('border-b-2 pb-2 px-1', activeTab === 'expenses' ? 'border-primary font-medium' : 'border-transparent text-muted-foreground')}
-        >
-          {t('nav.expenses')}
-        </button>
-        <button
-          onClick={() => setActiveTab('categories')}
-          className={cn('border-b-2 pb-2 px-1', activeTab === 'categories' ? 'border-primary font-medium' : 'border-transparent text-muted-foreground')}
-        >
-          {t('expenses.categories')}
-        </button>
-      </div>
-
       {error && <p className="text-sm text-destructive">{error}</p>}
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
       {categoryError && activeTab === 'categories' && <p className="text-sm text-destructive">{categoryError}</p>}
 
-      {activeTab === 'expenses' ? (
-        <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-sm">
-            <thead className="border-b bg-muted/50">
-              <tr>
-                <th className="p-3 text-start">{t('expenses.number')}</th>
-                <th className="p-3 text-start">{t('common.reference')}</th>
-                <th className="p-3 text-start">{t('common.amount')}</th>
-                <th className="p-3 text-start">{t('common.category')}</th>
-                <th className="p-3 text-start">{t('cash.account')}</th>
-                <th className="p-3 text-start">{t('common.date')}</th>
-                <th className="p-3 text-start">{t('common.status')}</th>
-                <th className="p-3 text-start">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td className="p-4" colSpan={8}>{t('common.loading')}</td></tr>
-              ) : items.length === 0 ? (
-                <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
-              ) : items.map((e) => (
-                <tr key={e.expenseID} className="border-b last:border-0">
-                  <td className="p-3 font-mono">{e.expenseNumber}</td>
-                  <td className="p-3">{e.reference}</td>
-                  <td className="p-3">{e.amount.toLocaleString()}</td>
-                  <td className="p-3">{e.categoryName}</td>
-                  <td className="p-3">{e.cashAccountName || '—'}</td>
-                  <td className="p-3">{e.date}</td>
-                  <td className="p-3">{e.status}</td>
-                  <td className="p-3">
-                    {e.status !== 'Cancelled' && (
-                      <div className="flex gap-1">
-                        <Button size="sm" variant="ghost" onClick={() => openEdit(e)}>{t('common.edit')}</Button>
-                        <Button size="sm" variant="outline" onClick={() => setCancelTarget(e)}>{t('common.cancel')}</Button>
-                      </div>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-lg border bg-card">
-          <table className="w-full text-sm">
-            <thead className="border-b bg-muted/50">
-              <tr>
-                <th className="p-3 text-start">{t('expenses.categoryName')}</th>
-                <th className="p-3 text-start">{t('common.type')}</th>
-                <th className="p-3 text-start">{t('expenses.defaultAmount')}</th>
-                <th className="p-3 text-start">{t('common.status')}</th>
-                <th className="p-3 text-start">{t('common.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td className="p-4" colSpan={5}>{t('common.loading')}</td></tr>
-              ) : categories.length === 0 ? (
-                <tr><td className="p-4 text-muted-foreground" colSpan={5}>{t('common.noData')}</td></tr>
-              ) : categories.map((c) => (
-                <tr key={c.expenseCategoryID} className="border-b last:border-0">
-                  <td className="p-3">{c.name}</td>
-                  <td className="p-3">{t(`expenses.categoryTypes.${c.type}`)}</td>
-                  <td className="p-3">{c.defaultAmount.toLocaleString()}</td>
-                  <td className="p-3">{c.isActive ? t('common.active') : t('common.inactive')}</td>
-                  <td className="p-3">
-                    <div className="flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => openEditCategory(c)}>{t('common.edit')}</Button>
-                      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDeleteCategoryTarget(c)}>
-                        {t('common.delete')}
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'expenses' | 'categories')}>
+        <TabsList className="mb-3">
+          <TabsTrigger value="expenses">{t('nav.expenses')}</TabsTrigger>
+          <TabsTrigger value="categories">{t('expenses.categories')}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="expenses" className="space-y-3">
+          <FilterBar
+            actions={
+              <>
+                <Button variant="outline" onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); }}>
+                  {t('common.resetFilters')}
+                </Button>
+                <Button onClick={() => setFilters({ ...draft })}>{t('common.applyFilters')}</Button>
+              </>
+            }
+          >
+            <FilterField label={t('common.search')} htmlFor="expense-search">
+              <input
+                id="expense-search"
+                type="search"
+                value={draft.search}
+                onChange={(e) => setDraft({ ...draft, search: e.target.value })}
+                onKeyDown={(e) => { if (e.key === 'Enter') setFilters({ ...draft }); }}
+                placeholder={t('expenses.searchPlaceholder')}
+                className={cn(filterControlClass, 'w-full')}
+              />
+            </FilterField>
+            <FilterField label={t('expenses.filters.category')} htmlFor="expense-category">
+              <select
+                id="expense-category"
+                value={draft.categoryId}
+                onChange={(e) => setDraft({ ...draft, categoryId: e.target.value })}
+                className={cn(filterControlClass, 'w-full')}
+              >
+                <option value="">{t('expenses.filters.allCategories')}</option>
+                {categoryOptions.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </FilterField>
+          </FilterBar>
+
+          <Card>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('expenses.number')}</TableHead>
+                    <TableHead>{t('common.reference')}</TableHead>
+                    <TableHead className="text-end">{t('common.amount')}</TableHead>
+                    <TableHead>{t('common.category')}</TableHead>
+                    <TableHead>{t('cash.account')}</TableHead>
+                    <TableHead>{t('common.date')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                    <TableHead>{t('common.actions')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow><TableCell colSpan={8} className="p-4">{t('common.loading')}</TableCell></TableRow>
+                  ) : pagination.total === 0 ? (
+                    <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noFilterResults')}</TableCell></TableRow>
+                  ) : pagination.paged.map((e) => (
+                    <TableRow key={e.expenseID}>
+                      <TableCell className="font-mono">{e.expenseNumber}</TableCell>
+                      <TableCell>{e.reference}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(e.amount)}</TableCell>
+                      <TableCell>{categoryLabel(e.categoryName)}</TableCell>
+                      <TableCell>{e.cashAccountName || '—'}</TableCell>
+                      <TableCell className="tabular-nums">{date(e.date)}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={STATUS_COLORS[e.status] ?? ''}>
+                          {t(`expenses.statuses.${e.status}`, e.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        {e.status !== 'Cancelled' && (
+                          <div className="flex gap-1">
+                            <Button size="sm" variant="ghost" onClick={() => openEdit(e)}>{t('common.edit')}</Button>
+                            <Button size="sm" variant="outline" onClick={() => setCancelTarget(e)}>{t('common.cancel')}</Button>
+                          </div>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            pageSize={pagination.pageSize}
+            onPageChange={pagination.setPage}
+            onPageSizeChange={pagination.setPageSize}
+          />
+        </TabsContent>
+
+        <TabsContent value="categories">
+          <Card>
+            <CardContent className="p-0">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t('expenses.categoryName')}</TableHead>
+                    <TableHead>{t('common.type')}</TableHead>
+                    <TableHead className="text-end">{t('expenses.defaultAmount')}</TableHead>
+                    <TableHead>{t('common.status')}</TableHead>
+                    <TableHead>{t('common.actions')}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow><TableCell colSpan={5} className="p-4">{t('common.loading')}</TableCell></TableRow>
+                  ) : categories.length === 0 ? (
+                    <TableRow><TableCell colSpan={5} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
+                  ) : categories.map((c) => (
+                    <TableRow key={c.expenseCategoryID}>
+                      <TableCell>{categoryLabel(c.name)}</TableCell>
+                      <TableCell>{t(`expenses.categoryTypes.${c.type}`, c.type)}</TableCell>
+                      <TableCell className="text-end tabular-nums">{money(c.defaultAmount)}</TableCell>
+                      <TableCell>
+                        <Badge variant={c.isActive ? 'default' : 'secondary'}>
+                          {c.isActive ? t('common.active') : t('common.inactive')}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          <Button size="sm" variant="ghost" onClick={() => openEditCategory(c)}>{t('common.edit')}</Button>
+                          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDeleteCategoryTarget(c)}>
+                            {t('common.delete')}
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
 
       <EntityFormDialog
         open={dialogOpen}

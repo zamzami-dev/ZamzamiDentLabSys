@@ -1,14 +1,45 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
+import { Pagination, usePagination } from '@/components/common/Pagination';
 import { vouchersService, cashService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
+import { useFormat } from '@/hooks/useFormat';
+import { cn } from '@/lib/utils';
 import type { VoucherDto, CashAccountDto } from '@/api/types';
+
+const STATUS_COLORS: Record<string, string> = {
+  Draft: 'bg-slate-100 text-slate-700 border-slate-200',
+  Posted: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Cancelled: 'bg-rose-100 text-rose-700 border-rose-200',
+};
+
+const STATUSES = ['Draft', 'Posted', 'Cancelled'];
+
+interface VoucherFilters {
+  type: string;
+  status: string;
+  search: string;
+}
+
+const EMPTY_FILTERS: VoucherFilters = { type: '', status: '', search: '' };
 
 export default function Vouchers() {
   const { t } = useTranslation();
+  const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -17,9 +48,8 @@ export default function Vouchers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [typeFilter, setTypeFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [search, setSearch] = useState('');
+  const [draft, setDraft] = useState<VoucherFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<VoucherFilters>(EMPTY_FILTERS);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<VoucherDto | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -31,10 +61,10 @@ export default function Vouchers() {
     try {
       const [list, accs] = await Promise.all([
         vouchersService.list(labId, {
-          type: typeFilter || undefined,
-          status: statusFilter || undefined,
-          search: search || undefined,
-          pageSize: 100,
+          type: filters.type || undefined,
+          status: filters.status || undefined,
+          search: filters.search || undefined,
+          pageSize: 200,
         }),
         cashService.accounts(labId, true),
       ]);
@@ -50,11 +80,16 @@ export default function Vouchers() {
   useEffect(() => {
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [labId, typeFilter, statusFilter]);
+  }, [labId, filters]);
+
+  const pagination = usePagination(items, 25);
 
   const accountOptions = useMemo(
-    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${a.type})` })),
-    [accounts],
+    () => accounts.map((a) => ({
+      value: String(a.cashAccountID),
+      label: `${a.name} (${t(`cash.accountTypes.${a.type.toLowerCase()}`, a.type)})`,
+    })),
+    [accounts, t],
   );
 
   const today = new Date().toISOString().slice(0, 10);
@@ -126,97 +161,136 @@ export default function Vouchers() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('nav.vouchers')}</h1>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') void load(); }}
-            placeholder={t('common.search')}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-          />
-          <select
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-          >
-            <option value="">{t('common.type')}: {t('common.all')}</option>
-            <option value="Receipt">{t('vouchers.receipt')}</option>
-            <option value="Payment">{t('vouchers.payment')}</option>
-          </select>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-          >
-            <option value="">{t('common.status')}: {t('common.all')}</option>
-            <option value="Draft">{t('vouchers.statusDraft')}</option>
-            <option value="Posted">{t('vouchers.statusPosted')}</option>
-            <option value="Cancelled">{t('vouchers.statusCancelled')}</option>
-          </select>
-          <Button variant="outline" onClick={() => void load()}>{t('common.search')}</Button>
-          <Button onClick={() => { setEditing(null); setFormError(null); setDialogOpen(true); }}>{t('common.add')}</Button>
-        </div>
+        <Button onClick={() => { setEditing(null); setFormError(null); setDialogOpen(true); }}>
+          {t('vouchers.newVoucher')}
+        </Button>
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {actionError && <p className="text-sm text-destructive">{actionError}</p>}
 
-      <div className="rounded-lg border bg-card overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="p-3 text-start">{t('vouchers.number')}</th>
-              <th className="p-3 text-start">{t('common.type')}</th>
-              <th className="p-3 text-start">{t('common.amount')}</th>
-              <th className="p-3 text-start">{t('cash.account')}</th>
-              <th className="p-3 text-start">{t('vouchers.partyName')}</th>
-              <th className="p-3 text-start">{t('common.date')}</th>
-              <th className="p-3 text-start">{t('common.status')}</th>
-              <th className="p-3 text-start">{t('common.actions')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td className="p-4" colSpan={8}>{t('common.loading')}</td></tr>
-            ) : items.length === 0 ? (
-              <tr><td className="p-4 text-muted-foreground" colSpan={8}>{t('common.noData')}</td></tr>
-            ) : items.map((v) => (
-              <tr key={v.voucherID} className="border-b last:border-0">
-                <td className="p-3 font-mono">{v.voucherNumber}</td>
-                <td className="p-3">{v.type === 'Receipt' ? t('vouchers.receipt') : t('vouchers.payment')}</td>
-                <td className="p-3">{v.amount}</td>
-                <td className="p-3">{v.cashAccountName}</td>
-                <td className="p-3">{v.partyName || '-'}</td>
-                <td className="p-3">{v.voucherDate}</td>
-                <td className="p-3">{v.status}</td>
-                <td className="p-3">
-                  <div className="flex flex-wrap gap-2">
-                    {v.status === 'Draft' && (
-                      <>
-                        <Button size="sm" variant="ghost" onClick={() => { setEditing(v); setFormError(null); setDialogOpen(true); }}>
-                          {t('common.edit')}
-                        </Button>
-                        <Button size="sm" onClick={() => void runAction(() => vouchersService.post(v.voucherID))}>
-                          {t('vouchers.post')}
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => void runAction(() => vouchersService.delete(v.voucherID))}>
-                          {t('common.delete')}
-                        </Button>
-                      </>
-                    )}
-                    {v.status === 'Posted' && (
-                      <Button size="sm" variant="outline" onClick={() => void runAction(() => vouchersService.cancel(v.voucherID))}>
-                        {t('vouchers.cancel')}
-                      </Button>
-                    )}
-                  </div>
-                </td>
-              </tr>
+      <FilterBar
+        actions={
+          <>
+            <Button variant="outline" onClick={() => { setDraft(EMPTY_FILTERS); setFilters(EMPTY_FILTERS); }}>
+              {t('common.resetFilters')}
+            </Button>
+            <Button onClick={() => setFilters({ ...draft })}>{t('common.applyFilters')}</Button>
+          </>
+        }
+      >
+        <FilterField label={t('common.type')} htmlFor="voucher-type">
+          <select
+            id="voucher-type"
+            value={draft.type}
+            onChange={(e) => setDraft({ ...draft, type: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('common.type')}: {t('common.all')}</option>
+            <option value="Receipt">{t('vouchers.receipt')}</option>
+            <option value="Payment">{t('vouchers.payment')}</option>
+          </select>
+        </FilterField>
+        <FilterField label={t('common.status')} htmlFor="voucher-status">
+          <select
+            id="voucher-status"
+            value={draft.status}
+            onChange={(e) => setDraft({ ...draft, status: e.target.value })}
+            className={cn(filterControlClass, 'w-full')}
+          >
+            <option value="">{t('common.status')}: {t('common.all')}</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status}>{t(`vouchers.statuses.${status}`)}</option>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </select>
+        </FilterField>
+        <FilterField label={t('common.search')} htmlFor="voucher-search">
+          <input
+            id="voucher-search"
+            type="search"
+            value={draft.search}
+            onChange={(e) => setDraft({ ...draft, search: e.target.value })}
+            onKeyDown={(e) => { if (e.key === 'Enter') setFilters({ ...draft }); }}
+            placeholder={t('vouchers.searchPlaceholder')}
+            className={cn(filterControlClass, 'w-full')}
+          />
+        </FilterField>
+      </FilterBar>
+
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('vouchers.number')}</TableHead>
+                <TableHead>{t('common.type')}</TableHead>
+                <TableHead className="text-end">{t('common.amount')}</TableHead>
+                <TableHead>{t('cash.account')}</TableHead>
+                <TableHead>{t('vouchers.partyName')}</TableHead>
+                <TableHead>{t('common.date')}</TableHead>
+                <TableHead>{t('common.status')}</TableHead>
+                <TableHead>{t('common.actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow><TableCell colSpan={8} className="p-4">{t('common.loading')}</TableCell></TableRow>
+              ) : pagination.total === 0 ? (
+                <TableRow><TableCell colSpan={8} className="p-4 text-muted-foreground">{t('common.noFilterResults')}</TableCell></TableRow>
+              ) : pagination.paged.map((v) => (
+                <TableRow key={v.voucherID}>
+                  <TableCell className="font-mono">{v.voucherNumber}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">
+                      {v.type === 'Receipt' ? t('vouchers.receipt') : t('vouchers.payment')}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-end tabular-nums">{money(v.amount)}</TableCell>
+                  <TableCell>{v.cashAccountName}</TableCell>
+                  <TableCell>{v.partyName || '—'}</TableCell>
+                  <TableCell className="tabular-nums">{date(v.voucherDate)}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={STATUS_COLORS[v.status] ?? ''}>
+                      {t(`vouchers.statuses.${v.status}`, v.status)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {v.status === 'Draft' && (
+                        <>
+                          <Button size="sm" variant="ghost" onClick={() => { setEditing(v); setFormError(null); setDialogOpen(true); }}>
+                            {t('common.edit')}
+                          </Button>
+                          <Button size="sm" onClick={() => void runAction(() => vouchersService.post(v.voucherID))}>
+                            {t('vouchers.post')}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => void runAction(() => vouchersService.delete(v.voucherID))}>
+                            {t('common.delete')}
+                          </Button>
+                        </>
+                      )}
+                      {v.status === 'Posted' && (
+                        <Button size="sm" variant="outline" onClick={() => void runAction(() => vouchersService.cancel(v.voucherID))}>
+                          {t('vouchers.cancel')}
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Pagination
+        page={pagination.page}
+        totalPages={pagination.totalPages}
+        total={pagination.total}
+        pageSize={pagination.pageSize}
+        onPageChange={pagination.setPage}
+        onPageSizeChange={pagination.setPageSize}
+      />
 
       <EntityFormDialog
         open={dialogOpen}

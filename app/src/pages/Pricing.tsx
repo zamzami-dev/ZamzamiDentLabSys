@@ -4,11 +4,11 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useLanguage } from '@/hooks/useLanguage';
 import { cn } from '@/lib/utils';
 import { Plus, Calculator, Layers, Trash2, Pencil } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useFormat } from '@/hooks/useFormat';
 import { pricingService, techniciansService, workStagesService } from '@/api/services';
 import type {
   CaseTypeDto,
@@ -32,7 +32,7 @@ interface PricingData {
 
 export default function Pricing() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, number } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -239,7 +239,7 @@ export default function Pricing() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t('pricing.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('pricing.subtitle')}</p>
@@ -262,10 +262,10 @@ export default function Pricing() {
           </TabsList>
 
           <TabsContent value="policies" className="space-y-4">
-            <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+            <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{t('pricing.hierarchyHint')}</p>
               <Button onClick={openCreatePolicy}>
-                <Plus className="w-4 h-4 mr-2" /> {t('pricing.newPolicy')}
+                <Plus className="w-4 h-4 me-2" /> {t('pricing.newPolicy')}
               </Button>
             </div>
 
@@ -274,7 +274,7 @@ export default function Pricing() {
                 {policies.map((policy) => (
                   <Card key={policy.policyID} className={cn(!policy.isActive && 'opacity-60')}>
                     <CardContent className="p-4">
-                      <div className={cn('flex flex-wrap items-center gap-2', isRTL && 'flex-row-reverse')}>
+                      <div className="flex flex-wrap items-center gap-2">
                         <Badge variant={policy.priority >= 3 ? 'default' : policy.priority === 2 ? 'secondary' : 'outline'}>
                           {priorityLabel(policy.priority)}
                         </Badge>
@@ -286,20 +286,23 @@ export default function Pricing() {
                         </span>
                         {!policy.isActive && <Badge variant="outline">{t('common.inactive')}</Badge>}
                       </div>
-                      <div className={cn('mt-3 flex flex-wrap items-center gap-4 text-sm', isRTL && 'flex-row-reverse')}>
+                      <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
                         <span className="font-medium">
-                          {typeLabel(policy.wageType)}: {policy.rate}{policy.wageType === 'Percentage' ? '%' : ''}
+                          {typeLabel(policy.wageType)}:{' '}
+                          <span className="tabular-nums">
+                            {policy.wageType === 'Percentage' ? `${number(policy.rate)}%` : money(policy.rate)}
+                          </span>
                         </span>
                         <span className="text-muted-foreground">{unitLabel(policy.unit)}</span>
                         <span className="text-muted-foreground">{basisLabel(policy.basis)}</span>
                         {policy.notes && <span className="text-muted-foreground">{policy.notes}</span>}
                       </div>
-                      <div className={cn('mt-3 flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+                      <div className="mt-3 flex items-center gap-2">
                         <Button variant="outline" size="sm" onClick={() => openEditPolicy(policy)}>
-                          <Pencil className="w-3.5 h-3.5 mr-1" /> {t('common.edit')}
+                          <Pencil className="w-3.5 h-3.5 me-1" /> {t('common.edit')}
                         </Button>
                         <Button variant="destructive" size="sm" onClick={() => setPolicyDelete(policy)}>
-                          <Trash2 className="w-3.5 h-3.5 mr-1" /> {t('common.delete')}
+                          <Trash2 className="w-3.5 h-3.5 me-1" /> {t('common.delete')}
                         </Button>
                       </div>
                     </CardContent>
@@ -310,10 +313,10 @@ export default function Pricing() {
           </TabsContent>
 
           <TabsContent value="caseTypes" className="space-y-4">
-            <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+            <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">{t('pricing.caseTypesHint')}</p>
               <Button onClick={openCreateCaseType}>
-                <Plus className="w-4 h-4 mr-2" /> {t('pricing.newCaseType')}
+                <Plus className="w-4 h-4 me-2" /> {t('pricing.newCaseType')}
               </Button>
             </div>
 
@@ -331,17 +334,17 @@ export default function Pricing() {
                       {item.description && (
                         <p className="text-sm text-muted-foreground">{item.description}</p>
                       )}
-                      <div className={cn('flex items-center gap-4 text-xs text-muted-foreground', isRTL && 'flex-row-reverse')}>
-                        <span>{t('pricing.caseCount')}: {item.caseCount}</span>
-                        <span>{t('pricing.policyCount')}: {item.policyCount}</span>
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                        <span>{t('pricing.caseCount')}: {number(item.caseCount)}</span>
+                        <span>{t('pricing.policyCount')}: {number(item.policyCount)}</span>
                         {!item.isActive && <Badge variant="outline">{t('common.inactive')}</Badge>}
                       </div>
-                      <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+                      <div className="flex items-center gap-2">
                         <Button variant="outline" size="sm" onClick={() => openEditCaseType(item)}>
-                          <Pencil className="w-3.5 h-3.5 mr-1" /> {t('common.edit')}
+                          <Pencil className="w-3.5 h-3.5 me-1" /> {t('common.edit')}
                         </Button>
                         <Button variant="destructive" size="sm" onClick={() => setCaseTypeDelete(item)}>
-                          <Trash2 className="w-3.5 h-3.5 mr-1" /> {t('common.delete')}
+                          <Trash2 className="w-3.5 h-3.5 me-1" /> {t('common.delete')}
                         </Button>
                       </div>
                     </CardContent>

@@ -4,9 +4,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useFormat } from '@/hooks/useFormat';
 import { cashService } from '@/api/services';
 import type { CashAccountDto, CashTransactionDto, CashSummaryDto, CashAccountType } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
@@ -40,7 +40,7 @@ const emptyFilters: Filters = { accountId: '', category: '', from: '', to: '', s
 
 export default function Cash() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, number, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -91,7 +91,6 @@ export default function Cash() {
   const totalCash = summaryData?.totalCash ?? 0;
   const totalBank = summaryData?.totalBank ?? 0;
   const total = summaryData?.total ?? 0;
-  const rtlClass = isRTL ? 'rtl' : '';
   const today = new Date().toISOString().slice(0, 10);
 
   const accountOptions = useMemo(
@@ -231,9 +230,9 @@ export default function Cash() {
   );
 
   return (
-    <div className={rtlClass}>
+    <div className="space-y-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-xl font-semibold">{t('cash.title')}</h2>
+        <h1 className="text-2xl font-bold">{t('cash.title')}</h1>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => { setTransferError(null); setTransferOpen(true); }}>
             {t('cash.transfer')}
@@ -247,25 +246,25 @@ export default function Cash() {
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.totalCash')}</p>
-            <p className="text-2xl font-bold">{totalCash.toLocaleString()}</p>
+            <p className="text-2xl font-bold tabular-nums">{money(totalCash)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.totalBank')}</p>
-            <p className="text-2xl font-bold">{totalBank.toLocaleString()}</p>
+            <p className="text-2xl font-bold tabular-nums">{money(totalBank)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.total')}</p>
-            <p className="text-2xl font-bold text-primary">{total.toLocaleString()}</p>
+            <p className="text-2xl font-bold text-primary tabular-nums">{money(total)}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="text-center">
             <p className="text-sm text-muted-foreground">{t('cash.accountsCount')}</p>
-            <p className="text-2xl font-bold">{accounts.length}</p>
+            <p className="text-2xl font-bold tabular-nums">{number(accounts.length)}</p>
           </CardContent>
         </Card>
       </div>
@@ -292,8 +291,8 @@ export default function Cash() {
                     <TableRow>
                       <TableHead>{t('cash.accountName')}</TableHead>
                       <TableHead>{t('cash.accountType')}</TableHead>
-                      <TableHead>{t('cash.openingBalance')}</TableHead>
-                      <TableHead>{t('cash.currentBalance')}</TableHead>
+                      <TableHead className="text-end">{t('cash.openingBalance')}</TableHead>
+                      <TableHead className="text-end">{t('cash.currentBalance')}</TableHead>
                       <TableHead>{t('common.status')}</TableHead>
                       <TableHead>{t('common.actions')}</TableHead>
                     </TableRow>
@@ -303,8 +302,8 @@ export default function Cash() {
                       <TableRow key={account.cashAccountID}>
                         <TableCell>{account.name}</TableCell>
                         <TableCell>{t(`cash.accountTypes.${account.type.toLowerCase()}`)}</TableCell>
-                        <TableCell>{account.openingBalance.toLocaleString()}</TableCell>
-                        <TableCell className="font-medium">{account.currentBalance.toLocaleString()}</TableCell>
+                        <TableCell className="text-end tabular-nums">{money(account.openingBalance)}</TableCell>
+                        <TableCell className="text-end font-medium tabular-nums">{money(account.currentBalance)}</TableCell>
                         <TableCell>{account.isActive ? t('common.active') : t('common.inactive')}</TableCell>
                         <TableCell>
                           <div className="flex gap-1">
@@ -381,7 +380,7 @@ export default function Cash() {
                       <TableHead>{t('common.date')}</TableHead>
                       <TableHead>{t('cash.account')}</TableHead>
                       <TableHead>{t('cash.direction')}</TableHead>
-                      <TableHead>{t('common.amount')}</TableHead>
+                      <TableHead className="text-end">{t('common.amount')}</TableHead>
                       <TableHead>{t('common.category')}</TableHead>
                       <TableHead>{t('cash.party')}</TableHead>
                       <TableHead>{t('common.reference')}</TableHead>
@@ -390,11 +389,14 @@ export default function Cash() {
                   <TableBody>
                     {transactions.map((tx: CashTransactionDto) => (
                       <TableRow key={tx.cashTransactionID}>
-                        <TableCell>{tx.transactionDate}</TableCell>
+                        <TableCell className="tabular-nums">{date(tx.transactionDate)}</TableCell>
                         <TableCell>{tx.cashAccountName}</TableCell>
                         <TableCell>{tx.direction === 'In' ? t('cash.directionIn') : t('cash.directionOut')}</TableCell>
-                        <TableCell className={tx.direction === 'In' ? 'text-green-600' : 'text-red-600'}>
-                          {tx.amount.toLocaleString()}
+                        <TableCell className={cn(
+                          'text-end tabular-nums',
+                          tx.direction === 'In' ? 'text-green-600' : 'text-red-600',
+                        )}>
+                          {money(tx.amount)}
                         </TableCell>
                         <TableCell>{categoryLabel(tx.category)}</TableCell>
                         <TableCell>{tx.partyName || '—'}</TableCell>
@@ -404,12 +406,12 @@ export default function Cash() {
                   </TableBody>
                 </Table>
                 <div className="mt-3 flex items-center justify-between text-sm text-muted-foreground">
-                  <span>{t('common.total')}: {transactionsData?.totalCount ?? 0}</span>
+                  <span>{t('common.totalRecords', { count: transactionsData?.totalCount ?? 0 })}</span>
                   <div className="flex items-center gap-2">
                     <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
                       {t('common.previous')}
                     </Button>
-                    <span>{page} / {Math.max(1, transactionsData?.totalPages ?? 1)}</span>
+                    <span>{t('common.pageInfo', { page, total: Math.max(1, transactionsData?.totalPages ?? 1) })}</span>
                     <Button
                       size="sm"
                       variant="outline"
@@ -438,15 +440,15 @@ export default function Cash() {
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
                   <div>
                     <p className="text-sm text-muted-foreground">{t('cash.totalCash')}</p>
-                    <p className="text-3xl font-bold text-primary">{totalCash.toLocaleString()}</p>
+                    <p className="text-3xl font-bold text-primary tabular-nums">{money(totalCash)}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{t('cash.totalBank')}</p>
-                    <p className="text-3xl font-bold">{totalBank.toLocaleString()}</p>
+                    <p className="text-3xl font-bold tabular-nums">{money(totalBank)}</p>
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">{t('cash.total')}</p>
-                    <p className="text-3xl font-bold">{total.toLocaleString()}</p>
+                    <p className="text-3xl font-bold tabular-nums">{money(total)}</p>
                   </div>
                 </div>
 
@@ -457,7 +459,7 @@ export default function Cash() {
                       <TableRow>
                         <TableHead>{t('cash.accountName')}</TableHead>
                         <TableHead>{t('cash.accountType')}</TableHead>
-                        <TableHead>{t('cash.currentBalance')}</TableHead>
+                        <TableHead className="text-end">{t('cash.currentBalance')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -465,7 +467,7 @@ export default function Cash() {
                         <TableRow key={account.cashAccountID}>
                           <TableCell>{account.name}</TableCell>
                           <TableCell>{t(`cash.accountTypes.${account.type.toLowerCase()}`)}</TableCell>
-                          <TableCell>{account.currentBalance.toLocaleString()}</TableCell>
+                          <TableCell className="text-end tabular-nums">{money(account.currentBalance)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>

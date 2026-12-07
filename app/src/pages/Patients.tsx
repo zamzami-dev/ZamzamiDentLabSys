@@ -7,8 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
 import { Plus, Search, User } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
@@ -22,7 +20,6 @@ import { getErrorMessage } from '@/api/client';
 
 export default function Patients() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -132,24 +129,24 @@ export default function Patients() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('patients.title')}</h1>
         <Button onClick={openCreate}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 me-2" />
           {t('patients.newPatient')}
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center gap-4">
             <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('common.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
           </div>
@@ -166,20 +163,20 @@ export default function Patients() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('patients.name')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('patients.gender')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('patients.age')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('patients.phone')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('clinics.title')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('cases.title')}</TableHead>
-                  <TableHead className={isRTL ? 'text-right' : ''}>{t('common.actions')}</TableHead>
+                  <TableHead className="text-start">{t('patients.name')}</TableHead>
+                  <TableHead className="text-start">{t('patients.gender')}</TableHead>
+                  <TableHead className="text-start">{t('patients.age')}</TableHead>
+                  <TableHead className="text-start">{t('patients.phone')}</TableHead>
+                  <TableHead className="text-start">{t('clinics.title')}</TableHead>
+                  <TableHead className="text-start">{t('cases.title')}</TableHead>
+                  <TableHead className="text-start">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filtered.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>
-                      <div className={cn('flex items-center gap-2', isRTL && 'flex-row-reverse')}>
+                      <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                           <User className="w-4 h-4 text-primary" />
                         </div>
@@ -194,7 +191,7 @@ export default function Patients() {
                     <TableCell>{p.dentistName}</TableCell>
                     <TableCell>{p.casesCount}</TableCell>
                     <TableCell>
-                      <div className={cn('flex items-center gap-1', isRTL && 'flex-row-reverse')}>
+                      <div className="flex items-center gap-1">
                         <Button variant="ghost" size="sm" onClick={() => openEdit(p)}>
                           {t('common.edit')}
                         </Button>

@@ -7,13 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
+import { useFormat } from '@/hooks/useFormat';
 import { Plus, Search, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { usersService, rolesService } from '@/api/services';
-import { formatDate } from '@/api/mappers';
 import type { RoleDto, UserListDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -22,7 +20,7 @@ import { getErrorMessage } from '@/api/client';
 
 export default function Users() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { date } = useFormat();
   const { user: currentUser } = useAuth();
 
   const [search, setSearch] = useState('');
@@ -163,13 +161,13 @@ export default function Users() {
 
   return (
     <div className="space-y-6">
-      <div className={cn('flex items-center justify-between', isRTL && 'flex-row-reverse')}>
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">{t('users.title')}</h1>
           <p className="text-sm text-muted-foreground">{t('users.subtitle')}</p>
         </div>
         <Button onClick={openCreate}>
-          <Plus className="w-4 h-4 mr-2" />
+          <Plus className="w-4 h-4 me-2" />
           {t('users.newUser')}
         </Button>
       </div>
@@ -196,14 +194,14 @@ export default function Users() {
 
       <Card>
         <CardContent className="p-4">
-          <div className={cn('flex items-center gap-4', isRTL && 'flex-row-reverse')}>
+          <div className="flex items-center gap-4">
             <div className="relative flex-1 max-w-sm">
-              <Search className={cn('absolute top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground', isRTL ? 'right-3' : 'left-3')} />
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder={t('users.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className={isRTL ? 'pr-10' : 'pl-10'}
+                className="ps-10"
               />
             </div>
           </div>
@@ -225,7 +223,7 @@ export default function Users() {
                   <TableHead>{t('users.role')}</TableHead>
                   <TableHead>{t('users.status')}</TableHead>
                   <TableHead>{t('users.lastLogin')}</TableHead>
-                  <TableHead className={isRTL ? 'text-left' : 'text-right'}>{t('common.actions')}</TableHead>
+                  <TableHead className="text-end">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -234,7 +232,7 @@ export default function Users() {
                   return (
                     <TableRow key={u.userID}>
                       <TableCell>
-                        <div className={cn('flex flex-col', isRTL && 'items-end')}>
+                        <div className="flex flex-col">
                           <span className="font-medium">{u.fullName}</span>
                           <span className="text-xs text-muted-foreground">@{u.username}</span>
                         </div>
@@ -249,10 +247,10 @@ export default function Users() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {u.lastLogin ? formatDate(u.lastLogin) : t('users.never')}
+                        {u.lastLogin ? date(u.lastLogin) : t('users.never')}
                       </TableCell>
                       <TableCell>
-                        <div className={cn('flex items-center gap-2', isRTL ? 'justify-start flex-row-reverse' : 'justify-end')}>
+                        <div className="flex items-center justify-end gap-2">
                           <Button variant="outline" size="sm" onClick={() => openEdit(u)}>
                             {t('common.edit')}
                           </Button>

@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useLanguage } from '@/hooks/useLanguage';
-import { cn } from '@/lib/utils';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
+import { useFormat } from '@/hooks/useFormat';
 import { reportsService, balancesService } from '@/api/services';
-import { mapDashboardStats, mapStatusBreakdown, mapMonthlyRevenue, mapRecentActivity } from '@/api/mappers';
+import {
+  mapDashboardStats,
+  mapStatusBreakdown,
+  mapMonthlyRevenue,
+  mapRecentActivity,
+} from '@/api/mappers';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import {
   Briefcase,
@@ -36,7 +40,7 @@ import {
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const { isRTL } = useLanguage();
+  const { money, number, monthName, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -63,8 +67,14 @@ export default function Dashboard() {
   if (!report) return <EmptyStateFallback />;
 
   const stats = mapDashboardStats(report);
-  const monthlyData = revenue ? mapMonthlyRevenue(revenue) : [];
-  const statusBreakdown = mapStatusBreakdown(report);
+  const monthlyData = (revenue ? mapMonthlyRevenue(revenue) : []).map((item) => ({
+    ...item,
+    month: item.monthIndex != null ? monthName(item.monthIndex + 1, 'short') : item.month,
+  }));
+  const statusBreakdown = mapStatusBreakdown(report).map((item) => ({
+    ...item,
+    status: t(`cases.statuses.${item.status}`, item.status),
+  }));
   const recentActivity = mapRecentActivity(report);
 
   const statCards = [
@@ -75,7 +85,7 @@ export default function Dashboard() {
     { key: 'totalClinics', value: stats.totalClinics, icon: Building2, color: 'text-purple-500', bg: 'bg-purple-500/10' },
     { key: 'totalDentists', value: stats.totalDentists, icon: Stethoscope, color: 'text-cyan-500', bg: 'bg-cyan-500/10' },
     { key: 'totalPatients', value: stats.totalPatients, icon: Users, color: 'text-pink-500', bg: 'bg-pink-500/10' },
-    { key: 'revenue', value: `$${stats.revenue.toLocaleString()}`, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+    { key: 'revenue', value: stats.revenue, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10', money: true },
     { key: 'pendingInvoices', value: stats.pendingInvoices, icon: FileText, color: 'text-orange-500', bg: 'bg-orange-500/10' },
     { key: 'lowStock', value: stats.lowStock, icon: AlertTriangle, color: 'text-rose-500', bg: 'bg-rose-500/10' },
   ];
@@ -83,26 +93,28 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
+      <div className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">{t('dashboard.title')}</h1>
-        <p className="text-muted-foreground mt-1">
+        <p className="text-muted-foreground">
           {t('dashboard.welcome')}, {user?.fullName || user?.username || 'Admin'}
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         {statCards.map((stat) => {
           const Icon = stat.icon;
           return (
-            <Card key={stat.key} className="hover:shadow-md transition-shadow">
+            <Card key={stat.key} className="transition-shadow hover:shadow-md">
               <CardContent className="p-4">
-                <div className={cn('flex items-start gap-3', isRTL ? 'flex-row-reverse' : '')}>
-                  <div className={cn('p-2 rounded-lg', stat.bg)}>
-                    <Icon className={cn('w-5 h-5', stat.color)} />
+                <div className="flex items-start gap-3">
+                  <div className={`rounded-lg p-2 ${stat.bg}`}>
+                    <Icon className={`h-5 w-5 ${stat.color}`} />
                   </div>
-                  <div className={isRTL ? 'text-right' : ''}>
-                    <p className="text-2xl font-bold">{stat.value}</p>
+                  <div className="min-w-0">
+                    <p className="truncate text-2xl font-bold tabular-nums">
+                      {stat.money ? money(stat.value) : number(stat.value)}
+                    </p>
                     <p className="text-xs text-muted-foreground">
                       {t(`dashboard.stats.${stat.key}`)}
                     </p>
@@ -116,7 +128,7 @@ export default function Dashboard() {
 
       {/* Financial KPIs */}
       {balances && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
             { key: 'receivables', value: balances.totalReceivables, icon: DollarSign, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
             { key: 'payables', value: balances.totalPayables, icon: FileText, color: 'text-rose-500', bg: 'bg-rose-500/10' },
@@ -126,14 +138,14 @@ export default function Dashboard() {
           ].map((stat) => {
             const Icon = stat.icon;
             return (
-              <Card key={stat.key} className="hover:shadow-md transition-shadow">
+              <Card key={stat.key} className="transition-shadow hover:shadow-md">
                 <CardContent className="p-4">
-                  <div className={cn('flex items-start gap-3', isRTL ? 'flex-row-reverse' : '')}>
-                    <div className={cn('p-2 rounded-lg', stat.bg)}>
-                      <Icon className={cn('w-5 h-5', stat.color)} />
+                  <div className="flex items-start gap-3">
+                    <div className={`rounded-lg p-2 ${stat.bg}`}>
+                      <Icon className={`h-5 w-5 ${stat.color}`} />
                     </div>
-                    <div className={isRTL ? 'text-right' : ''}>
-                      <p className="text-2xl font-bold">${stat.value.toLocaleString()}</p>
+                    <div className="min-w-0">
+                      <p className="truncate text-2xl font-bold tabular-nums">{money(stat.value)}</p>
                       <p className="text-xs text-muted-foreground">
                         {t(`dashboard.financial.${stat.key}`)}
                       </p>
@@ -147,7 +159,7 @@ export default function Dashboard() {
       )}
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t('dashboard.charts.casesOverview')}</CardTitle>
@@ -157,15 +169,25 @@ export default function Dashboard() {
               <BarChart data={monthlyData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <YAxis
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickFormatter={(value) => number(Number(value))}
+                />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
                   }}
+                  formatter={(value) => number(Number(value))}
                 />
-                <Bar dataKey="cases" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                <Bar
+                  dataKey="cases"
+                  name={t('dashboard.chartLabels.cases')}
+                  fill="hsl(var(--primary))"
+                  radius={[4, 4, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -186,17 +208,23 @@ export default function Dashboard() {
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                <YAxis
+                  stroke="hsl(var(--muted-foreground))"
+                  fontSize={12}
+                  tickFormatter={(value) => number(Number(value))}
+                />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
                   }}
+                  formatter={(value) => money(Number(value))}
                 />
                 <Area
                   type="monotone"
                   dataKey="revenue"
+                  name={t('dashboard.chartLabels.revenue')}
                   stroke="hsl(var(--primary))"
                   fillOpacity={1}
                   fill="url(#revenueGradient)"
@@ -208,7 +236,7 @@ export default function Dashboard() {
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">{t('dashboard.charts.casesByStatus')}</CardTitle>
@@ -236,6 +264,7 @@ export default function Dashboard() {
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '8px',
                   }}
+                  formatter={(value) => number(Number(value))}
                 />
                 <Legend />
               </PieChart>
@@ -249,39 +278,49 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
-              {recentActivity.map((activity) => (
-                <div
-                  key={activity.id}
-                  className={cn(
-                    'flex items-start gap-3 pb-3 border-b border-border last:border-0',
-                    isRTL ? 'flex-row-reverse text-right' : '',
-                  )}
-                >
+              {recentActivity.length === 0 && (
+                <p className="text-sm text-muted-foreground">{t('common.noData')}</p>
+              )}
+              {recentActivity.map((activity) => {
+                const params: Record<string, string | number> = { ...activity.actionParams };
+                if (activity.type === 'case' && params.statusKey) {
+                  params.status = t(`cases.statuses.${params.statusKey}`, String(params.status));
+                }
+                if (activity.type === 'inventory' && params.type) {
+                  params.type = t(`dashboard.alertTypes.${params.type}`, String(params.type));
+                }
+
+                return (
                   <div
-                    className={cn(
-                      'w-2 h-2 rounded-full mt-2 flex-shrink-0',
-                      activity.type === 'case' && 'bg-blue-500',
-                      activity.type === 'invoice' && 'bg-green-500',
-                      activity.type === 'payment' && 'bg-purple-500',
-                      activity.type === 'inventory' && 'bg-orange-500',
-                      activity.type === 'clinic' && 'bg-cyan-500',
-                    )}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">{activity.action}</p>
+                    key={activity.id}
+                    className="flex items-start gap-3 border-b border-border pb-3 last:border-0"
+                  >
                     <div
-                      className={cn(
-                        'flex items-center gap-2 mt-1 text-xs text-muted-foreground',
-                        isRTL ? 'flex-row-reverse' : '',
-                      )}
-                    >
-                      <span>{activity.user}</span>
-                      <span>•</span>
-                      <span>{activity.time}</span>
+                      className={`mt-2 h-2 w-2 flex-shrink-0 rounded-full ${
+                        activity.type === 'case'
+                          ? 'bg-blue-500'
+                          : activity.type === 'invoice'
+                            ? 'bg-green-500'
+                            : activity.type === 'payment'
+                              ? 'bg-purple-500'
+                              : activity.type === 'inventory'
+                                ? 'bg-orange-500'
+                                : 'bg-cyan-500'
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium">
+                        {t(activity.actionKey, params)}
+                      </p>
+                      <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+                        <span>{activity.user}</span>
+                        <span>•</span>
+                        <span>{date(activity.time)}</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </CardContent>
         </Card>

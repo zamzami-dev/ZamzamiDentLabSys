@@ -40,6 +40,7 @@ namespace Application.Features.Labs
                 Address = lab.Address,
                 Country = lab.Country,
                 City = lab.City,
+                Currency = lab.Currency,
                 SubscriptionPlan = lab.SubscriptionPlan.ToString(),
                 SubscriptionExpiry = lab.SubscriptionExpiry,
                 IsActive = lab.IsActive
@@ -82,6 +83,8 @@ namespace Application.Features.Labs
             lab.Address = request.Data.Address;
             lab.Country = request.Data.Country;
             lab.City = request.Data.City;
+            if (!string.IsNullOrWhiteSpace(request.Data.Currency))
+                lab.Currency = request.Data.Currency.Trim().ToUpperInvariant();
             lab.UpdatedAt = _dateTime.Now;
 
             await _unitOfWork.SaveChangesAsync();

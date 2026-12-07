@@ -361,7 +361,7 @@ export const expensesService = {
 };
 
 export const salariesService = {
-  list: (labId: number, params: { employeeId?: number; periodYear?: number; periodMonth?: number; search?: string; page?: number; pageSize?: number } = {}) =>
+  list: (labId: number, params: { employeeId?: number; periodYear?: number; periodMonth?: number; status?: string; search?: string; page?: number; pageSize?: number } = {}) =>
     data(api.get<SalaryPaymentDto[]>('/Salaries', { params: { labId, ...params } })),
   create: (payload: {
     labID: number;
