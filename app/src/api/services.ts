@@ -9,6 +9,8 @@ import type {
   CaseRequestPayload,
   ClinicDto,
   ClinicPayload,
+  ClinicARReportDto,
+  TechnicianPerformanceDto,
   CreateCasePayload,
   CreateUserPayload,
   DashboardReportDto,
@@ -432,6 +434,10 @@ export const reportsService = {
   dashboard: (labId: number) => data(api.get<DashboardReportDto>(`/Reports/dashboard/${labId}`)),
   revenue: (labId: number, from: string, to: string, groupBy = 'month') =>
     data(api.get<RevenueReportDto[]>(`/Reports/revenue/${labId}`, { params: { from, to, groupBy } })),
+  clinicAR: (labId: number) =>
+    data(api.get<ClinicARReportDto[]>(`/Reports/clinic-ar/${labId}`)),
+  technicianPerformance: (labId: number) =>
+    data(api.get<TechnicianPerformanceDto[]>(`/Reports/technician-performance/${labId}`)),
 };
 
 export const custodyService = {
@@ -513,6 +519,12 @@ export const backupsService = {
 export const labsService = {
   current: () => data(api.get<LabSettingsDto>('/Labs/current')),
   updateCurrent: (payload: LabSettingsPayload) => data(api.put<boolean>('/Labs/current', payload)),
+  uploadLogo: (file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    return data(api.post<LabSettingsDto>('/Labs/current/logo', form));
+  },
+  deleteLogo: () => data(api.delete<LabSettingsDto>('/Labs/current/logo')),
 };
 
 export const usersService = {

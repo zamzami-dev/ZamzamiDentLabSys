@@ -20,6 +20,10 @@ import { useAuth } from '@/auth/AuthContext';
 import { useFormat } from '@/hooks/useFormat';
 import { cn } from '@/lib/utils';
 import type { VoucherDto, CashAccountDto } from '@/api/types';
+import { ExportButtons } from '@/features/printing/ExportButtons';
+import { DocumentActions } from '@/features/printing/DocumentActions';
+import { buildVoucherPrintModel } from '@/features/printing/documentModels';
+import type { PrintColumn } from '@/features/printing/types';
 
 const STATUS_COLORS: Record<string, string> = {
   Draft: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -38,7 +42,7 @@ interface VoucherFilters {
 const EMPTY_FILTERS: VoucherFilters = { type: '', status: '', search: '' };
 
 export default function Vouchers() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -93,6 +97,27 @@ export default function Vouchers() {
   );
 
   const today = new Date().toISOString().slice(0, 10);
+
+  const voucherColumns: PrintColumn[] = useMemo(
+    () => [
+      { key: 'voucherNumber', label: t('vouchers.number') },
+      {
+        key: 'type',
+        label: t('common.type'),
+        format: (v) => (v === 'Receipt' ? t('vouchers.receipt') : t('vouchers.payment')),
+      },
+      { key: 'amount', label: t('common.amount'), align: 'end', format: (v) => money(Number(v)) },
+      { key: 'cashAccountName', label: t('cash.account') },
+      { key: 'partyName', label: t('vouchers.partyName') },
+      { key: 'voucherDate', label: t('common.date'), format: (v) => date(String(v)) },
+      {
+        key: 'status',
+        label: t('common.status'),
+        format: (v) => t(`vouchers.statuses.${v}`, String(v)),
+      },
+    ],
+    [t, money, date],
+  );
 
   const fields: FieldDef[] = [
     {
@@ -161,9 +186,17 @@ export default function Vouchers() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('nav.vouchers')}</h1>
-        <Button onClick={() => { setEditing(null); setFormError(null); setDialogOpen(true); }}>
-          {t('vouchers.newVoucher')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <ExportButtons
+            title={t('vouchers.title')}
+            columns={voucherColumns}
+            rows={items as unknown as Record<string, unknown>[]}
+            fileName={t('vouchers.title')}
+          />
+          <Button onClick={() => { setEditing(null); setFormError(null); setDialogOpen(true); }}>
+            {t('vouchers.newVoucher')}
+          </Button>
+        </div>
       </div>
 
       {error && <p className="text-sm text-destructive">{error}</p>}
@@ -256,6 +289,7 @@ export default function Vouchers() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-1">
+                      <DocumentActions document={buildVoucherPrintModel(v, i18n.language)} />
                       {v.status === 'Draft' && (
                         <>
                           <Button size="sm" variant="ghost" onClick={() => { setEditing(v); setFormError(null); setDialogOpen(true); }}>

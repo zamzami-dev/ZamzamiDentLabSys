@@ -3,6 +3,7 @@ import { Outlet } from 'react-router';
 import { cn } from '@/lib/utils';
 import { AppSidebar } from './AppSidebar';
 import { AppNavbar } from './AppNavbar';
+import { TableExportBar } from '@/features/printing/TableExportBar';
 
 export function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -22,6 +23,7 @@ export function AppLayout() {
       >
         <AppNavbar sidebarOpen={sidebarOpen} onToggleSidebar={toggleSidebar} />
         <main className="p-4 pt-20 sm:p-6 sm:pt-20">
+          <TableExportBar />
           <Outlet />
         </main>
       </div>

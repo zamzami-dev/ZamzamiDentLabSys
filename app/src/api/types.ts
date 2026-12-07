@@ -390,6 +390,13 @@ export interface InvoiceLineDto {
 }
 
 export interface InvoiceDto extends InvoiceListDto {
+  clinicID: number;
+  clinicContactPerson?: string | null;
+  clinicPhone?: string | null;
+  clinicEmail?: string | null;
+  clinicAddress?: string | null;
+  clinicTaxNumber?: string | null;
+  notes?: string | null;
   subTotal: number;
   discountAmount: number;
   taxAmount: number;
@@ -624,6 +631,19 @@ export interface LabSettingsDto {
   country?: string | null;
   city?: string | null;
   currency: string;
+  logoURL?: string | null;
+  printHeaderText?: string | null;
+  printFooterText?: string | null;
+  printShowLogo: boolean;
+  printShowLabName: boolean;
+  printShowAddress: boolean;
+  printShowPhone: boolean;
+  printShowEmail: boolean;
+  printShowDate: boolean;
+  printShowUserName: boolean;
+  printShowPageNumbers: boolean;
+  printPaperSize: string;
+  printOrientation: string;
   subscriptionPlan: string;
   subscriptionExpiry?: string | null;
   isActive: boolean;
@@ -638,6 +658,43 @@ export interface LabSettingsPayload {
   country?: string | null;
   city?: string | null;
   currency?: string | null;
+  printHeaderText?: string | null;
+  printFooterText?: string | null;
+  printShowLogo: boolean;
+  printShowLabName: boolean;
+  printShowAddress: boolean;
+  printShowPhone: boolean;
+  printShowEmail: boolean;
+  printShowDate: boolean;
+  printShowUserName: boolean;
+  printShowPageNumbers: boolean;
+  printPaperSize: string;
+  printOrientation: string;
+}
+
+export interface ClinicARReportDto {
+  clinicID: number;
+  clinicName: string;
+  paymentTerms: string;
+  totalInvoices: number;
+  totalBilled: number;
+  totalPaid: number;
+  outstandingBalance: number;
+  overdueAmount: number;
+  latestDueDate?: string | null;
+}
+
+export interface TechnicianPerformanceDto {
+  technicianID: number;
+  technicianName: string;
+  specialization?: string | null;
+  totalSteps: number;
+  totalMinutes?: number | null;
+  totalLaborCost: number;
+  avgMinutesPerStep?: number | null;
+  passedQC: number;
+  failedQC: number;
+  qcPassRate: number;
 }
 
 // ---- User management / roles / permissions ----

@@ -663,9 +663,37 @@
   "settings": {
     "tabs": {
       "general": "General",
+      "printing": "Printing & Reports",
       "language": "Language",
       "notifications": "Notifications",
       "security": "Security"
+    },
+    "print": {
+      "title": "Printing & Export Settings",
+      "logo": "Laboratory Logo",
+      "logoHint": "The logo appears in the header of every printed page. Allowed: PNG, JPG, or WEBP up to 2 MB.",
+      "uploadLogo": "Upload Logo",
+      "headerText": "Extra Header Text",
+      "footerText": "Footer Text",
+      "elements": "Elements Shown in Header & Footer",
+      "showLogo": "Show logo",
+      "showLabName": "Show lab name",
+      "showAddress": "Show address",
+      "showPhone": "Show phone",
+      "showEmail": "Show email",
+      "showDate": "Show print date",
+      "showUserName": "Show user name",
+      "showPageNumbers": "Show page numbers",
+      "paperSize": "Paper Size",
+      "orientation": "Orientation",
+      "portrait": "Portrait",
+      "landscape": "Landscape",
+      "preview": "Live Preview",
+      "previewTitle": "Preview Sample",
+      "previewSubtitle": "This is how the header and footer will look on printed documents.",
+      "previewRow1": "Zirconia crown",
+      "previewRow2": "Full denture set",
+      "previewTotal": "Total"
     },
     "labInfo": "Laboratory Information",
     "labName": "Lab Name",
@@ -880,6 +908,55 @@
       "allEmployees": "All employees"
     },
     "searchPlaceholder": "Search by number or employee..."
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Revenue, receivables aging, performance and balance reports with printing and export.",
+    "from": "From",
+    "to": "To",
+    "groupBy": "Group by",
+    "groupByOptions": {
+      "day": "Daily",
+      "week": "Weekly",
+      "month": "Monthly",
+      "year": "Yearly"
+    },
+    "tabs": {
+      "revenue": "Revenue",
+      "clinicAR": "Clinic Receivables Aging",
+      "technicians": "Technician Performance",
+      "balances": "Balances Summary"
+    },
+    "revenueTitle": "Revenue Report",
+    "clinicARTitle": "Clinic Receivables Aging Report",
+    "techniciansTitle": "Technician Performance Report",
+    "balancesTitle": "Balances Summary",
+    "columns": {
+      "period": "Period",
+      "caseCount": "Cases",
+      "revenue": "Revenue",
+      "cost": "Cost",
+      "profit": "Profit",
+      "profitMargin": "Profit Margin",
+      "clinic": "Clinic",
+      "invoices": "Invoices",
+      "billed": "Billed",
+      "paid": "Paid",
+      "outstanding": "Outstanding",
+      "overdue": "Overdue",
+      "latestDue": "Latest Due",
+      "technician": "Technician",
+      "specialization": "Specialization",
+      "steps": "Steps",
+      "minutes": "Minutes",
+      "avgMinutes": "Avg Min/Step",
+      "laborCost": "Labor Cost",
+      "passedQC": "Passed QC",
+      "failedQC": "Failed QC",
+      "qcPassRate": "QC Pass Rate",
+      "balanceItem": "Item",
+      "amount": "Amount"
+    }
   },
   "balances": {
     "title": "Balances",

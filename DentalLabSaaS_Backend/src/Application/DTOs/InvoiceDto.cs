@@ -8,7 +8,14 @@ namespace Application.DTOs
     {
         public int InvoiceID { get; set; }
         public string InvoiceNumber { get; set; } = string.Empty;
+        public int ClinicID { get; set; }
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicContactPerson { get; set; }
+        public string? ClinicPhone { get; set; }
+        public string? ClinicEmail { get; set; }
+        public string? ClinicAddress { get; set; }
+        public string? ClinicTaxNumber { get; set; }
+        public string? Notes { get; set; }
         public DateTime InvoiceDate { get; set; }
         public DateTime DueDate { get; set; }
         public decimal SubTotal { get; set; }

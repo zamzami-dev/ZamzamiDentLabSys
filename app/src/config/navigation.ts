@@ -27,6 +27,7 @@ import {
   Calculator,
   ScrollText,
   Wallet,
+  BarChart3,
 } from 'lucide-react';
 import { hasPermission, isAdmin } from '@/auth/access';
 import type { UserDto } from '@/api/types';
@@ -81,6 +82,7 @@ export const navGroups: NavGroup[] = [
       { path: '/salaries', icon: Wallet, labelKey: 'nav.salaries', permission: 'salaries.view' },
       { path: '/custody', icon: HandCoins, labelKey: 'nav.custody', permission: 'custody.view' },
       { path: '/balances', icon: Scale, labelKey: 'nav.balances', permission: 'balances.view' },
+      { path: '/reports', icon: BarChart3, labelKey: 'nav.reports', permission: 'reports.view' },
     ],
   },
   {

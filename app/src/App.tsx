@@ -34,6 +34,7 @@ const Vouchers = lazy(() => import('@/pages/Vouchers'));
 const Purchases = lazy(() => import('@/pages/Purchases'));
 const Custody = lazy(() => import('@/pages/Custody'));
 const Balances = lazy(() => import('@/pages/Balances'));
+const Reports = lazy(() => import('@/pages/Reports'));
 
 export default function App() {
   return (
@@ -60,6 +61,7 @@ export default function App() {
             <Route path="/purchases" element={<Purchases />} />
             <Route path="/custody" element={<Custody />} />
             <Route path="/balances" element={<Balances />} />
+            <Route path="/reports" element={<Reports />} />
             <Route path="/cash" element={<Cash />} />
             <Route path="/technicians" element={<Technicians />} />
             <Route path="/work-stages" element={<WorkStages />} />

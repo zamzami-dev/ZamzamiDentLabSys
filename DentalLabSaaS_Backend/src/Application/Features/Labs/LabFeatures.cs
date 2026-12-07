@@ -41,6 +41,19 @@ namespace Application.Features.Labs
                 Country = lab.Country,
                 City = lab.City,
                 Currency = lab.Currency,
+                LogoURL = lab.LogoURL,
+                PrintHeaderText = lab.PrintHeaderText,
+                PrintFooterText = lab.PrintFooterText,
+                PrintShowLogo = lab.PrintShowLogo,
+                PrintShowLabName = lab.PrintShowLabName,
+                PrintShowAddress = lab.PrintShowAddress,
+                PrintShowPhone = lab.PrintShowPhone,
+                PrintShowEmail = lab.PrintShowEmail,
+                PrintShowDate = lab.PrintShowDate,
+                PrintShowUserName = lab.PrintShowUserName,
+                PrintShowPageNumbers = lab.PrintShowPageNumbers,
+                PrintPaperSize = lab.PrintPaperSize,
+                PrintOrientation = lab.PrintOrientation,
                 SubscriptionPlan = lab.SubscriptionPlan.ToString(),
                 SubscriptionExpiry = lab.SubscriptionExpiry,
                 IsActive = lab.IsActive
@@ -85,8 +98,52 @@ namespace Application.Features.Labs
             lab.City = request.Data.City;
             if (!string.IsNullOrWhiteSpace(request.Data.Currency))
                 lab.Currency = request.Data.Currency.Trim().ToUpperInvariant();
+            lab.PrintHeaderText = string.IsNullOrWhiteSpace(request.Data.PrintHeaderText) ? null : request.Data.PrintHeaderText.Trim();
+            lab.PrintFooterText = string.IsNullOrWhiteSpace(request.Data.PrintFooterText) ? null : request.Data.PrintFooterText.Trim();
+            lab.PrintShowLogo = request.Data.PrintShowLogo;
+            lab.PrintShowLabName = request.Data.PrintShowLabName;
+            lab.PrintShowAddress = request.Data.PrintShowAddress;
+            lab.PrintShowPhone = request.Data.PrintShowPhone;
+            lab.PrintShowEmail = request.Data.PrintShowEmail;
+            lab.PrintShowDate = request.Data.PrintShowDate;
+            lab.PrintShowUserName = request.Data.PrintShowUserName;
+            lab.PrintShowPageNumbers = request.Data.PrintShowPageNumbers;
+            lab.PrintPaperSize = string.IsNullOrWhiteSpace(request.Data.PrintPaperSize) ? "A4" : request.Data.PrintPaperSize.Trim();
+            lab.PrintOrientation = string.IsNullOrWhiteSpace(request.Data.PrintOrientation) ? "Portrait" : request.Data.PrintOrientation.Trim();
             lab.UpdatedAt = _dateTime.Now;
 
+            await _unitOfWork.SaveChangesAsync();
+            return true;
+        }
+    }
+
+    public record UpdateCurrentLabLogoCommand(string? LogoUrl) : IRequest<bool>;
+
+    public class UpdateCurrentLabLogoCommandHandler : IRequestHandler<UpdateCurrentLabLogoCommand, bool>
+    {
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
+        private readonly IDateTimeService _dateTime;
+
+        public UpdateCurrentLabLogoCommandHandler(
+            IUnitOfWork unitOfWork,
+            ICurrentUserService currentUser,
+            IDateTimeService dateTime)
+        {
+            _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
+            _dateTime = dateTime;
+        }
+
+        public async Task<bool> Handle(UpdateCurrentLabLogoCommand request, CancellationToken cancellationToken)
+        {
+            var labId = _currentUser.LabId ?? throw new ForbiddenAccessException();
+            var lab = await _unitOfWork.Labs.GetByIdAsync(labId);
+            if (lab == null || lab.IsDeleted)
+                throw new NotFoundException(nameof(Lab), labId);
+
+            lab.LogoURL = string.IsNullOrWhiteSpace(request.LogoUrl) ? null : request.LogoUrl.Trim();
+            lab.UpdatedAt = _dateTime.Now;
             await _unitOfWork.SaveChangesAsync();
             return true;
         }

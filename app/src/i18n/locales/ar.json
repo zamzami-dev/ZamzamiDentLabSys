@@ -663,9 +663,37 @@
   "settings": {
     "tabs": {
       "general": "عام",
+      "printing": "الطباعة والتقارير",
       "language": "اللغة",
       "notifications": "الإشعارات",
       "security": "الأمان"
+    },
+    "print": {
+      "title": "إعدادات الطباعة والتصدير",
+      "logo": "شعار المختبر",
+      "logoHint": "يظهر الشعار في رأس كل صفحة مطبوعة. الأنواع المسموحة: PNG أو JPG أو WEBP بحد أقصى 2 ميجابايت.",
+      "uploadLogo": "رفع شعار",
+      "headerText": "نص إضافي في الرأس",
+      "footerText": "نص التذييل",
+      "elements": "العناصر الظاهرة في الرأس والتذييل",
+      "showLogo": "إظهار الشعار",
+      "showLabName": "إظهار اسم المختبر",
+      "showAddress": "إظهار العنوان",
+      "showPhone": "إظهار الهاتف",
+      "showEmail": "إظهار البريد الإلكتروني",
+      "showDate": "إظهار تاريخ الطباعة",
+      "showUserName": "إظهار اسم المستخدم",
+      "showPageNumbers": "إظهار أرقام الصفحات",
+      "paperSize": "مقاس الورق",
+      "orientation": "اتجاه الصفحة",
+      "portrait": "عمودي",
+      "landscape": "أفقي",
+      "preview": "معاينة مباشرة",
+      "previewTitle": "نموذج معاينة",
+      "previewSubtitle": "هكذا سيظهر الرأس والتذييل في المستندات المطبوعة.",
+      "previewRow1": "تركيبة زيركون",
+      "previewRow2": "طقم أسنان كامل",
+      "previewTotal": "الإجمالي"
     },
     "labInfo": "معلومات المختبر",
     "labName": "اسم المختبر",
@@ -880,6 +908,55 @@
       "allEmployees": "كل الموظفين"
     },
     "searchPlaceholder": "بحث بالرقم أو الموظف..."
+  },
+  "reports": {
+    "title": "التقارير",
+    "subtitle": "تقارير الإيرادات وأعمار الديون والأداء والميزانية، مع إمكانية الطباعة والتصدير.",
+    "from": "من تاريخ",
+    "to": "إلى تاريخ",
+    "groupBy": "التجميع",
+    "groupByOptions": {
+      "day": "يومي",
+      "week": "أسبوعي",
+      "month": "شهري",
+      "year": "سنوي"
+    },
+    "tabs": {
+      "revenue": "الإيرادات",
+      "clinicAR": "أعمار ديون العيادات",
+      "technicians": "أداء الفنيين",
+      "balances": "ملخص الأرصدة"
+    },
+    "revenueTitle": "تقرير الإيرادات",
+    "clinicARTitle": "تقرير أعمار ديون العيادات",
+    "techniciansTitle": "تقرير أداء الفنيين",
+    "balancesTitle": "ملخص الأرصدة",
+    "columns": {
+      "period": "الفترة",
+      "caseCount": "عدد الحالات",
+      "revenue": "الإيراد",
+      "cost": "التكلفة",
+      "profit": "الربح",
+      "profitMargin": "هامش الربح",
+      "clinic": "العيادة",
+      "invoices": "الفواتير",
+      "billed": "المفوتر",
+      "paid": "المدفوع",
+      "outstanding": "المستحق",
+      "overdue": "المتأخر",
+      "latestDue": "آخر استحقاق",
+      "technician": "الفني",
+      "specialization": "التخصص",
+      "steps": "الخطوات",
+      "minutes": "الدقائق",
+      "avgMinutes": "متوسط الدقائق/خطوة",
+      "laborCost": "تكلفة العمل",
+      "passedQC": "اجتاز الفحص",
+      "failedQC": "لم يجتز الفحص",
+      "qcPassRate": "نسبة الاجتياز",
+      "balanceItem": "البند",
+      "amount": "المبلغ"
+    }
   },
   "balances": {
     "title": "الأرصدة",

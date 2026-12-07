@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+﻿import { useState, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,11 @@ import type { NotificationPreferenceDto } from '@/api/types';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import { validateField, type FieldDef } from '@/components/common/EntityFormDialog';
 import { getErrorMessage } from '@/api/client';
-import { Globe, Building2, Bell, Shield } from 'lucide-react';
+import { Globe, Building2, Bell, Shield, Printer, Upload, Trash2 } from 'lucide-react';
+import { usePrintSettings } from '@/features/printing/printSettings';
+import { buildPrintHtml } from '@/features/printing/buildPrintHtml';
+import { resolveAssetUrl } from '@/features/printing/utils';
+import type { PrintSettings } from '@/features/printing/types';
 
 const NOTIFICATION_TYPE_VALUES: Record<string, number> = {
   CaseReady: 1,
@@ -29,10 +33,11 @@ const NOTIFICATION_TYPE_VALUES: Record<string, number> = {
 };
 
 export default function Settings() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { language, isRTL, setLanguage } = useLanguage();
   const { setCurrency } = useCurrency();
   const { user } = useAuth();
+  const printSettingsCtx = usePrintSettings();
 
   const { data: lab, loading, error, reload } = useAsyncData(
     async () => await labsService.current(),
@@ -48,11 +53,25 @@ export default function Settings() {
     country: '',
     city: '',
     currency: DEFAULT_CURRENCY,
+    printHeaderText: '',
+    printFooterText: '',
+    printShowLogo: true,
+    printShowLabName: true,
+    printShowAddress: true,
+    printShowPhone: true,
+    printShowEmail: true,
+    printShowDate: true,
+    printShowUserName: true,
+    printShowPageNumbers: true,
+    printPaperSize: 'A4',
+    printOrientation: 'Portrait',
   });
   const [labSaving, setLabSaving] = useState(false);
   const [labError, setLabError] = useState<string | null>(null);
   const [labSuccess, setLabSuccess] = useState(false);
   const [labFieldErrors, setLabFieldErrors] = useState<Record<string, string>>({});
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
 
   const labFields: FieldDef[] = [
     { name: 'labName', label: t('settings.labName'), required: true, minLength: 2, maxLength: 150 },
@@ -77,6 +96,18 @@ export default function Settings() {
         country: lab.country ?? '',
         city: lab.city ?? '',
         currency: lab.currency || DEFAULT_CURRENCY,
+        printHeaderText: lab.printHeaderText ?? '',
+        printFooterText: lab.printFooterText ?? '',
+        printShowLogo: lab.printShowLogo ?? true,
+        printShowLabName: lab.printShowLabName ?? true,
+        printShowAddress: lab.printShowAddress ?? true,
+        printShowPhone: lab.printShowPhone ?? true,
+        printShowEmail: lab.printShowEmail ?? true,
+        printShowDate: lab.printShowDate ?? true,
+        printShowUserName: lab.printShowUserName ?? true,
+        printShowPageNumbers: lab.printShowPageNumbers ?? true,
+        printPaperSize: lab.printPaperSize || 'A4',
+        printOrientation: lab.printOrientation || 'Portrait',
       });
     }
   }, [lab]);
@@ -154,12 +185,100 @@ export default function Settings() {
       setCurrency(labForm.currency);
       setLabSuccess(true);
       await reload();
+      await printSettingsCtx.refresh();
     } catch (err) {
       setLabError(getErrorMessage(err));
     } finally {
       setLabSaving(false);
     }
   };
+
+  const handleLogoUpload = async (file: File | null) => {
+    if (!file) return;
+    setLogoUploading(true);
+    setLogoError(null);
+    try {
+      const updated = await labsService.uploadLogo(file);
+      printSettingsCtx.setFromDto(updated);
+      await reload();
+    } catch (err) {
+      setLogoError(getErrorMessage(err));
+    } finally {
+      setLogoUploading(false);
+    }
+  };
+
+  const handleLogoDelete = async () => {
+    setLogoUploading(true);
+    setLogoError(null);
+    try {
+      const updated = await labsService.deleteLogo();
+      printSettingsCtx.setFromDto(updated);
+      await reload();
+    } catch (err) {
+      setLogoError(getErrorMessage(err));
+    } finally {
+      setLogoUploading(false);
+    }
+  };
+
+  const previewSettings: PrintSettings = useMemo(
+    () => ({
+      labName: labForm.labName,
+      ownerName: labForm.ownerName,
+      logoURL: lab?.logoURL ?? null,
+      address: labForm.address,
+      city: labForm.city,
+      country: labForm.country,
+      phone: labForm.phone,
+      email: labForm.email,
+      printHeaderText: labForm.printHeaderText,
+      printFooterText: labForm.printFooterText,
+      printShowLogo: labForm.printShowLogo,
+      printShowLabName: labForm.printShowLabName,
+      printShowAddress: labForm.printShowAddress,
+      printShowPhone: labForm.printShowPhone,
+      printShowEmail: labForm.printShowEmail,
+      printShowDate: labForm.printShowDate,
+      printShowUserName: labForm.printShowUserName,
+      printShowPageNumbers: labForm.printShowPageNumbers,
+      printPaperSize: (labForm.printPaperSize as PrintSettings['printPaperSize']) || 'A4',
+      printOrientation: (labForm.printOrientation as PrintSettings['printOrientation']) || 'Portrait',
+    }),
+    [labForm, lab],
+  );
+
+  const previewHtml = useMemo(
+    () =>
+      buildPrintHtml(
+        {
+          title: t('settings.print.previewTitle'),
+          subtitle: t('settings.print.previewSubtitle'),
+          meta: [
+            { label: t('common.invoice'), value: 'INV-1001' },
+            { label: t('common.date'), value: new Date().toISOString().slice(0, 10) },
+            { label: t('common.amount'), value: '1,250.00' },
+          ],
+          sections: [
+            {
+              columns: [
+                { key: 'item', label: t('common.description') },
+                { key: 'qty', label: t('common.quantity'), align: 'center' },
+                { key: 'total', label: t('common.amount'), align: 'end' },
+              ],
+              rows: [
+                { item: t('settings.print.previewRow1'), qty: '2', total: '500.00' },
+                { item: t('settings.print.previewRow2'), qty: '1', total: '750.00' },
+              ],
+              totals: [{ label: t('settings.print.previewTotal'), value: '1,250.00', bold: true }],
+            },
+          ],
+        },
+        { settings: previewSettings, language: i18n.language || 'ar', userName: user?.fullName },
+        { previewMode: true },
+      ),
+    [previewSettings, i18n.language, t, user?.fullName],
+  );
 
   const handlePasswordChange = async () => {
     setPwError(null);
@@ -214,6 +333,7 @@ export default function Settings() {
       <Tabs defaultValue="general">
         <TabsList className="mb-4">
           <TabsTrigger value="general" className="gap-2"><Building2 className="w-4 h-4" /> {t('settings.tabs.general')}</TabsTrigger>
+          <TabsTrigger value="printing" className="gap-2"><Printer className="w-4 h-4" /> {t('settings.tabs.printing')}</TabsTrigger>
           <TabsTrigger value="language" className="gap-2"><Globe className="w-4 h-4" /> {t('settings.tabs.language')}</TabsTrigger>
           <TabsTrigger value="notifications" className="gap-2"><Bell className="w-4 h-4" /> {t('settings.tabs.notifications')}</TabsTrigger>
           <TabsTrigger value="security" className="gap-2"><Shield className="w-4 h-4" /> {t('settings.tabs.security')}</TabsTrigger>
@@ -349,6 +469,176 @@ export default function Settings() {
               </div>
             </CardContent>
           </Card>
+        </TabsContent>
+
+        <TabsContent value="printing">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <Card className="xl:col-span-2">
+              <CardHeader><CardTitle className="text-base">{t('settings.print.title')}</CardTitle></CardHeader>
+              <CardContent className="space-y-5">
+                {logoError && (
+                  <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive whitespace-pre-wrap">
+                    {logoError}
+                  </div>
+                )}
+
+                {/* Logo */}
+                <div className="space-y-2">
+                  <Label>{t('settings.print.logo')}</Label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex h-16 w-28 items-center justify-center rounded-md border bg-muted/40 overflow-hidden">
+                      {lab?.logoURL ? (
+                        <img
+                          src={resolveAssetUrl(lab.logoURL) ?? lab.logoURL}
+                          alt="Logo"
+                          className="max-h-16 max-w-full object-contain"
+                        />
+                      ) : (
+                        <Printer className="h-6 w-6 text-muted-foreground" />
+                      )}
+                    </div>
+                    <label className="inline-flex">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        disabled={logoUploading}
+                        onChange={(e) => {
+                          void handleLogoUpload(e.target.files?.[0] ?? null);
+                          e.target.value = '';
+                        }}
+                      />
+                      <Button variant="outline" size="sm" disabled={logoUploading} asChild>
+                        <span className="gap-2 cursor-pointer">
+                          <Upload className="w-4 h-4" />
+                          {logoUploading ? t('common.saving') : t('settings.print.uploadLogo')}
+                        </span>
+                      </Button>
+                    </label>
+                    {lab?.logoURL && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-2 text-destructive"
+                        disabled={logoUploading}
+                        onClick={() => void handleLogoDelete()}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        {t('common.delete')}
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground">{t('settings.print.logoHint')}</p>
+                </div>
+
+                {/* Header / footer text */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="print-header-text">{t('settings.print.headerText')}</Label>
+                    <Input
+                      id="print-header-text"
+                      maxLength={500}
+                      value={labForm.printHeaderText}
+                      onChange={(e) => setLabForm({ ...labForm, printHeaderText: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="print-footer-text">{t('settings.print.footerText')}</Label>
+                    <Input
+                      id="print-footer-text"
+                      maxLength={500}
+                      value={labForm.printFooterText}
+                      onChange={(e) => setLabForm({ ...labForm, printFooterText: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                {/* Visibility toggles */}
+                <div className="space-y-3">
+                  <Label>{t('settings.print.elements')}</Label>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
+                    {(
+                      [
+                        ['printShowLogo', 'showLogo'],
+                        ['printShowLabName', 'showLabName'],
+                        ['printShowAddress', 'showAddress'],
+                        ['printShowPhone', 'showPhone'],
+                        ['printShowEmail', 'showEmail'],
+                        ['printShowDate', 'showDate'],
+                        ['printShowUserName', 'showUserName'],
+                        ['printShowPageNumbers', 'showPageNumbers'],
+                      ] as const
+                    ).map(([field, labelKey]) => (
+                      <div key={field} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
+                        <span className="text-sm">{t(`settings.print.${labelKey}`)}</span>
+                        <Switch
+                          checked={labForm[field]}
+                          onCheckedChange={(checked) => setLabForm({ ...labForm, [field]: checked })}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Page setup */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="print-paper-size">{t('settings.print.paperSize')}</Label>
+                    <select
+                      id="print-paper-size"
+                      value={labForm.printPaperSize}
+                      onChange={(e) => setLabForm({ ...labForm, printPaperSize: e.target.value })}
+                      className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                    >
+                      <option value="A4">A4</option>
+                      <option value="A5">A5</option>
+                      <option value="Letter">Letter</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="print-orientation">{t('settings.print.orientation')}</Label>
+                    <select
+                      id="print-orientation"
+                      value={labForm.printOrientation}
+                      onChange={(e) => setLabForm({ ...labForm, printOrientation: e.target.value })}
+                      className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                    >
+                      <option value="Portrait">{t('settings.print.portrait')}</option>
+                      <option value="Landscape">{t('settings.print.landscape')}</option>
+                    </select>
+                  </div>
+                </div>
+
+                {labError && (
+                  <div className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive whitespace-pre-wrap">
+                    {labError}
+                  </div>
+                )}
+                {labSuccess && (
+                  <div className="rounded-md border border-green-500/40 bg-green-500/10 px-3 py-2 text-sm text-green-700">
+                    {t('settings.saved')}
+                  </div>
+                )}
+
+                <div className="flex justify-end">
+                  <Button onClick={handleLabSave} disabled={labSaving}>
+                    {labSaving ? t('common.saving') : t('common.save')}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader><CardTitle className="text-base">{t('settings.print.preview')}</CardTitle></CardHeader>
+              <CardContent>
+                <iframe
+                  title={t('settings.print.preview')}
+                  srcDoc={previewHtml}
+                  className="h-[420px] w-full rounded-md border bg-slate-100"
+                />
+              </CardContent>
+            </Card>
+          </div>
         </TabsContent>
 
         <TabsContent value="language">

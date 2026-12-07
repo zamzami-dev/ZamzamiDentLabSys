@@ -17,10 +17,15 @@ import { useAsyncData } from '@/hooks/useAsyncData';
 import { invoicesService, clinicsService } from '@/api/services';
 import { mapInvoice, mapInvoiceListItem, mapClinic } from '@/api/mappers';
 import type { Invoice, Clinic } from '@/types';
+import type { InvoiceDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncState';
 import { getErrorMessage } from '@/api/client';
+import { ExportButtons } from '@/features/printing/ExportButtons';
+import { DocumentActions } from '@/features/printing/DocumentActions';
+import { buildInvoicePrintModel } from '@/features/printing/documentModels';
+import type { PrintColumn } from '@/features/printing/types';
 
 const STATUS_COLORS: Record<string, string> = {
   draft: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-400',
@@ -32,7 +37,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function Invoices() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -55,6 +60,7 @@ export default function Invoices() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Invoice | null>(null);
+  const [selectedDto, setSelectedDto] = useState<InvoiceDto | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Invoice | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -64,6 +70,21 @@ export default function Invoices() {
       i.invoiceNumber.toLowerCase().includes(search.toLowerCase()) ||
       i.clinicName.toLowerCase().includes(search.toLowerCase()),
   );
+
+  const invoiceColumns: PrintColumn[] = [
+    { key: 'invoiceNumber', label: t('invoices.invoiceNumber') },
+    { key: 'clinicName', label: t('invoices.clinic') },
+    { key: 'date', label: t('invoices.date') },
+    { key: 'dueDate', label: t('invoices.dueDate') },
+    { key: 'total', label: t('invoices.total'), align: 'end', format: (v) => money(Number(v)) },
+    { key: 'paid', label: t('invoices.paid'), align: 'end', format: (v) => money(Number(v)) },
+    { key: 'balance', label: t('invoices.balance'), align: 'end', format: (v) => money(Number(v)) },
+    {
+      key: 'status',
+      label: t('invoices.status'),
+      format: (v) => t(`invoices.statuses.${v}`, String(v)),
+    },
+  ];
 
   const fields: FieldDef[] = [
     { name: 'clinicID', label: t('invoices.clinic'), type: 'select', options: clinicOptions, required: true },
@@ -115,8 +136,10 @@ export default function Invoices() {
 
   const openDetails = async (inv: Invoice) => {
     setSelected(inv);
+    setSelectedDto(null);
     try {
       const full = await invoicesService.getById(inv.id);
+      setSelectedDto(full);
       setSelected(mapInvoice(full));
     } catch (err) {
       setFormError(getErrorMessage(err));
@@ -141,10 +164,18 @@ export default function Invoices() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('invoices.title')}</h1>
-        <Button onClick={() => { setFormError(null); setDialogOpen(true); }}>
-          <Plus className="me-2 h-4 w-4" />
-          {t('invoices.newInvoice')}
-        </Button>
+        <div className="flex items-center gap-2">
+          <ExportButtons
+            title={t('invoices.title')}
+            columns={invoiceColumns}
+            rows={filtered as unknown as Record<string, unknown>[]}
+            fileName={t('invoices.title')}
+          />
+          <Button onClick={() => { setFormError(null); setDialogOpen(true); }}>
+            <Plus className="me-2 h-4 w-4" />
+            {t('invoices.newInvoice')}
+          </Button>
+        </div>
       </div>
 
       <Card>
@@ -207,6 +238,14 @@ export default function Invoices() {
                             <DialogHeader>
                               <DialogTitle>{t('invoices.title')} - {inv.invoiceNumber}</DialogTitle>
                             </DialogHeader>
+                            {selectedDto && (
+                              <div className="flex justify-end">
+                                <DocumentActions
+                                  document={buildInvoicePrintModel(selectedDto, i18n.language)}
+                                  showLabels
+                                />
+                              </div>
+                            )}
                             {selected && <InvoiceDetails invoice={selected} />}
                           </DialogContent>
                         </Dialog>

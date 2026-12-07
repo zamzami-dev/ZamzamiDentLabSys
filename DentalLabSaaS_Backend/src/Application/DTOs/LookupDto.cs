@@ -38,6 +38,19 @@ namespace Application.DTOs
         public string? Country { get; set; }
         public string? City { get; set; }
         public string Currency { get; set; } = "SAR";
+        public string? LogoURL { get; set; }
+        public string? PrintHeaderText { get; set; }
+        public string? PrintFooterText { get; set; }
+        public bool PrintShowLogo { get; set; }
+        public bool PrintShowLabName { get; set; }
+        public bool PrintShowAddress { get; set; }
+        public bool PrintShowPhone { get; set; }
+        public bool PrintShowEmail { get; set; }
+        public bool PrintShowDate { get; set; }
+        public bool PrintShowUserName { get; set; }
+        public bool PrintShowPageNumbers { get; set; }
+        public string PrintPaperSize { get; set; } = "A4";
+        public string PrintOrientation { get; set; } = "Portrait";
         public string SubscriptionPlan { get; set; } = string.Empty;
         public DateTime? SubscriptionExpiry { get; set; }
         public bool IsActive { get; set; }
@@ -53,5 +66,17 @@ namespace Application.DTOs
         public string? Country { get; set; }
         public string? City { get; set; }
         public string? Currency { get; set; }
+        public string? PrintHeaderText { get; set; }
+        public string? PrintFooterText { get; set; }
+        public bool PrintShowLogo { get; set; } = true;
+        public bool PrintShowLabName { get; set; } = true;
+        public bool PrintShowAddress { get; set; } = true;
+        public bool PrintShowPhone { get; set; } = true;
+        public bool PrintShowEmail { get; set; } = true;
+        public bool PrintShowDate { get; set; } = true;
+        public bool PrintShowUserName { get; set; } = true;
+        public bool PrintShowPageNumbers { get; set; } = true;
+        public string PrintPaperSize { get; set; } = "A4";
+        public string PrintOrientation { get; set; } = "Portrait";
     }
 }
