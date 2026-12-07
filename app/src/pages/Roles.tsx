@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -29,18 +29,7 @@ interface RoleDialogValues {
   permissions: string[];
 }
 
-function RoleDialog({
-  open,
-  onOpenChange,
-  title,
-  initialName,
-  initialIsActive,
-  initialPermissions,
-  groups,
-  submitting,
-  error,
-  onSubmit,
-}: {
+interface RoleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -51,25 +40,33 @@ function RoleDialog({
   submitting: boolean;
   error: string | null;
   onSubmit: (values: RoleDialogValues) => void;
-}) {
+}
+
+function RoleDialog(props: RoleDialogProps) {
+  // Mount only while open so the form is seeded from the current role on every
+  // opening without an effect that copies props into state.
+  if (!props.open) return null;
+  return <RoleDialogContent {...props} />;
+}
+
+function RoleDialogContent({
+  open,
+  onOpenChange,
+  title,
+  initialName,
+  initialIsActive,
+  initialPermissions,
+  groups,
+  submitting,
+  error,
+  onSubmit,
+}: RoleDialogProps) {
   const { t } = useTranslation();
   const [name, setName] = useState(initialName);
   const [isActive, setIsActive] = useState(initialIsActive);
   const [selected, setSelected] = useState<Set<string>>(new Set(initialPermissions));
   const [fullAccess, setFullAccess] = useState(initialPermissions.includes('*'));
   const [nameError, setNameError] = useState<string | null>(null);
-  const wasOpen = useRef(false);
-
-  useEffect(() => {
-    if (open && !wasOpen.current) {
-      setName(initialName);
-      setIsActive(initialIsActive);
-      setSelected(new Set(initialPermissions));
-      setFullAccess(initialPermissions.includes('*'));
-      setNameError(null);
-    }
-    wasOpen.current = open;
-  }, [open, initialName, initialIsActive, initialPermissions]);
 
   const validateName = (value: string): string | null => {
     const trimmed = value.trim();

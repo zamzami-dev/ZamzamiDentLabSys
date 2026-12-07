@@ -55,10 +55,10 @@ export default function Pricing() {
     };
   }, [labId]);
 
-  const caseTypes = data?.caseTypes ?? [];
-  const policies = data?.policies ?? [];
-  const technicians = data?.technicians ?? [];
-  const stages = data?.stages ?? [];
+  const caseTypes = useMemo(() => data?.caseTypes ?? [], [data]);
+  const policies = useMemo(() => data?.policies ?? [], [data]);
+  const technicians = useMemo(() => data?.technicians ?? [], [data]);
+  const stages = useMemo(() => data?.stages ?? [], [data]);
 
   const [caseTypeDialog, setCaseTypeDialog] = useState(false);
   const [editingCaseType, setEditingCaseType] = useState<CaseTypeDto | null>(null);

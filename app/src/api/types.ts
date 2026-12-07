@@ -879,14 +879,6 @@ export type PartyType = 'Clinic' | 'Supplier' | 'Employee' | 'Other';
 
 export type CashAccountType = 'Cash' | 'Bank';
 
-export interface UpdateCashAccountCommandData {
-  cashAccountID: number;
-  name: string;
-  type: string;
-  openingBalance: number;
-  isActive: boolean;
-}
-
 export interface UpdateCaseStepPayload {
   status: number;
   technicianID?: number | null;

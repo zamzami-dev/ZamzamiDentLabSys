@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Dialog,
@@ -112,19 +112,7 @@ export function validateField(
   return field.validate ? field.validate(value, values) : null;
 }
 
-export function EntityFormDialog({
-  open,
-  onOpenChange,
-  title,
-  fields,
-  initialValues,
-  onSubmit,
-  submitting,
-  error,
-  submitLabel,
-  cancelLabel,
-  children,
-}: {
+interface EntityFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -136,26 +124,34 @@ export function EntityFormDialog({
   submitLabel?: string;
   cancelLabel?: string;
   children?: React.ReactNode;
-}) {
+}
+
+export function EntityFormDialog(props: EntityFormDialogProps) {
+  // Mount the form only while the dialog is open so every opening starts from
+  // fresh initial values without syncing state from props inside an effect.
+  if (!props.open) return null;
+  return <EntityFormDialogContent {...props} />;
+}
+
+function EntityFormDialogContent({
+  open,
+  onOpenChange,
+  title,
+  fields,
+  initialValues,
+  onSubmit,
+  submitting,
+  error,
+  submitLabel,
+  cancelLabel,
+  children,
+}: EntityFormDialogProps) {
   const { t } = useTranslation();
   const submitText = submitLabel ?? t('common.save');
   const cancelText = cancelLabel ?? t('common.cancel');
   const [values, setValues] = useState<Record<string, unknown>>(initialValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
-  const wasOpen = useRef(false);
-
-  // Only seed the form on the closed -> open transition. `initialValues` is a
-  // fresh object on every parent render, so depending on it directly would
-  // wipe whatever the user has typed.
-  useEffect(() => {
-    if (open && !wasOpen.current) {
-      setValues(initialValues);
-      setErrors({});
-      setTouched({});
-    }
-    wasOpen.current = open;
-  }, [open, initialValues]);
 
   const runValidation = (candidate: Record<string, unknown>) => {
     const next: Record<string, string> = {};

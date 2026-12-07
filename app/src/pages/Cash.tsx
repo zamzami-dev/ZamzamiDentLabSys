@@ -74,7 +74,7 @@ export default function Cash() {
       [labId, applied, page],
     );
 
-  const accounts = accountsData ?? [];
+  const accounts = useMemo(() => accountsData ?? [], [accountsData]);
   const transactions = transactionsData?.items ?? [];
 
   const [accountDialogOpen, setAccountDialogOpen] = useState(false);

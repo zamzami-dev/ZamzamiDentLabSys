@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -91,15 +91,7 @@ function emptyTarget(): TargetRow {
   return { targetType: 4 };
 }
 
-function RuleDialog({
-  open,
-  onOpenChange,
-  rule,
-  meta,
-  submitting,
-  error,
-  onSubmit,
-}: {
+interface RuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   rule: NotificationRuleDto | null;
@@ -107,7 +99,24 @@ function RuleDialog({
   submitting: boolean;
   error: string | null;
   onSubmit: (payload: NotificationRulePayload) => void;
-}) {
+}
+
+function RuleDialog(props: RuleDialogProps) {
+  // Mount only while open so the form is seeded from the selected rule on
+  // every opening without an effect that copies props into state.
+  if (!props.open) return null;
+  return <RuleDialogContent {...props} />;
+}
+
+function RuleDialogContent({
+  open,
+  onOpenChange,
+  rule,
+  meta,
+  submitting,
+  error,
+  onSubmit,
+}: RuleDialogProps) {
   const { t } = useTranslation();
   const [values, setValues] = useState<RuleFormValues>(() => ({
     type: rule ? NOTIFICATION_TYPES.indexOf(rule.type as typeof NOTIFICATION_TYPES[number]) + 1 : 1,
@@ -121,25 +130,6 @@ function RuleDialog({
     targets: toTargetRows(rule),
   }));
   const [formError, setFormError] = useState<string | null>(null);
-  const wasOpen = useRef(false);
-
-  useEffect(() => {
-    if (open && !wasOpen.current) {
-      setValues({
-        type: rule ? NOTIFICATION_TYPES.indexOf(rule.type as typeof NOTIFICATION_TYPES[number]) + 1 : 1,
-        name: rule?.name ?? '',
-        isActive: rule?.isActive ?? true,
-        inAppEnabled: rule?.inAppEnabled ?? true,
-        emailEnabled: rule?.emailEnabled ?? false,
-        smsEnabled: rule?.smsEnabled ?? false,
-        whatsAppEnabled: rule?.whatsAppEnabled ?? false,
-        isCritical: rule?.isCritical ?? false,
-        targets: toTargetRows(rule),
-      });
-      setFormError(null);
-    }
-    wasOpen.current = open;
-  }, [open, rule]);
 
   const updateTarget = (index: number, patch: Partial<TargetRow>) => {
     setValues((current) => ({

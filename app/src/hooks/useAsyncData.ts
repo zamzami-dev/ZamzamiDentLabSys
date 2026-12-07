@@ -30,7 +30,6 @@ export function useAsyncData<T>(loader: () => Promise<T>, deps: unknown[] = []):
 
   useEffect(() => {
     void reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reload]);
 
   return { data, loading, error, reload, setData };

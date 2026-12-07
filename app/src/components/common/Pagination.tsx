@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 
@@ -14,15 +14,15 @@ interface UsePaginationResult<T> {
 
 /** Client-side pagination for endpoints that return a plain array. */
 export function usePagination<T>(items: T[], initialPageSize = 25): UsePaginationResult<T> {
-  const [page, setPage] = useState(1);
+  const [requestedPage, setPage] = useState(1);
   const [pageSize, setPageSizeState] = useState(initialPageSize);
 
   const total = items.length;
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
-
-  useEffect(() => {
-    if (page > totalPages) setPage(totalPages);
-  }, [page, totalPages]);
+  // Clamp while deriving instead of syncing state in an effect: when the item
+  // list shrinks, the visible page follows automatically and recovers when the
+  // list grows back.
+  const page = Math.min(requestedPage, totalPages);
 
   const paged = useMemo(
     () => items.slice((page - 1) * pageSize, page * pageSize),

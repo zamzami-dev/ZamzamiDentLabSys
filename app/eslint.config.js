@@ -19,5 +19,36 @@ export default defineConfig([
       ecmaVersion: 2020,
       globals: globals.browser,
     },
+    rules: {
+      // Intentionally unused parameters are prefixed with an underscore.
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+      // Providers, hooks, variants and helpers are deliberately colocated
+      // (the established pattern across contexts and the ui library); list the
+      // intentional ones so accidental mixed exports are still reported.
+      'react-refresh/only-export-components': [
+        'error',
+        {
+          allowConstantExport: true,
+          allowExportNames: [
+            'useAuth',
+            'useCurrency',
+            'useNotifications',
+            'formatNotification',
+            'validateField',
+            'usePagination',
+            'badgeVariants',
+            'buttonGroupVariants',
+            'buttonVariants',
+            'useFormField',
+            'navigationMenuTriggerStyle',
+            'useSidebar',
+            'toggleVariants',
+          ],
+        },
+      ],
+    },
   },
 ])

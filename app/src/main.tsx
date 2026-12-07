@@ -20,12 +20,11 @@ createRoot(document.getElementById('root')!).render(
       <AuthProvider>
         <CurrencyProvider>
           <PrintSettingsProvider>
-            <App />
+            <NotificationProvider>
+              <App />
+              <Toaster position="top-center" richColors closeButton />
+            </NotificationProvider>
           </PrintSettingsProvider>
-          <NotificationProvider>
-            <App />
-            <Toaster position="top-center" richColors closeButton />
-          </NotificationProvider>
         </CurrencyProvider>
       </AuthProvider>
     </BrowserRouter>
