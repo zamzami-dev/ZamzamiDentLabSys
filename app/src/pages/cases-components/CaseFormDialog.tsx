@@ -2,17 +2,20 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { clinicsService, dentistsService, patientsService, productsService, pricingService } from '@/api/services';
+import { clinicsService, dentistsService, patientsService, productsService, pricingService, lookupsService } from '@/api/services';
 import { mapClinic, mapDentist, mapPatient, mapProduct, localizedText } from '@/api/mappers';
 import { PRIORITY_NUM } from '@/api/mappers';
 import type { Product } from '@/types';
+import type { ShadeDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ToothPicker } from '@/components/common/ToothPicker';
+import { ShadeSelect } from '@/components/common/ShadeSelect';
 import { Plus, XCircle } from 'lucide-react';
 
 interface CaseItemForm {
   productID: string;
   toothNumbers: string;
+  shadeID: string;
   shadeNote: string;
   quantity: string;
   unitPrice: string;
@@ -33,6 +36,7 @@ const emptyItem = (products: Product[]): CaseItemForm => {
   return {
     productID: first ? String(first.id) : '',
     toothNumbers: '',
+    shadeID: '',
     shadeNote: '',
     quantity: '1',
     unitPrice: first ? String(first.basePrice) : '0',
@@ -55,6 +59,7 @@ export function CaseFormDialog({
   const [dentists, setDentists] = useState<any[]>([]);
   const [patients, setPatients] = useState<any[]>([]);
   const [caseTypes, setCaseTypes] = useState<any[]>([]);
+  const [shades, setShades] = useState<ShadeDto[]>([]);
   const [loadingRefs, setLoadingRefs] = useState(true);
 
   // Load reference data
@@ -67,14 +72,16 @@ export function CaseFormDialog({
       patientsService.list(labId).then((res) => res.map(mapPatient)),
       productsService.list(labId).then((res) => res.map(mapProduct)),
       pricingService.caseTypes(labId),
+      lookupsService.shades(),
     ])
-      .then(([clinicsData, dentistsData, patientsData, productsData, caseTypesData]) => {
+      .then(([clinicsData, dentistsData, patientsData, productsData, caseTypesData, shadesData]) => {
         if (!mounted) return;
         setClinics(clinicsData);
         setDentists(dentistsData);
         setPatients(patientsData);
         setProducts(productsData);
         setCaseTypes(caseTypesData);
+        setShades(shadesData);
         setLoadingRefs(false);
       })
       .catch(() => {
@@ -179,6 +186,7 @@ export function CaseFormDialog({
       items: caseItems.map((item) => ({
         productID: Number(item.productID),
         toothNumbers: item.toothNumbers.trim(),
+        shadeID: item.shadeID ? Number(item.shadeID) : null,
         shadeNote: item.shadeNote.trim() || null,
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
@@ -272,14 +280,16 @@ export function CaseFormDialog({
             </div>
             <div className="space-y-1">
               <Label htmlFor={`item-shade-${index}`} className="text-xs">{t('cases.shade')}</Label>
-              <input
+              <ShadeSelect
                 id={`item-shade-${index}`}
-                type="text"
-                value={item.shadeNote}
-                onChange={(e) => updateItem(index, { shadeNote: e.target.value })}
+                shades={shades}
+                value={item.shadeID}
+                placeholder={t('common.select')}
+                fallbackLabel={item.shadeNote}
                 disabled={submitting}
-                maxLength={100}
-                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50"
+                onChange={(value, shade) =>
+                  updateItem(index, { shadeID: value, shadeNote: shade?.shadeCode ?? item.shadeNote })
+                }
               />
             </div>
             <div className="col-span-2 space-y-1 md:col-span-6">

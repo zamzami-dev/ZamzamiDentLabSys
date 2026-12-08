@@ -1,3 +1,4 @@
+using Application.Common.Shades;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
@@ -28,11 +29,21 @@ namespace API.Controllers
 
         [HttpGet("shades")]
         [ProducesResponseType(typeof(List<ShadeDto>), 200)]
-        public async Task<ActionResult<List<ShadeDto>>> GetShades()
+        public async Task<ActionResult<List<ShadeDto>>> GetShades([FromQuery] string? system = null)
         {
             var shades = await _unitOfWork.Repository<ShadeGuide>().GetAllAsync();
-            return Ok(shades
-                .OrderBy(s => s.System)
+
+            var filtered = string.IsNullOrWhiteSpace(system)
+                ? shades
+                : shades
+                    .Where(s => string.Equals(s.System, system.Trim(), StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+
+            return Ok(filtered
+                // Show the VITA 3D-MASTER guide first, in its official order.
+                .OrderBy(s => string.Equals(s.System, Vita3DMasterShades.SystemName, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .ThenBy(s => Vita3DMasterShades.OrderOf(s.ShadeCode))
+                .ThenBy(s => s.System)
                 .ThenBy(s => s.ShadeCode)
                 .Select(s => new ShadeDto(s.ShadeID, s.System, s.ShadeCode, s.Description))
                 .ToList());

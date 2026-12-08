@@ -1,4 +1,5 @@
 using Application.Common.Security;
+using Application.Common.Shades;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.AspNetCore.Identity;
@@ -835,12 +836,14 @@ namespace Infrastructure.Persistence.Seeds
             }
         }
 
-        /// <summary>Seeds the standard shade guides used by the request form.</summary>
+        /// <summary>
+        /// Seeds the standard shade guides used by the request and case forms.
+        /// Existing databases are topped up with any missing VITA 3D-MASTER shades
+        /// (26 natural + 3 bleached) so the drop-down always shows the full guide.
+        /// </summary>
         public static async Task EnsureShadesAsync(ApplicationDbContext context)
         {
-            if (await context.ShadeGuides.AnyAsync()) return;
-
-            var shades = new (string System, string Code, string? Description)[]
+            var defaults = new List<(string System, string Code, string? Description)>
             {
                 ("VITA Classical", "A1", "Reddish-brownish"),
                 ("VITA Classical", "A2", "Reddish-brownish"),
@@ -858,20 +861,49 @@ namespace Infrastructure.Persistence.Seeds
                 ("VITA Classical", "D2", "Reddish-greyish"),
                 ("VITA Classical", "D3", "Reddish-greyish"),
                 ("VITA Classical", "D4", "Reddish-greyish"),
-                ("VITA 3D-Master", "1M1", "Bleach"),
-                ("VITA 3D-Master", "2M1", "Natural"),
-                ("VITA 3D-Master", "2M2", "Natural"),
-                ("VITA 3D-Master", "3M1", "Natural"),
-                ("VITA 3D-Master", "3M2", "Natural"),
-                ("VITA 3D-Master", "4M1", "Natural")
+                ("Chromascop", "110", "Very light"),
+                ("Chromascop", "120", "Light"),
+                ("Chromascop", "210", "Light yellow")
             };
 
-            context.ShadeGuides.AddRange(shades.Select(s => new ShadeGuide
+            defaults.AddRange(Vita3DMasterShades.All
+                .Select(shade => (Vita3DMasterShades.SystemName, shade.Code, (string?)shade.Description)));
+
+            defaults.AddRange(Vita3DMasterShades.Bleached
+                .Select(shade => (Vita3DMasterShades.BleachedSystemName, shade.Code, (string?)shade.Description)));
+
+            var existing = await context.ShadeGuides.ToListAsync();
+            var managedSystems = defaults
+                .Select(item => item.System)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            foreach (var shade in defaults)
             {
-                System = s.System,
-                ShadeCode = s.Code,
-                Description = s.Description
-            }));
+                // Match management-managed rows by code so legacy system names/spellings
+                // ("Vita 3D-Master") are normalised instead of duplicated.
+                var row = existing.FirstOrDefault(item =>
+                    string.Equals(item.ShadeCode, shade.Code, StringComparison.OrdinalIgnoreCase) &&
+                    managedSystems.Any(system => string.Equals(item.System, system, StringComparison.OrdinalIgnoreCase)));
+
+                if (row == null)
+                {
+                    var created = new ShadeGuide
+                    {
+                        System = shade.System,
+                        ShadeCode = shade.Code,
+                        Description = shade.Description
+                    };
+                    existing.Add(created);
+                    context.ShadeGuides.Add(created);
+                    continue;
+                }
+
+                // Keep the catalogue authoritative (name, ordering data and descriptions).
+                if (!string.Equals(row.ShadeCode, shade.Code, StringComparison.Ordinal)) row.ShadeCode = shade.Code;
+                if (!string.Equals(row.System, shade.System, StringComparison.Ordinal)) row.System = shade.System;
+                if (row.Description != shade.Description) row.Description = shade.Description;
+            }
 
             await context.SaveChangesAsync();
         }

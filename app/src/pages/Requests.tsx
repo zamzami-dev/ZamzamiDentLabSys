@@ -24,6 +24,7 @@ import {
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
 import { ToothPicker, ToothNumbersDisplay, ToothStatusChart } from '@/components/common/ToothPicker';
+import { ShadeSelect } from '@/components/common/ShadeSelect';
 import { parseTeeth, type ToothState } from '@/lib/teeth';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useAuth } from '@/auth/AuthContext';
@@ -792,25 +793,18 @@ export default function Requests() {
                       </div>
                       <div className="space-y-2">
                         <Label>{t('requests.shade')}</Label>
-                        <select
-                          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                        <ShadeSelect
+                          shades={shades}
                           value={item.shadeID}
-                          onChange={(event) => {
-                            const value = event.target.value;
-                            const shade = shades.find((s) => String(s.shadeID) === value);
+                          placeholder={t('common.select')}
+                          fallbackLabel={item.shadeNote}
+                          onChange={(value, shade) => {
                             updateItem(index, {
                               shadeID: value,
                               shadeNote: shade?.shadeCode ?? item.shadeNote,
                             });
                           }}
-                        >
-                          <option value="">{t('common.select')}</option>
-                          {shades.map((shade) => (
-                            <option key={shade.shadeID} value={shade.shadeID}>
-                              {shade.system} - {shade.shadeCode}
-                            </option>
-                          ))}
-                        </select>
+                        />
                       </div>
                       <div className="space-y-2">
                         <Label>{t('common.quantity')}</Label>
