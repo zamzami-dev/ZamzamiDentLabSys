@@ -77,42 +77,52 @@ export default function AuditLogs() {
 
       {!loading && !error && logs.length > 0 && (
         <Card>
-          <CardContent className="p-0">
+          <CardContent className="overflow-x-auto p-0">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t('auditLogs.changedAt')}</TableHead>
-                  <TableHead>{t('auditLogs.user')}</TableHead>
-                  <TableHead>{t('auditLogs.table')}</TableHead>
-                  <TableHead>{t('auditLogs.record')}</TableHead>
-                  <TableHead>{t('auditLogs.action')}</TableHead>
-                  <TableHead>{t('auditLogs.details')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('auditLogs.changedAt')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('auditLogs.user')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('auditLogs.table')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('auditLogs.record')}</TableHead>
+                  <TableHead className="whitespace-nowrap">{t('auditLogs.action')}</TableHead>
+                  <TableHead className="w-[340px]">{t('auditLogs.details')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {logs.map((log: AuditLogDto) => (
-                  <TableRow key={log.logID}>
-                    <TableCell className="tabular-nums text-muted-foreground">
-                      {dateTime(log.changedAt)}
-                    </TableCell>
-                    <TableCell>{log.changedByUserName || '—'}</TableCell>
-                    <TableCell>
-                      <span className="font-medium">{log.tableName}</span>
-                    </TableCell>
-                    <TableCell className="tabular-nums">#{log.recordID}</TableCell>
-                    <TableCell>
-                      <Badge variant={actionVariant[log.action] ?? 'outline'}>
-                        {t(`auditLogs.actions.${log.action.toLowerCase()}`, log.action)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell
-                      className="max-w-[320px] truncate text-xs text-muted-foreground"
-                      title={log.newValues ?? log.oldValues ?? undefined}
-                    >
-                      {truncate(log.newValues ?? log.oldValues)}
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {logs.map((log: AuditLogDto) => {
+                  const details = log.newValues ?? log.oldValues;
+                  return (
+                    <TableRow key={log.logID}>
+                      <TableCell className="whitespace-nowrap tabular-nums text-muted-foreground">
+                        {dateTime(log.changedAt)}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {log.changedByUserName || '—'}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        <span className="font-medium">{log.tableName}</span>
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">
+                        #{log.recordID}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={actionVariant[log.action] ?? 'outline'}>
+                          {t(`auditLogs.actions.${log.action.toLowerCase()}`, log.action)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        <span
+                          dir="ltr"
+                          className="block max-w-[340px] truncate text-start font-mono"
+                          title={details ?? undefined}
+                        >
+                          {truncate(details)}
+                        </span>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
 
