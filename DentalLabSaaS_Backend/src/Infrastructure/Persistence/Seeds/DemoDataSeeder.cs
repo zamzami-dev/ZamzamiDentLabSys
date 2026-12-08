@@ -570,83 +570,11 @@ namespace Infrastructure.Persistence.Seeds
                 .Select(c => (c.RoleId, c.ClaimValue))
                 .ToHashSet();
 
-            var allPermissions = PermissionCatalog.AllKeys.ToArray();
-            var defaults = new Dictionary<string, string[]>
-            {
-                ["SysAdmin"] = new[] { PermissionCatalog.FullAccess },
-                ["LabAdmin"] = allPermissions,
-                ["Receptionist"] = new[]
-                {
-                    // Case entry, clinic communication and intake — deliberately no pricing,
-                    // invoicing, payments or financial reports (see role matrix).
-                    "dashboard.view", "cases.view", "cases.create", "cases.update",
-                    "requests.view", "requests.create", "requests.update", "requests.review",
-                    "clinics.view", "dentists.view", "patients.view", "patients.create", "patients.update",
-                    "caseTypes.view", "workStages.view", "products.view", "delivery.update",
-                    "notifications.view", "notifications.update"
-                },
-                ["Technician"] = new[]
-                {
-                    "dashboard.view", "cases.view", "cases.update", "cases.steps",
-                    "materials.view", "inventory.view", "workStages.view",
-                    "caseTypes.view", "notifications.view", "notifications.update"
-                },
-                ["QualityControl"] = new[]
-                {
-                    "dashboard.view", "cases.view", "cases.update", "cases.steps", "qc.approve",
-                    "workStages.view", "caseTypes.view",
-                    "notifications.view", "notifications.update"
-                },
-                ["Accountant"] = new[]
-                {
-                    "dashboard.view", "cases.view",
-                    "clinics.view", "dentists.view", "patients.view",
-                    // Needed to price invoices and review technician commissions.
-                    "pricing.view", "technicians.view", "workStages.view",
-                    "invoices.view", "invoices.create", "invoices.update", "invoices.delete",
-                    "payments.view", "payments.create",
-                    "cash.view", "cash.create", "cash.update",
-                    "vouchers.view", "vouchers.create", "vouchers.update", "vouchers.delete", "vouchers.post",
-                    "expenses.view", "expenses.create", "expenses.update", "expenses.delete",
-                    "salaries.view", "salaries.pay",
-                    "custody.view", "custody.create", "custody.update", "custody.settle",
-                    "purchases.view", "materials.view", "inventory.view",
-                    "balances.view", "reports.view", "reports.financial",
-                    "notifications.view", "notifications.update"
-                },
-                ["Storekeeper"] = new[]
-                {
-                    "dashboard.view",
-                    "materials.view", "materials.create", "materials.update", "materials.delete",
-                    "inventory.view", "inventory.update",
-                    "suppliers.view", "suppliers.create", "suppliers.update", "suppliers.delete",
-                    "purchases.view", "purchases.create", "purchases.update", "purchases.delete",
-                    "purchases.receive", "purchases.pay",
-                    "products.view", "units.view", "workStages.view",
-                    "notifications.view", "notifications.update"
-                },
-                ["DeliveryDriver"] = new[]
-                {
-                    "dashboard.view", "cases.view", "delivery.update",
-                    "notifications.view", "notifications.update"
-                },
-                ["ClinicPortal"] = new[]
-                {
-                    "dashboard.view", "cases.view", "invoices.view", "payments.view",
-                    "requests.view", "requests.create", "requests.update",
-                    "clinics.view", "dentists.view", "patients.view", "products.view"
-                },
-                ["DentistPortal"] = new[]
-                {
-                    "dashboard.view", "cases.view",
-                    "requests.view", "requests.create", "requests.update",
-                    "clinics.view", "dentists.view", "patients.view", "products.view"
-                }
-            };
-
             foreach (var role in roles)
             {
-                if (!defaults.TryGetValue(role.Name ?? string.Empty, out var permissions)) continue;
+                // Shared with the SyncBuiltInRolePermissions migration via RolePermissionDefaults.
+                var permissions = RolePermissionDefaults.For(role.Name);
+                if (permissions.Count == 0) continue;
 
                 foreach (var permission in permissions.Distinct())
                 {
