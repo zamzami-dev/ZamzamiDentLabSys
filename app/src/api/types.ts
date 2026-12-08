@@ -10,6 +10,33 @@ export interface PaginatedList<T> {
   hasNextPage: boolean;
 }
 
+export type AuditLogAction = 'INSERT' | 'UPDATE' | 'DELETE';
+
+export interface AuditLogDto {
+  logID: number;
+  labID: number;
+  tableName: string;
+  recordID: number;
+  action: AuditLogAction | string;
+  changedByUserID?: number | null;
+  changedByUserName?: string | null;
+  changedAt: string;
+  oldValues?: string | null;
+  newValues?: string | null;
+}
+
+export interface AuditLogQuery {
+  page?: number;
+  pageSize?: number;
+  tableName?: string;
+  action?: AuditLogAction | '';
+  changedByUserID?: number;
+  recordID?: number;
+  search?: string;
+  from?: string;
+  to?: string;
+}
+
 export interface LoginRequest {
   username: string;
   password: string;

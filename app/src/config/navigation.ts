@@ -96,6 +96,7 @@ export const navGroups: NavGroup[] = [
       { path: '/users', icon: UserCog, labelKey: 'nav.users', permission: 'users.view', adminOnly: true },
       { path: '/roles', icon: ShieldCheck, labelKey: 'nav.roles', permission: 'roles.view', adminOnly: true },
       { path: '/permissions', icon: KeyRound, labelKey: 'nav.permissions', permission: 'roles.view', adminOnly: true },
+      { path: '/audit-logs', icon: ScrollText, labelKey: 'nav.auditLogs', permission: 'audit.view' },
       { path: '/settings', icon: Settings, labelKey: 'nav.settings', permission: 'settings.view' },
     ],
   },

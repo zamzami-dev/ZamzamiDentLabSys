@@ -37,6 +37,7 @@ const Purchases = lazy(() => import('@/pages/Purchases'));
 const Custody = lazy(() => import('@/pages/Custody'));
 const Balances = lazy(() => import('@/pages/Balances'));
 const Reports = lazy(() => import('@/pages/Reports'));
+const AuditLogs = lazy(() => import('@/pages/AuditLogs'));
 
 export default function App() {
   return (
@@ -72,6 +73,9 @@ export default function App() {
               <Route path="/users" element={<Users />} />
               <Route path="/roles" element={<Roles />} />
               <Route path="/permissions" element={<Permissions />} />
+            </Route>
+            <Route element={<PermissionRoute permission="audit.view" />}>
+              <Route path="/audit-logs" element={<AuditLogs />} />
             </Route>
             <Route element={<PermissionRoute permission="notifications.manage" />}>
               <Route path="/notification-rules" element={<NotificationRules />} />

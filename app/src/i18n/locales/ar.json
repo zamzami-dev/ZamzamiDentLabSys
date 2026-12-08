@@ -30,6 +30,7 @@
     "users": "المستخدمون",
     "roles": "الأدوار",
     "permissions": "الصلاحيات",
+    "auditLogs": "سجل التدقيق",
     "reports": "التقارير",
     "settings": "الإعدادات",
     "profile": "الملف الشخصي",
@@ -1064,6 +1065,38 @@
       "qcPassRate": "نسبة الاجتياز",
       "balanceItem": "البند",
       "amount": "المبلغ"
+    }
+  },
+  "auditLogs": {
+    "title": "سجل التدقيق",
+    "subtitle": "راجع من قام بالتغيير، ومتى، وأي الحقول تأثرت. لا تُعرض أي أسرار حساسة.",
+    "appendOnlyNotice": "هذا السجل للإضافة فقط. لا يمكن تعديل السجلات أو حذفها من التطبيق، وجميع عمليات البحث مقصورة على مختبرك.",
+    "sensitiveValuesNotice": "يتم إخفاء الأسرار الحساسة. لا يمكن استرجاع القيم المعلّمة بـ ***REDACTED*** من هذه الصفحة.",
+    "detailTitle": "تفاصيل سجل التدقيق",
+    "logID": "رقم السجل",
+    "labID": "رقم المختبر",
+    "tableName": "الكيان / الجدول",
+    "tableNamePlaceholder": "مثال: Patients أو Invoices أو Users",
+    "recordID": "رقم العنصر",
+    "action": "العملية",
+    "changedAt": "التاريخ والوقت",
+    "changedBy": "تم التغيير بواسطة",
+    "changedFields": "الحقول المتغيرة",
+    "system": "النظام",
+    "field": "الحقل",
+    "oldValue": "قبل",
+    "newValue": "بعد",
+    "oldValues": "القيم السابقة",
+    "newValues": "القيم الجديدة",
+    "rawPayload": "بيانات JSON الخام",
+    "noChangedFields": "لا توجد تغييرات مسجلة على مستوى الحقول.",
+    "empty": "لا توجد سجلات تدقيق بعد.",
+    "search": "بحث",
+    "searchPlaceholder": "ابحث في القيم المتغيرة أو اسم الجدول...",
+    "actions": {
+      "INSERT": "إنشاء",
+      "UPDATE": "تعديل",
+      "DELETE": "حذف"
     }
   },
   "balances": {

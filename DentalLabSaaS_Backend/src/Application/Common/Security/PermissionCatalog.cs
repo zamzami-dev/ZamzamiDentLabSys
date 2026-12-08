@@ -48,6 +48,7 @@ namespace Application.Common.Security
             ["pricing"] = new[] { "view", "create", "update", "delete" },
             ["notifications"] = new[] { "view", "update", "manage" },
             ["backups"] = new[] { "view", "create", "delete" },
+            ["audit"] = new[] { "view" },
             ["reports"] = new[] { "view" },
             ["users"] = new[] { "view", "create", "update", "delete" },
             ["roles"] = new[] { "view", "create", "update", "delete" },
