@@ -56,6 +56,34 @@ namespace Application.Features.Cases.Commands
             if (step == null)
                 throw new NotFoundException(nameof(CaseStep), request.StepID);
 
+            // A user linked to a technician record may only work on their own steps, and only
+            // case-assign holders may hand a step to a different technician.
+            var linkedTechnicianId = string.Equals(_currentUser.LinkedEntityType, "Technician",
+                StringComparison.OrdinalIgnoreCase)
+                ? _currentUser.LinkedEntityId
+                : null;
+
+            var changingAssignment = request.TechnicianID.HasValue &&
+                                     step.TechnicianID != request.TechnicianID.Value;
+
+            if (changingAssignment &&
+                linkedTechnicianId != request.TechnicianID.Value &&
+                !await _currentUser.HasPermissionAsync("cases.assign"))
+                throw new ForbiddenAccessException();
+
+            if (!changingAssignment && linkedTechnicianId.HasValue &&
+                step.TechnicianID.HasValue && step.TechnicianID.Value != linkedTechnicianId.Value &&
+                !await _currentUser.HasPermissionAsync("cases.assign"))
+                throw new ForbiddenAccessException();
+
+            // Quality-control stages can only be completed or failed by a QC approver.
+            var isQcStage = step.StageType?.IsQCStage == true;
+            var touchesQcDecision = request.QCPassed.HasValue || request.IsRework ||
+                                    request.Status == StepStatus.Done;
+            if (isQcStage && touchesQcDecision &&
+                !await _currentUser.HasPermissionAsync("qc.approve"))
+                throw new ForbiddenAccessException();
+
             var technicianId = step.TechnicianID;
             if (request.TechnicianID.HasValue)
             {

@@ -1,9 +1,11 @@
 using Application.DTOs;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,27 +18,41 @@ namespace Application.Features.Cases.Queries
     {
         private readonly ICaseRepository _caseRepository;
         private readonly IDateTimeService _dateTime;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetDashboardDataQueryHandler(ICaseRepository caseRepository, IDateTimeService dateTime)
+        public GetDashboardDataQueryHandler(
+            ICaseRepository caseRepository,
+            IDateTimeService dateTime,
+            ICurrentUserService currentUser)
         {
             _caseRepository = caseRepository;
             _dateTime = dateTime;
+            _currentUser = currentUser;
         }
 
         public async Task<CaseDashboardDto> Handle(GetDashboardDataQuery request, CancellationToken cancellationToken)
         {
             var today = _dateTime.Now.Date;
-            var cases = (await _caseRepository.GetByLabAsync(request.LabID)).Where(c => !c.IsDeleted).ToList();
+            var cases = (await _caseRepository.GetByLabAsync(request.LabID))
+                .Where(c => !c.IsDeleted);
+
+            cases = ApplyRowScope(cases);
+
+            var scoped = cases.ToList();
+            var canSeePrices = await _currentUser.HasPermissionAsync("pricing.view");
 
             return new CaseDashboardDto
             {
-                TotalCases = cases.Count,
-                PendingCases = cases.Count(c => c.Status == CaseStatus.Received),
-                InProgressCases = cases.Count(c => c.Status == CaseStatus.InProgress || c.Status == CaseStatus.QC),
-                ReadyCases = cases.Count(c => c.Status == CaseStatus.Ready),
-                OverdueCases = cases.Count(c => c.DueDate < today && c.Status != CaseStatus.Delivered && c.Status != CaseStatus.Cancelled),
-                TodayRevenue = cases.Where(c => c.DeliveredDate?.Date == today).Sum(c => c.TotalPrice),
-                RecentCases = cases.OrderByDescending(c => c.CreatedAt).Take(10)
+                TotalCases = scoped.Count,
+                PendingCases = scoped.Count(c => c.Status == CaseStatus.Received),
+                InProgressCases = scoped.Count(c => c.Status == CaseStatus.InProgress || c.Status == CaseStatus.QC),
+                ReadyCases = scoped.Count(c => c.Status == CaseStatus.Ready),
+                OverdueCases = scoped.Count(c => c.DueDate < today && c.Status != CaseStatus.Delivered && c.Status != CaseStatus.Cancelled),
+                // Revenue is financial data and stays hidden without pricing permission.
+                TodayRevenue = canSeePrices
+                    ? scoped.Where(c => c.DeliveredDate?.Date == today).Sum(c => c.TotalPrice)
+                    : 0,
+                RecentCases = scoped.OrderByDescending(c => c.CreatedAt).Take(10)
                     .Select(c => new CaseListDto
                     {
                         CaseID = c.CaseID,
@@ -51,9 +67,31 @@ namespace Application.Features.Cases.Queries
                         Priority = c.Priority.ToString(),
                         DueDate = c.DueDate,
                         ItemCount = c.CaseItems.Count,
-                        TotalPrice = c.TotalPrice
+                        TotalPrice = canSeePrices ? c.TotalPrice : 0
                     }).ToList()
             };
+        }
+
+        /// <summary>
+        /// Row-level scope matching the case list: technicians see only their own steps,
+        /// clinic and dentist portal users see only their own cases.
+        /// </summary>
+        private IEnumerable<Case> ApplyRowScope(IEnumerable<Case> cases)
+        {
+            var linkedType = _currentUser.LinkedEntityType;
+            var linkedId = _currentUser.LinkedEntityId;
+            if (!linkedId.HasValue) return cases;
+
+            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.CaseSteps.Any(s => s.TechnicianID == linkedId.Value));
+
+            if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.ClinicID == linkedId.Value);
+
+            if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.DentistID == linkedId.Value);
+
+            return cases;
         }
     }
 }

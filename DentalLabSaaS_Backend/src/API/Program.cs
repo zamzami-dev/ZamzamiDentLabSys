@@ -9,8 +9,10 @@ using Infrastructure.Persistence.Seeds;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.IO;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -156,8 +158,20 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+// Uploaded files (lab logos, request attachments) are written under
+// wwwroot/uploads by LocalFileStorageService. Serve that folder explicitly so
+// the files remain reachable even when static web assets resolve to a
+// different content root (for example when the API runs from bin/Debug).
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads");
+Directory.CreateDirectory(uploadsPath);
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
 app.UseCors("AllowFrontend");
 
 app.UseAuthentication();

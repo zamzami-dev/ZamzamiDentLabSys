@@ -27,6 +27,7 @@ import {
   Calculator,
   BellRing,
   ScrollText,
+  History,
   Wallet,
   BarChart3,
 } from 'lucide-react';
@@ -93,6 +94,7 @@ export const navGroups: NavGroup[] = [
       { path: '/work-stages', icon: GitBranch, labelKey: 'nav.workStages', permission: 'workStages.view' },
       { path: '/pricing', icon: Calculator, labelKey: 'nav.pricing', permission: 'pricing.view' },
       { path: '/notification-rules', icon: BellRing, labelKey: 'nav.notificationRules', permission: 'notifications.manage' },
+      { path: '/audit-logs', icon: History, labelKey: 'nav.auditLogs', permission: 'auditLogs.view' },
       { path: '/users', icon: UserCog, labelKey: 'nav.users', permission: 'users.view', adminOnly: true },
       { path: '/roles', icon: ShieldCheck, labelKey: 'nav.roles', permission: 'roles.view', adminOnly: true },
       { path: '/permissions', icon: KeyRound, labelKey: 'nav.permissions', permission: 'roles.view', adminOnly: true },

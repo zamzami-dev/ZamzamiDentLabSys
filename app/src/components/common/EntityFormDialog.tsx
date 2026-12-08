@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
+import { z } from 'zod';
 
 export type FieldType = 'text' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox' | 'password';
 
@@ -40,6 +42,12 @@ export interface FieldDef {
   visibleWhen?: (values: Record<string, unknown>) => boolean;
   validate?: (value: unknown, values: Record<string, unknown>) => string | null;
 }
+
+/**
+ * Optional Zod schema for form-level validation.
+ * When provided, takes precedence over field-level validation.
+ */
+export type FormSchema = z.ZodSchema<Record<string, unknown>>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^[+0-9()\-\s]{6,30}$/;
@@ -126,6 +134,10 @@ interface EntityFormDialogProps {
   submitLabel?: string;
   cancelLabel?: string;
   children?: React.ReactNode;
+  /** Extra classes for the dialog surface, e.g. a wider max-width for forms with rich inputs. */
+  contentClassName?: string;
+  /** Optional Zod schema for form-level validation. Takes precedence over field-level validation. */
+  schema?: FormSchema;
 }
 
 export function EntityFormDialog(props: EntityFormDialogProps) {
@@ -147,6 +159,8 @@ function EntityFormDialogContent({
   submitLabel,
   cancelLabel,
   children,
+  contentClassName,
+  schema,
 }: EntityFormDialogProps) {
   const { t } = useTranslation();
   const submitText = submitLabel ?? t('common.save');
@@ -159,6 +173,23 @@ function EntityFormDialogContent({
     fields.filter((field) => !field.visibleWhen || field.visibleWhen(candidate));
 
   const runValidation = (candidate: Record<string, unknown>) => {
+    // If schema is provided, use Zod for validation
+    if (schema) {
+      const result = schema.safeParse(candidate);
+      if (result.success) return {};
+
+      const next: Record<string, string> = {};
+      for (const issue of result.error.issues) {
+        const path = issue.path.join('.');
+        // Only show errors for visible fields
+        if (visibleFields(candidate).some((f) => f.name === path)) {
+          if (!next[path]) next[path] = issue.message;
+        }
+      }
+      return next;
+    }
+
+    // Fallback to field-level validation
     const next: Record<string, string> = {};
     for (const field of visibleFields(candidate)) {
       const message = validateField(field, candidate[field.name], candidate, t);
@@ -167,13 +198,29 @@ function EntityFormDialogContent({
     return next;
   };
 
+  const validateSingleField = (name: string, value: unknown, candidate: Record<string, unknown>) => {
+    if (schema) {
+      // For schema validation, we validate the whole form but only return error for this field
+      const result = schema.safeParse(candidate);
+      if (result.success) return null;
+      for (const issue of result.error.issues) {
+        const path = issue.path.join('.');
+        if (path === name) return issue.message;
+      }
+      return null;
+    }
+    // Fallback to field-level validation
+    const field = fields.find((item) => item.name === name);
+    if (!field) return null;
+    return validateField(field, value, candidate, t);
+  };
+
   const setField = (name: string, value: unknown) => {
     const next = { ...values, [name]: value };
     setValues(next);
 
-    const field = fields.find((item) => item.name === name);
-    if (field && (touched[name] || errors[name])) {
-      const message = validateField(field, value, next, t);
+    if (touched[name] || errors[name]) {
+      const message = validateSingleField(name, value, next);
       setErrors((prev) => {
         const updated = { ...prev };
         if (message) updated[name] = message;
@@ -185,9 +232,7 @@ function EntityFormDialogContent({
 
   const markTouched = (name: string) => {
     setTouched((prev) => ({ ...prev, [name]: true }));
-    const field = fields.find((item) => item.name === name);
-    if (!field) return;
-    const message = validateField(field, values[name], values, t);
+    const message = validateSingleField(name, values[name], values);
     setErrors((prev) => {
       const updated = { ...prev };
       if (message) updated[name] = message;
@@ -213,7 +258,7 @@ function EntityFormDialogContent({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+      <DialogContent className={cn('max-w-lg max-h-[90vh] overflow-y-auto', contentClassName)}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

@@ -1,4 +1,5 @@
 using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Clinics.Commands;
 using Application.Features.Clinics.Queries;
@@ -26,6 +27,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
+        [Permission("clinics.view")]
         [ProducesResponseType(typeof(List<ClinicDto>), 200)]
         public async Task<ActionResult<List<ClinicDto>>> GetList(
             [FromQuery] int? labId = null, [FromQuery] string? search = null)
@@ -39,6 +41,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Permission("clinics.view")]
         [ProducesResponseType(typeof(ClinicDetailDto), 200)]
         [ProducesResponseType(404)]
         public async Task<ActionResult<ClinicDetailDto>> GetById(int id)
@@ -49,7 +52,7 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "LabAdmin,Receptionist")]
+        [Permission("clinics.create")]
         [ProducesResponseType(typeof(int), 201)]
         public async Task<ActionResult<int>> Create([FromBody] CreateClinicCommandData data)
         {
@@ -59,7 +62,7 @@ namespace API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "LabAdmin,Receptionist")]
+        [Permission("clinics.update")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateClinicCommandData data)
         {
@@ -70,7 +73,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "LabAdmin")]
+        [Permission("clinics.delete")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Delete(int id)
         {

@@ -90,6 +90,7 @@ export function AppSidebar({ open, onToggle }: AppSidebarProps) {
                     key={item.path}
                     to={item.path}
                     aria-current={isActive ? 'page' : undefined}
+                    aria-label={!open ? t(item.labelKey) : undefined}
                     onClick={() => {
                       if (window.innerWidth < 1024) onToggle();
                     }}

@@ -5,6 +5,8 @@ using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -36,6 +38,10 @@ namespace Application.Features.Cases.Queries
             if (caseEntity == null || caseEntity.IsDeleted || caseEntity.LabID != labId)
                 throw new NotFoundException(nameof(Case), request.CaseID);
 
+            EnsureCanAccess(caseEntity);
+
+            var canSeePrices = await _currentUser.HasPermissionAsync("pricing.view");
+
             var sourceRequest = (await _caseRequestRepository.FindAsync(r => r.CaseID == caseEntity.CaseID))
                 .FirstOrDefault();
 
@@ -54,18 +60,22 @@ namespace Application.Features.Cases.Queries
                 Priority = caseEntity.Priority.ToString(),
                 Status = caseEntity.Status.ToString(),
                 ClinicalNotes = caseEntity.ClinicalNotes,
-                TotalPrice = caseEntity.TotalPrice,
-                TotalCost = caseEntity.TotalCost,
-                ProfitMargin = caseEntity.ProfitMargin,
+                TotalPrice = canSeePrices ? caseEntity.TotalPrice : 0,
+                TotalCost = canSeePrices ? caseEntity.TotalCost : 0,
+                ProfitMargin = canSeePrices ? caseEntity.ProfitMargin : 0,
                 CaseTypeID = caseEntity.CaseTypeID,
                 CaseTypeName = caseEntity.CaseType?.Name,
-                TechnicianWageCap = caseEntity.TechnicianWageCap,
-                TechnicianWageTotal = caseEntity.StageLogs
-                    .Where(l => l.AccrualStatus != WageAccrualStatus.Reversed)
-                    .Sum(l => l.FinalAmount),
-                TechnicianWageAccrued = caseEntity.StageLogs
-                    .Where(l => l.AccrualStatus == WageAccrualStatus.Accrued)
-                    .Sum(l => l.FinalAmount),
+                TechnicianWageCap = canSeePrices ? caseEntity.TechnicianWageCap : null,
+                TechnicianWageTotal = canSeePrices
+                    ? caseEntity.StageLogs
+                        .Where(l => l.AccrualStatus != WageAccrualStatus.Reversed)
+                        .Sum(l => l.FinalAmount)
+                    : 0,
+                TechnicianWageAccrued = canSeePrices
+                    ? caseEntity.StageLogs
+                        .Where(l => l.AccrualStatus == WageAccrualStatus.Accrued)
+                        .Sum(l => l.FinalAmount)
+                    : 0,
                 CaseRequestID = sourceRequest?.CaseRequestID,
                 RequestNumber = sourceRequest?.RequestNumber,
                 Items = caseEntity.CaseItems.Select(i => new CaseItemDto
@@ -78,8 +88,8 @@ namespace Application.Features.Cases.Queries
                     ToothNumbers = i.ToothNumbers,
                     ShadeCode = i.Shade?.ShadeCode ?? i.ShadeNote,
                     Quantity = i.Quantity,
-                    UnitPrice = i.UnitPrice,
-                    LineTotal = i.LineTotal
+                    UnitPrice = canSeePrices ? i.UnitPrice : 0,
+                    LineTotal = canSeePrices ? i.LineTotal : 0
                 }).ToList(),
                 Steps = caseEntity.CaseSteps.Select(s => new CaseStepDto
                 {
@@ -92,38 +102,61 @@ namespace Application.Features.Cases.Queries
                     StartedAt = s.StartedAt,
                     CompletedAt = s.CompletedAt,
                     DurationMinutes = s.DurationMinutes,
-                    LaborCost = s.LaborCost,
+                    LaborCost = canSeePrices ? s.LaborCost : 0,
                     QCPassed = s.QCPassed,
                     IsQCStage = s.StageType?.IsQCStage ?? false,
                     Remarks = s.Remarks
                 }).ToList(),
-                StageLogs = caseEntity.StageLogs.Select(l => new CaseStageLogDto
-                {
-                    StageLogID = l.StageLogID,
-                    CaseStepID = l.CaseStepID,
-                    CaseItemID = l.CaseItemID,
-                    ProductName = l.CaseItem?.Product?.ProductName,
-                    StageTypeID = l.StageTypeID,
-                    StageName = l.StageType?.StageName ?? "",
-                    TechnicianID = l.TechnicianID,
-                    TechnicianName = $"{l.Technician?.FirstName} {l.Technician?.LastName}".Trim(),
-                    CaseTypeID = l.CaseTypeID,
-                    PolicyID = l.PolicyID,
-                    WageType = l.WageType.ToString(),
-                    Unit = l.Unit.ToString(),
-                    Basis = l.Basis.ToString(),
-                    BaseAmount = l.BaseAmount,
-                    Quantity = l.Quantity,
-                    Rate = l.Rate,
-                    CalculatedAmount = l.CalculatedAmount,
-                    IsRework = l.IsRework,
-                    FaultSide = l.FaultSide?.ToString(),
-                    ReworkFactor = l.ReworkFactor,
-                    FinalAmount = l.FinalAmount,
-                    AccrualStatus = l.AccrualStatus.ToString(),
-                    AccruedAt = l.AccruedAt
-                }).ToList()
+                StageLogs = canSeePrices
+                    ? caseEntity.StageLogs.Select(l => new CaseStageLogDto
+                    {
+                        StageLogID = l.StageLogID,
+                        CaseStepID = l.CaseStepID,
+                        CaseItemID = l.CaseItemID,
+                        ProductName = l.CaseItem?.Product?.ProductName,
+                        StageTypeID = l.StageTypeID,
+                        StageName = l.StageType?.StageName ?? "",
+                        TechnicianID = l.TechnicianID,
+                        TechnicianName = $"{l.Technician?.FirstName} {l.Technician?.LastName}".Trim(),
+                        CaseTypeID = l.CaseTypeID,
+                        PolicyID = l.PolicyID,
+                        WageType = l.WageType.ToString(),
+                        Unit = l.Unit.ToString(),
+                        Basis = l.Basis.ToString(),
+                        BaseAmount = l.BaseAmount,
+                        Quantity = l.Quantity,
+                        Rate = l.Rate,
+                        CalculatedAmount = l.CalculatedAmount,
+                        IsRework = l.IsRework,
+                        FaultSide = l.FaultSide?.ToString(),
+                        ReworkFactor = l.ReworkFactor,
+                        FinalAmount = l.FinalAmount,
+                        AccrualStatus = l.AccrualStatus.ToString(),
+                        AccruedAt = l.AccruedAt
+                    }).ToList()
+                    : new List<CaseStageLogDto>()
             };
+        }
+
+        /// <summary>
+        /// Row-level scope: technicians may only open cases with a step of theirs, and
+        /// clinic/dentist portal users may only open their own cases.
+        /// </summary>
+        private void EnsureCanAccess(Case caseEntity)
+        {
+            var linkedType = _currentUser.LinkedEntityType;
+            var linkedId = _currentUser.LinkedEntityId;
+            if (!linkedId.HasValue) return;
+
+            var allowed = true;
+            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
+                allowed = caseEntity.CaseSteps.Any(s => s.TechnicianID == linkedId.Value);
+            else if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
+                allowed = caseEntity.ClinicID == linkedId.Value;
+            else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
+                allowed = caseEntity.DentistID == linkedId.Value;
+
+            if (!allowed) throw new ForbiddenAccessException();
         }
     }
 }

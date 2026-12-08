@@ -31,6 +31,9 @@ namespace Application.Features.Clinics.Queries
             if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
                 throw new NotFoundException(nameof(Clinic), request.ClinicID);
 
+            // Financial fields are only shown to roles that handle clinic finances.
+            var canSeeFinancials = await _currentUser.HasPermissionAsync("reports.financial");
+
             return new ClinicDetailDto
             {
                 ClinicID = clinic.ClinicID,
@@ -41,8 +44,8 @@ namespace Application.Features.Clinics.Queries
                 Address = clinic.Address,
                 TaxNumber = clinic.TaxNumber,
                 PaymentTerms = clinic.PaymentTerms.ToString(),
-                CreditLimit = clinic.CreditLimit,
-                BalanceDue = clinic.BalanceDue,
+                CreditLimit = canSeeFinancials ? clinic.CreditLimit : 0,
+                BalanceDue = canSeeFinancials ? clinic.BalanceDue : 0,
                 PortalEnabled = clinic.PortalEnabled,
                 IsActive = clinic.IsActive,
                 DentistCount = clinic.Dentists?.Count(d => !d.IsDeleted) ?? 0,

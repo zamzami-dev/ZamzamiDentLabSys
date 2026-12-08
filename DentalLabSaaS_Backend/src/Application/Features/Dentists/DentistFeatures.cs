@@ -18,16 +18,29 @@ namespace Application.Features.Dentists
     public class GetDentistsListQueryHandler : IRequestHandler<GetDentistsListQuery, List<DentistDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetDentistsListQueryHandler(IUnitOfWork unitOfWork)
+        public GetDentistsListQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<List<DentistDto>> Handle(GetDentistsListQuery request, CancellationToken cancellationToken)
         {
             var dentists = (await _unitOfWork.Repository<Dentist>()
                 .FindAsync(d => d.LabID == request.LabID && !d.IsDeleted)).ToList();
+
+            // Linked clinic/dentist users only see dentists within their own scope.
+            var linkedType = _currentUser.LinkedEntityType;
+            var linkedId = _currentUser.LinkedEntityId;
+            if (linkedId.HasValue)
+            {
+                if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
+                    dentists = dentists.Where(d => d.ClinicID == linkedId.Value).ToList();
+                else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
+                    dentists = dentists.Where(d => d.DentistID == linkedId.Value).ToList();
+            }
 
             if (request.ClinicID.HasValue)
                 dentists = dentists.Where(d => d.ClinicID == request.ClinicID.Value).ToList();

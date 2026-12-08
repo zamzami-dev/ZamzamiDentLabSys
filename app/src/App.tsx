@@ -29,6 +29,7 @@ const Users = lazy(() => import('@/pages/Users'));
 const Roles = lazy(() => import('@/pages/Roles'));
 const Permissions = lazy(() => import('@/pages/Permissions'));
 const Settings = lazy(() => import('@/pages/Settings'));
+const Profile = lazy(() => import('@/pages/Profile'));
 const Cash = lazy(() => import('@/pages/Cash'));
 const Expenses = lazy(() => import('@/pages/Expenses'));
 const Salaries = lazy(() => import('@/pages/Salaries'));
@@ -37,6 +38,7 @@ const Purchases = lazy(() => import('@/pages/Purchases'));
 const Custody = lazy(() => import('@/pages/Custody'));
 const Balances = lazy(() => import('@/pages/Balances'));
 const Reports = lazy(() => import('@/pages/Reports'));
+const AuditLogs = lazy(() => import('@/pages/AuditLogs'));
 
 export default function App() {
   return (
@@ -76,7 +78,11 @@ export default function App() {
             <Route element={<PermissionRoute permission="notifications.manage" />}>
               <Route path="/notification-rules" element={<NotificationRules />} />
             </Route>
+            <Route element={<PermissionRoute permission="auditLogs.view" />}>
+              <Route path="/audit-logs" element={<AuditLogs />} />
+            </Route>
             <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

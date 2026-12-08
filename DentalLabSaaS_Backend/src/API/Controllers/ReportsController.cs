@@ -36,7 +36,7 @@ namespace API.Controllers
         }
 
         [HttpGet("revenue/{labId?}")]
-        [Permission("reports.view")]
+        [Permission("reports.financial")]
         [ProducesResponseType(typeof(List<RevenueReportDto>), 200)]
         public async Task<ActionResult<List<RevenueReportDto>>> GetRevenue(
             [FromQuery] DateTime from,
@@ -49,7 +49,7 @@ namespace API.Controllers
         }
 
         [HttpGet("clinic-ar/{labId?}")]
-        [Permission("reports.view")]
+        [Permission("reports.financial")]
         [ProducesResponseType(typeof(List<ClinicARReportDto>), 200)]
         public async Task<ActionResult<List<ClinicARReportDto>>> GetClinicAR(int? labId = null)
         {

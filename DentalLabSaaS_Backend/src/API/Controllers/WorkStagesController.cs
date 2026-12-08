@@ -1,4 +1,5 @@
 using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.WorkStages;
 using Domain.Interfaces.Services;
@@ -25,6 +26,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
+        [Permission("workStages.view")]
         [ProducesResponseType(typeof(List<WorkStageDto>), 200)]
         public async Task<ActionResult<List<WorkStageDto>>> GetList([FromQuery] int? labId = null)
         {
@@ -35,14 +37,14 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
+        [Permission("workStages.create")]
         public async Task<ActionResult<int>> Create([FromBody] CreateWorkStageCommandData data)
         {
             return Ok(await _mediator.Send(new CreateWorkStageCommand(data)));
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
+        [Permission("workStages.update")]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateWorkStageCommandData data)
         {
             data.StageTypeID = id;
@@ -50,7 +52,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
+        [Permission("workStages.delete")]
         public async Task<ActionResult<bool>> Delete(int id)
         {
             return Ok(await _mediator.Send(new DeleteWorkStageCommand(id)));

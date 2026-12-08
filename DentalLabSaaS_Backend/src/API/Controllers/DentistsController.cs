@@ -1,4 +1,5 @@
 using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Dentists;
 using Domain.Interfaces.Services;
@@ -25,6 +26,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
+        [Permission("dentists.view")]
         [ProducesResponseType(typeof(List<DentistDto>), 200)]
         public async Task<ActionResult<List<DentistDto>>> GetList(
             [FromQuery] int? labId = null,
@@ -39,7 +41,7 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "LabAdmin,Receptionist,SysAdmin")]
+        [Permission("dentists.create")]
         public async Task<ActionResult<int>> Create([FromBody] CreateDentistCommandData data)
         {
             var result = await _mediator.Send(new CreateDentistCommand(data));
@@ -47,7 +49,7 @@ namespace API.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "LabAdmin,Receptionist,SysAdmin")]
+        [Permission("dentists.update")]
         public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateDentistCommandData data)
         {
             data.DentistID = id;
@@ -55,7 +57,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
+        [Permission("dentists.delete")]
         public async Task<ActionResult<bool>> Delete(int id)
         {
             return Ok(await _mediator.Send(new DeleteDentistCommand(id)));

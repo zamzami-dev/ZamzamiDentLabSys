@@ -45,3 +45,6 @@ export function EmptyState({ message, className }: { message?: string; className
     </div>
   );
 }
+
+// Re-export the enhanced EmptyState with action support
+export { EmptyState as EmptyStateWithAction } from './EmptyState';

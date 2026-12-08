@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عرض سعر — الباقة الشاملة لنظام DentalLab Pro</title>
+<style>
+  :root{
+    --primary:#0f6e6e; --primary-dark:#0b4f4f; --accent:#c9a227;
+    --ink:#1e2a2a; --muted:#5c6b6b; --line:#dce6e6; --bg:#f4f8f8;
+    --gold:#b98a1a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:"Segoe UI", Tahoma, "Noto Kufi Arabic", Arial, sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.75; font-size:14px;
+  }
+  .sheet{max-width:900px; margin:24px auto; background:#fff; box-shadow:0 2px 24px rgba(0,0,0,.09);}
+  /* ===== Header ===== */
+  .head{
+    background:linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 65%, #148989 100%);
+    color:#fff; padding:34px 44px 26px; position:relative; overflow:hidden;
+  }
+  .head::after{
+    content:""; position:absolute; inset:auto -60px -110px auto; width:260px; height:260px;
+    background:rgba(255,255,255,.07); border-radius:50%;
+  }
+  .brand{display:flex; align-items:center; gap:14px;}
+  .logo{
+    width:58px; height:58px; border-radius:14px; background:#fff; color:var(--primary);
+    display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:800;
+    flex:0 0 auto; box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  .brand h1{font-size:22px; letter-spacing:.3px;}
+  .brand small{display:block; font-size:12.5px; opacity:.85; font-weight:400; margin-top:2px;}
+  .doc-type{
+    position:absolute; top:30px; left:44px; text-align:left;
+  }
+  .doc-type .badge{
+    display:inline-block; background:var(--accent); color:#231c04; font-weight:700;
+    padding:6px 16px; border-radius:999px; font-size:12.5px; letter-spacing:.4px;
+  }
+  .doc-type .num{font-size:12px; opacity:.85; margin-top:6px; direction:ltr;}
+  .title{margin-top:18px; font-size:26px; font-weight:800;}
+  .subtitle{font-size:14.5px; opacity:.9;}
+  .yemen-tag{
+    display:inline-block; margin-top:10px; background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:4px 14px;
+    font-size:12.5px; font-weight:600;
+  }
+  /* ===== Meta grid ===== */
+  .meta{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border-bottom:1px solid var(--line);}
+  .meta div{background:#fbfdfd; padding:12px 44px;}
+  .meta span{display:block; font-size:11.5px; color:var(--muted); margin-bottom:2px;}
+  .meta b{font-size:13.5px;}
+  /* ===== Body ===== */
+  .body{padding:36px 44px 10px;}
+  section{margin-bottom:34px;}
+  h2{
+    font-size:17px; color:var(--primary-dark); margin-bottom:14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  h2 .n{
+    width:28px; height:28px; border-radius:8px; background:var(--primary); color:#fff;
+    display:inline-flex; align-items:center; justify-content:center; font-size:13.5px; flex:0 0 auto;
+  }
+  h3.sub{font-size:14px; color:var(--primary-dark); margin:16px 0 8px;}
+  p.lead{color:var(--muted); font-size:13.8px;}
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  th{
+    background:var(--primary); color:#fff; padding:9px 12px; text-align:right;
+    font-weight:600; font-size:12.5px;
+  }
+  td{padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  tbody tr:nth-child(even){background:#f7fbfb;}
+  .num-col{text-align:center; width:44px; color:var(--muted); font-weight:700;}
+  .money{text-align:left; white-space:nowrap; font-weight:700; color:var(--primary-dark); font-variant-numeric:tabular-nums;}
+  .center{text-align:center;}
+  /* KPI table */
+  .kpi td:first-child{font-weight:600; width:45%;}
+  .highlight{
+    background:linear-gradient(135deg,#fffaf0,#fdf3d8); border:1px solid #ecd9a0;
+    border-radius:12px; padding:16px 20px; margin-top:16px; font-size:13.5px;
+  }
+  .highlight b{color:var(--gold);}
+  /* Price cards */
+  .cards{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:6px;}
+  .card{border:1px solid var(--line); border-radius:14px; padding:20px 22px; position:relative;}
+  .card .tag{
+    position:absolute; top:-11px; right:18px; background:var(--primary); color:#fff;
+    font-size:11px; font-weight:700; padding:3px 12px; border-radius:999px;
+  }
+  .card.gold .tag{background:var(--accent); color:#231c04;}
+  .card h3{font-size:14.5px; color:var(--primary-dark); margin-bottom:4px;}
+  .price{font-size:32px; font-weight:800; color:var(--primary-dark); margin:6px 0 2px;}
+  .price small{font-size:12.5px; color:var(--muted); font-weight:500;}
+  .old-price{font-size:13px; color:#b3261e; text-decoration:line-through; opacity:.75; font-weight:600;}
+  .card ul{margin:10px 0 0; padding-right:18px; color:var(--muted); font-size:12.6px;}
+  .card li{margin-bottom:4px;}
+  /* Total strip */
+  .total-strip{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--primary-dark); color:#fff; border-radius:12px; padding:14px 22px; margin-top:14px;
+  }
+  .total-strip .lbl{font-size:13px; opacity:.9;}
+  .total-strip .val{font-size:21px; font-weight:800;}
+  .badge-inc{
+    display:inline-block; background:#e3f2f2; color:var(--primary-dark); border:1px solid var(--line);
+    border-radius:999px; padding:1px 10px; font-size:11px; font-weight:700; white-space:nowrap;
+  }
+  /* Lists */
+  ul.tick{list-style:none; padding:0;}
+  ul.tick li{padding-right:26px; position:relative; margin-bottom:7px; font-size:13.2px;}
+  ul.tick li::before{content:"✓"; position:absolute; right:0; top:0; color:var(--primary); font-weight:800;}
+  ul.cross li::before{content:"✕"; color:#b3261e;}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:8px 28px;}
+  .note{
+    background:#f2f8f8; border-right:3px solid var(--primary); border-radius:8px;
+    padding:10px 14px; font-size:12.8px; color:var(--muted); margin-top:12px;
+  }
+  /* Signature */
+  .sign{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:10px;}
+  .sig-box{border:1px solid var(--line); border-radius:12px; padding:16px 20px 40px;}
+  .sig-box h4{font-size:13.5px; color:var(--primary-dark); margin-bottom:12px;}
+  .sig-row{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-top:26px;}
+  .sig-row span{border-bottom:1px dotted #9fb3b3; min-width:110px; display:inline-block;}
+  /* Footer */
+  .foot{
+    border-top:1px solid var(--line); margin-top:10px; padding:16px 44px 26px;
+    font-size:11.8px; color:var(--muted); display:flex; justify-content:space-between; gap:20px;
+  }
+  .print-btn{
+    position:fixed; top:16px; left:16px; background:var(--primary); color:#fff; border:none;
+    padding:10px 22px; border-radius:999px; font-size:13.5px; font-weight:700; cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.25); z-index:10;
+  }
+  .print-btn:hover{background:var(--primary-dark);}
+  @media print{
+    body{background:#fff;}
+    .sheet{box-shadow:none; max-width:none; margin:0;}
+    .print-btn{display:none;}
+    section, .head, .meta, .body{page-break-inside:avoid;}
+    @page{size:A4; margin:12mm;}
+  }
+  @media (max-width:720px){
+    .head{padding:26px 20px;} .doc-type{top:24px; left:20px;}
+    .meta div{padding:10px 20px;}
+    .body{padding:26px 20px 8px;} .foot{padding:14px 20px 20px;}
+    .cards,.two-col,.sign{grid-template-columns:1fr;}
+    .meta{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+
+<div class="sheet">
+
+  <!-- Header -->
+  <div class="head">
+    <div class="brand">
+      <div class="logo">DL</div>
+      <div>
+        <h1>[اسم شركتك]</h1>
+        <small>حلول برمجية لمعامل تقنية الأسنان</small>
+      </div>
+    </div>
+    <div class="doc-type">
+      <span class="badge">عرض سعر</span>
+      <div class="num">Ref: DLP-FULL-2026-001</div>
+    </div>
+    <div class="title">الباقة الشاملة لنظام <u>DentalLab Pro</u></div>
+    <div class="subtitle">النظام كاملًا بجميع وحداته والإضافات — دفعة واحدة — بدون اشتراكات شهرية</div>
+    <span class="yemen-tag">🇾🇪 عرض خاص للسوق اليمني — 20 وحدة كاملة — مستخدمون غير محدودين</span>
+  </div>
+
+  <!-- Meta -->
+  <div class="meta">
+    <div><span>العميل (المعمل)</span><b>____________________</b></div>
+    <div><span>التاريخ</span><b>8 ديسمبر 2026</b></div>
+    <div><span>صلاحية العرض</span><b>30 يومًا</b></div>
+    <div><span>مقدّم العرض</span><b>____________________</b></div>
+    <div><span>العملة</span><b>دولار أمريكي (USD) أو ما يعادله بالريال اليمني</b></div>
+    <div><span>نموذج الترخيص</span><b>ترخيص دائم — دفعة واحدة</b></div>
+  </div>
+
+  <div class="body">
+
+    <!-- 1 Executive summary -->
+    <section>
+      <h2><span class="n">1</span> نظرة عامة</h2>
+      <p class="lead">
+        <b>DentalLab Pro</b> نظام متكامل لإدارة مختبر تقنية الأسنان، ثنائي اللغة (عربي/إنجليزي) بواجهة RTL كاملة،
+        يغطي دورة العمل كاملة: من استقبال طلب الطبيب، إلى الإنتاج ومراحل العمل وفحص الجودة، إلى الفوترة والتحصيل
+        والخزينة والمخزون والتقارير وكل الوحدات المالية والإدارية.
+        يقدّم هذا العرض <b>الباقة الشاملة</b>: ترخيصًا دائمًا للنسخة الكاملة <b>بجميع واجهات النظام وبجميع الوحدات الإضافية</b>
+        تُثبَّت وتُفعَّل كاملة على سيرفر المعمل دفعة واحدة — بدون الكود المصدري وبدون أي اشتراكات أو رسوم شهرية.
+      </p>
+      <table class="kpi" style="margin-top:14px;">
+        <tbody>
+          <tr><td>نطاق الباقة</td><td>20 وحدة كاملة (14 أساسية + 6 إضافية) — كل الشاشات مفعّلة</td></tr>
+          <tr><td>المستخدمون</td><td>غير محدودين داخل المعمل</td></tr>
+          <tr><td>مدة التسليم</td><td>3 – 4 أسابيع عمل من توقيع العقد</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight">
+        💡 <b>لماذا الباقة الشاملة أذكى قرار؟</b> قيمة ما في هذه الباقة إذا اشتُريت منفردة = <b>3,200$</b>
+        (الترخيص الأساسي 1,500$ + الوحدات الإضافية 1,700$). بسعر <b>2,000$</b> تحصل على كل شيء دفعة واحدة —
+        توفير فوري <b>1,200$</b>، وبدون أي كلفة شهرية أو سنوية إجبارية.
+      </div>
+    </section>
+
+    <!-- 2 Pricing cards -->
+    <section>
+      <h2><span class="n">2</span> التسعير</h2>
+      <div class="cards">
+        <div class="card">
+          <span class="tag">دفعة واحدة — كل شيء مشمول</span>
+          <h3>الباقة الشاملة</h3>
+          <div class="old-price">2,000$ بدلاً من 3,200$</div>
+          <div class="price">$2,000 <small>دفعة واحدة فقط</small></div>
+          <ul>
+            <li>ترخيص دائم لمعمل واحد — <b>20 وحدة كاملة</b> مفعّلة دفعة واحدة</li>
+            <li>مستخدمون <b>غير محدودين</b> داخل المعمل</li>
+            <li>التثبيت والتهيئة والتدريب والتوثيق — مشمول</li>
+            <li>صيانة ودعم <b>السنة الأولى مجانًا</b> (إصلاح أخطاء + دعم واتساب/هاتف)</li>
+            <li>لا اشتراكات شهرية — النظام يبقى يعمل دائمًا بكل وحداته</li>
+          </ul>
+        </div>
+        <div class="card gold">
+          <span class="tag">اختياري — من السنة الثانية</span>
+          <h3>الصيانة السنوية</h3>
+          <div class="price">$200 <small>/ سنة</small></div>
+          <ul>
+            <li>تحديثات أمنية وإصلاح الأخطاء</li>
+            <li>دعم فني — استجابة ≤ 24 ساعة</li>
+            <li>متابعة النسخ الاحتياطي وسلامة النظام</li>
+          </ul>
+        </div>
+      </div>
+      <div class="total-strip">
+        <span class="lbl">إجمالي ما يدفعه المعمل في السنة الأولى (الباقة الشاملة + سنة صيانة مجانية)</span>
+        <span class="val">2,000 $ فقط</span>
+      </div>
+      <div class="note">
+        من السنة الثانية: عقد صيانة اختياري بـ 200$/سنة فقط. بدون عقد الصيانة: النظام يستمر بالعمل بشكل طبيعي وبكل وحداته
+        (ترخيص دائم) لكن دون تحديثات أو دعم فني بعد السنة الأولى المجانية.
+      </div>
+    </section>
+
+    <!-- 3 Included modules -->
+    <section>
+      <h2><span class="n">3</span> الوحدات المشمولة في الباقة الشاملة (20 وحدة)</h2>
+      <h3 class="sub">الوحدات الأساسية</h3>
+      <table>
+        <thead><tr><th class="num-col">#</th><th style="width:26%">الوحدة</th><th>أبرز الوظائف</th></tr></thead>
+        <tbody>
+          <tr><td class="num-col">1</td><td><b>لوحة التحكم</b></td><td>مؤشرات الحالات، الإيرادات اليومية والشهرية، الأرصدة المستحقة، تنبيهات المخزون، رسوم بيانية.</td></tr>
+          <tr><td class="num-col">2</td><td><b>بوابة الطلبات</b></td><td>طلبات العيادات، أصناف متعددة (منتج + أسنان + لون VITA + كمية)، مرفقات (صور/PDF/STL)، أولوية وتاريخ تسليم، قبول/رفض/إلغاء.</td></tr>
+          <tr><td class="num-col">3</td><td><b>الحالات الإنتاجية</b></td><td>دورة حياة الحالة، 6 مراحل عمل بإسناد الفنيين، فحص جودة QC، إعادة العمل، أولويات.</td></tr>
+          <tr><td class="num-col">4</td><td><b>العيادات والأطباء والمرضى</b></td><td>إدارة كاملة، حدود ائتمان وشروط سداد ورقم ضريبي، أرصدة العيادات.</td></tr>
+          <tr><td class="num-col">5</td><td><b>المنتجات والخدمات</b></td><td>المنتجات والتصنيفات ووحدات القياس، قائمة المواد BOM مع التكلفة، الأسعار ومدد التنفيذ.</td></tr>
+          <tr><td class="num-col">6</td><td><b>المخزون والمواد</b></td><td>المواد والموردون، حركات (إدخال/إخراج/تعديل/إرجاع/تالف)، تنبيهات النواقص، قيمة المخزون.</td></tr>
+          <tr><td class="num-col">7</td><td><b>الفواتير والمدفوعات</b></td><td>فواتير ببنود وضريبة وخصم، مدفوعات (نقد/تحويل/شيك/بطاقة)، حالات السداد، مزامنة مع الخزينة.</td></tr>
+          <tr><td class="num-col">8</td><td><b>الخزينة</b></td><td>حسابات نقدية وبنكية، واردات/صادرات، تحويلات بين الحسابات، ملخص الأرصدة.</td></tr>
+          <tr><td class="num-col">9</td><td><b>الفنيون ومراحل العمل</b></td><td>بيانات الفنيين (تخصص، أجر ساعي)، مراحل العمل ومددها وترتيبها.</td></tr>
+          <tr><td class="num-col">10</td><td><b>التقارير</b></td><td>لوحة مؤشرات، الإيرادات الشهرية، أعمار ديون العيادات (AR)، أداء الفنيين.</td></tr>
+          <tr><td class="num-col">11</td><td><b>المستخدمون والصلاحيات</b></td><td>مصادقة JWT، أدوار جاهزة، صلاحيات دقيقة على 26 وحدة.</td></tr>
+          <tr><td class="num-col">12</td><td><b>الإعدادات والأمان</b></td><td>بيانات المختبر والشعار، تشفير كلمات المرور، صلاحيات على مستوى كل Endpoint، سجلات تدقيق.</td></tr>
+          <tr><td class="num-col">13</td><td><b>ثنائي اللغة</b></td><td>عربي/إنجليزي مع تبديل RTL/LTR فوري.</td></tr>
+          <tr><td class="num-col">14</td><td><b>النشر والنسخ الاحتياطي</b></td><td>نشر جاهز (قاعدة بيانات + API + واجهة ويب)، توثيق API، دليل نسخ احتياطي واسترجاع.</td></tr>
+        </tbody>
+      </table>
+      <h3 class="sub">الوحدات الإضافية — مشمولة كاملة في الباقة</h3>
+      <table>
+        <thead><tr><th class="num-col">#</th><th style="width:26%">الوحدة</th><th>أبرز الوظائف</th></tr></thead>
+        <tbody>
+          <tr><td class="num-col">15</td><td><b>المصروفات</b> <span class="badge-inc">مشمولة</span></td><td>تصنيفات ومصروفات مربوطة بالخزينة تلقائيًا.</td></tr>
+          <tr><td class="num-col">16</td><td><b>الرواتب</b> <span class="badge-inc">مشمولة</span></td><td>مسير رواتب، بدلات، خصومات، صرف الرواتب.</td></tr>
+          <tr><td class="num-col">17</td><td><b>السندات</b> <span class="badge-inc">مشمولة</span></td><td>سندات قبض/صرف، ترحيل، إلغاء، ربط بالخزينة.</td></tr>
+          <tr><td class="num-col">18</td><td><b>المشتريات</b> <span class="badge-inc">مشمولة</span></td><td>أوامر شراء، استلام، دفعات الموردين، ربط بالمخزون.</td></tr>
+          <tr><td class="num-col">19</td><td><b>العُهد والسلف</b> <span class="badge-inc">مشمولة</span></td><td>عُهد الموظفين، سلف، تسويات.</td></tr>
+          <tr><td class="num-col">20</td><td><b>الإشعارات</b> <span class="badge-inc">مشمولة</span></td><td>تنبيهات عبر البريد/SMS/واتساب (تُفعَّل حسب توفر الخدمة لدى المعمل).</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4 Value table -->
+    <section>
+      <h2><span class="n">4</span> قيمة الباقة</h2>
+      <table>
+        <thead><tr><th>البند</th><th class="money">منفردة (USD)</th><th class="center">في الباقة</th></tr></thead>
+        <tbody>
+          <tr><td>الترخيص الدائم — الوحدات الأساسية (14 وحدة)</td><td class="money">1,500</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>وحدة المصروفات</td><td class="money">250</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>وحدة الرواتب</td><td class="money">350</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>وحدة السندات</td><td class="money">250</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>وحدة المشتريات</td><td class="money">400</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>وحدة العُهد والسلف</td><td class="money">200</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>وحدة الإشعارات</td><td class="money">250</td><td class="center"><span class="badge-inc">مشمول</span></td></tr>
+          <tr><td>مستخدمون إضافيون</td><td class="money">100 / كل 5</td><td class="center"><span class="badge-inc">غير محدود</span></td></tr>
+          <tr><td>صيانة ودعم السنة الأولى</td><td class="money">300</td><td class="center"><span class="badge-inc">مجانًا</span></td></tr>
+          <tr style="font-weight:800;"><td>القيمة الإجمالية منفردة</td><td class="money">3,200</td><td class="center">—</td></tr>
+        </tbody>
+        <tfoot><tr style="background:#eef6f6; font-weight:800; color:var(--primary-dark);"><td>سعر الباقة الشاملة</td><td class="money">2,000</td><td class="center">التوفير: 1,200 (37%)</td></tr></tfoot>
+      </table>
+    </section>
+
+    <!-- 5 Payment -->
+    <section>
+      <h2><span class="n">5</span> جدول الدفعات</h2>
+      <table>
+        <thead><tr><th>المرحلة</th><th class="center">النسبة</th><th class="money">القيمة (USD)</th></tr></thead>
+        <tbody>
+          <tr><td>عند توقيع العقد</td><td class="center">50%</td><td class="money">1,000</td></tr>
+          <tr><td>عند إتمام التثبيت الكامل والإطلاق التشغيلي (Go-Live)</td><td class="center">30%</td><td class="money">600</td></tr>
+          <tr><td>بعد 30 يومًا من الإطلاق</td><td class="center">20%</td><td class="money">400</td></tr>
+        </tbody>
+        <tfoot><tr style="background:#eef6f6; font-weight:800;"><td>الإجمالي</td><td class="center">100%</td><td class="money">2,000</td></tr></tfoot>
+      </table>
+      <div class="note">تُحصَّل المدفوعات بالدولار أو ما يعادلها بالريال اليمني بسعر الصرف المعلن يوم الدفع.</div>
+    </section>
+
+    <!-- 6 License terms -->
+    <section>
+      <h2><span class="n">6</span> حدود الترخيص وشروط الاستخدام</h2>
+      <div class="two-col">
+        <ul class="tick">
+          <li>حق استخدام دائم غير حصري لمعمل واحد (بدون فروع).</li>
+          <li>عدد المستخدمين غير محدود داخل المعمل الواحد.</li>
+          <li>العميل يملك بياناته بالكامل على سيرفه ويحق له تصديرها في أي وقت.</li>
+          <li>الترخيص دائم — عدم تجديد الصيانة لا يؤثر على تشغيل النظام.</li>
+          <li>بدون أي اشتراكات أو رسوم شهرية — دفعة واحدة فقط.</li>
+        </ul>
+        <ul class="tick cross">
+          <li>الكود المصدري غير مشمول ولا يُسلَّم بأي صورة.</li>
+          <li>غير قابل لإعادة البيع أو النقل لطرف ثالث.</li>
+          <li>يُحظر فك التجميع أو الهندسة العكسية أو استخراج الكود.</li>
+          <li>حقوق الملكية الفكرية وعلامة DentalLab Pro محفوظة لمقدّم العرض.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 7 In / Ex clusions -->
+    <section>
+      <h2><span class="n">7</span> المشمول وغير المشمول</h2>
+      <div class="two-col">
+        <div>
+          <h3 style="font-size:13.5px; color:var(--primary-dark); margin-bottom:10px;">✓ مشمول</h3>
+          <ul class="tick">
+            <li>تثبيت وتفعيل جميع الوحدات (20 وحدة) على سيرفر المعمل.</li>
+            <li>تهيئة البيانات الأساسية عبر قوالب Excel.</li>
+            <li>جلستا تدريب + توثيق ودليل مستخدم.</li>
+            <li>صيانة ودعم السنة الأولى مجانًا.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="font-size:13.5px; color:#b3261e; margin-bottom:10px;">✕ غير مشمول</h3>
+          <ul class="tick cross">
+            <li>الكود المصدري بأي صورة.</li>
+            <li>تكاليف السيرفر وتراخيص Windows.</li>
+            <li>تطبيق الجوال وتكامل بوابة الدفع — عرض منفصل.</li>
+            <li>ترحيل بيانات موسّع خارج قوالب Excel (20$/ساعة).</li>
+            <li>تكامل أنظمة خارجية (ERP/محاسبة/تأمين) — بعرض منفصل.</li>
+            <li>تعديلات خارج النطاق — تُقدَّر وتُعتمد كتابيًا.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 Commercial terms -->
+    <section>
+      <h2><span class="n">8</span> الشروط التجارية</h2>
+      <ul class="tick">
+        <li>صلاحية العرض: <b>30 يومًا</b> من تاريخ الإصدار.</li>
+        <li>مدة التسليم: <b>3 – 4 أسابيع عمل</b> من توقيع العقد واستلام الدفعة الأولى وتوفير بيئة التشغيل.</li>
+        <li>الأسعار بالدولار الأمريكي، وتُحصَّل بالدولار أو <b>ما يعادلها بالريال اليمني بسعر الصرف المعلن يوم الدفع</b>.</li>
+        <li>عقد الصيانة من السنة الثانية اختياري ويُوقَّع بعقد منفصل.</li>
+        <li>الدعم بعد السنة الأولى وبدون عقد صيانة: <b>10$/ساعة</b>.</li>
+        <li>أي تعديل على النطاق يُقدَّر ويُعتمد كتابيًا قبل التنفيذ.</li>
+      </ul>
+    </section>
+
+    <!-- 9 Acceptance -->
+    <section>
+      <h2><span class="n">9</span> قبول العرض</h2>
+      <div class="sign">
+        <div class="sig-box">
+          <h4>العميل (المعمل)</h4>
+          <div class="sig-row"><span>الاسم:</span><span>التوقيع:</span></div>
+          <div class="sig-row"><span>التاريخ:</span><span>الختم:</span></div>
+        </div>
+        <div class="sig-box">
+          <h4>مقدّم الخدمة</h4>
+          <div class="sig-row"><span>الاسم:</span><span>التوقيع:</span></div>
+          <div class="sig-row"><span>التاريخ:</span><span>الختم:</span></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="foot">
+    <div>هذا العرض سري وموجّه للعميل المذكور أعلاه فقط.</div>
+    <div style="direction:ltr;">Ref: DLP-FULL-2026-001 — Valid 30 days — Dec 8, 2026</div>
+  </div>
+
+</div>
+</body>
+</html>

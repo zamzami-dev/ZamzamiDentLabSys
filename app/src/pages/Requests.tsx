@@ -23,7 +23,8 @@ import {
 } from '@/components/ui/table';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { LoadingState, ErrorState } from '@/components/common/AsyncState';
-import { ToothPicker } from '@/components/common/ToothPicker';
+import { ToothPicker, ToothNumbersDisplay, ToothStatusChart } from '@/components/common/ToothPicker';
+import { parseTeeth, type ToothState } from '@/lib/teeth';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useAuth } from '@/auth/AuthContext';
 import { useFormat } from '@/hooks/useFormat';
@@ -622,7 +623,7 @@ export default function Requests() {
       )}
 
       <Dialog open={formOpen} onOpenChange={(open) => !submitting && setFormOpen(open)}>
-        <DialogContent className="max-w-4xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-5xl max-h-[92vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingId ? t('requests.editRequest') : t('requests.newRequest')}
@@ -934,7 +935,7 @@ export default function Requests() {
       </Dialog>
 
       <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-4xl max-h-[92vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t('requests.requestDetails')}</DialogTitle>
           </DialogHeader>
@@ -1036,7 +1037,7 @@ export default function Requests() {
                       {details.items.map((item) => (
                         <TableRow key={item.caseRequestItemID}>
                           <TableCell>{item.productName}</TableCell>
-                          <TableCell>{item.toothNumbers}</TableCell>
+                          <TableCell><ToothNumbersDisplay value={item.toothNumbers} /></TableCell>
                           <TableCell>{item.shadeCode || item.shadeNote || '—'}</TableCell>
                           <TableCell className="tabular-nums">{number(item.quantity)}</TableCell>
                           <TableCell className="tabular-nums">{item.unitPrice != null ? money(item.unitPrice) : '—'}</TableCell>
@@ -1046,6 +1047,10 @@ export default function Requests() {
                   </Table>
                 </div>
               </div>
+
+              {details.items.some((item) => parseTeeth(item.toothNumbers).length > 0) && (
+                <ToothStatusChart states={deriveRequestToothStates(details)} />
+              )}
 
               <div>
                 <p className="text-sm font-medium mb-2">{t('requests.attachments')}</p>
@@ -1197,12 +1202,34 @@ export default function Requests() {
   );
 }
 
+/**
+ * Requests carry no production steps, so the tooth map reflects the request
+ * lifecycle instead: rejected/cancelled teeth are excluded, accepted teeth are
+ * in progress, and everything still under review is selected for work.
+ */
+function deriveRequestToothStates(request: CaseRequestDto): Record<number, ToothState> {
+  const status = request.status.toLowerCase();
+  const state: ToothState =
+    status === 'rejected' || status === 'cancelled'
+      ? 'excluded'
+      : status === 'accepted'
+        ? 'inProgress'
+        : 'selected';
+
+  const result: Record<number, ToothState> = {};
+  for (const item of request.items) {
+    for (const tooth of parseTeeth(item.toothNumbers)) result[tooth] = state;
+  }
+  return result;
+}
+
 export function RequestItemsPreview({ items }: { items: CaseRequestItemDto[] }) {
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <Badge key={item.caseRequestItemID} variant="outline">
-          {item.productName} · {item.toothNumbers}
+        <Badge key={item.caseRequestItemID} variant="outline" className="gap-1.5">
+          <span>{item.productName}</span>
+          <ToothNumbersDisplay value={item.toothNumbers} size="sm" />
         </Badge>
       ))}
     </div>

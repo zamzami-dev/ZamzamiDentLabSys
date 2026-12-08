@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useMemo } from 'react';
+﻿import { useState, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -72,6 +72,11 @@ export default function Settings() {
   const [labFieldErrors, setLabFieldErrors] = useState<Record<string, string>>({});
   const [logoUploading, setLogoUploading] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoSuccess, setLogoSuccess] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+  const ALLOWED_LOGO_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/pjpeg', 'image/webp'];
 
   const labFields: FieldDef[] = [
     { name: 'labName', label: t('settings.labName'), required: true, minLength: 2, maxLength: 150 },
@@ -195,12 +200,24 @@ export default function Settings() {
 
   const handleLogoUpload = async (file: File | null) => {
     if (!file) return;
-    setLogoUploading(true);
     setLogoError(null);
+    setLogoSuccess(false);
+
+    if (!ALLOWED_LOGO_TYPES.includes(file.type.toLowerCase())) {
+      setLogoError(t('settings.print.logoTypeError'));
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setLogoError(t('settings.print.logoSizeError'));
+      return;
+    }
+
+    setLogoUploading(true);
     try {
       const updated = await labsService.uploadLogo(file);
       printSettingsCtx.setFromDto(updated);
       await reload();
+      setLogoSuccess(true);
     } catch (err) {
       setLogoError(getErrorMessage(err));
     } finally {
@@ -211,6 +228,7 @@ export default function Settings() {
   const handleLogoDelete = async () => {
     setLogoUploading(true);
     setLogoError(null);
+    setLogoSuccess(false);
     try {
       const updated = await labsService.deleteLogo();
       printSettingsCtx.setFromDto(updated);
@@ -481,6 +499,11 @@ export default function Settings() {
                     {logoError}
                   </div>
                 )}
+                {logoSuccess && (
+                  <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-400">
+                    {t('settings.print.logoUploaded')}
+                  </div>
+                )}
 
                 {/* Logo */}
                 <div className="space-y-2">
@@ -497,24 +520,27 @@ export default function Settings() {
                         <Printer className="h-6 w-6 text-muted-foreground" />
                       )}
                     </div>
-                    <label className="inline-flex">
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        className="hidden"
-                        disabled={logoUploading}
-                        onChange={(e) => {
-                          void handleLogoUpload(e.target.files?.[0] ?? null);
-                          e.target.value = '';
-                        }}
-                      />
-                      <Button variant="outline" size="sm" disabled={logoUploading} asChild>
-                        <span className="gap-2 cursor-pointer">
-                          <Upload className="w-4 h-4" />
-                          {logoUploading ? t('common.saving') : t('settings.print.uploadLogo')}
-                        </span>
-                      </Button>
-                    </label>
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      disabled={logoUploading}
+                      onChange={(e) => {
+                        void handleLogoUpload(e.target.files?.[0] ?? null);
+                        e.target.value = '';
+                      }}
+                    />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2"
+                      disabled={logoUploading}
+                      onClick={() => logoInputRef.current?.click()}
+                    >
+                      <Upload className="w-4 h-4" />
+                      {logoUploading ? t('common.saving') : t('settings.print.uploadLogo')}
+                    </Button>
                     {lab?.logoURL && (
                       <Button
                         variant="outline"

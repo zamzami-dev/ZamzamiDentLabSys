@@ -122,7 +122,126 @@ public DbSet<Payment> Payments { get; set; } = null!;
                 }
             }
 
-            return await base.SaveChangesAsync(cancellationToken);
+            var auditEntries = CollectAuditLogs();
+            var result = await base.SaveChangesAsync(cancellationToken);
+
+            // Identity columns are only assigned after the first save, so record ids are
+            // fixed up here before the audit rows are written.
+            if (auditEntries.Count > 0)
+            {
+                foreach (var (log, entry) in auditEntries)
+                {
+                    var primaryKey = entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey());
+                    log.RecordID = primaryKey?.CurrentValue switch
+                    {
+                        int asInt => asInt,
+                        long asLong => (int)asLong,
+                        _ => 0
+                    };
+                }
+
+                AuditLogs.AddRange(auditEntries.Select(a => a.Log));
+                await base.SaveChangesAsync(cancellationToken);
+            }
+
+            return result;
+        }
+
+        private static readonly HashSet<string> SensitiveProperties = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "PasswordHash", "SecurityStamp", "ConcurrencyStamp", "NormalizedEmail", "NormalizedUserName"
+        };
+
+        /// <summary>
+        /// Builds audit entries for lab-scoped entities changed by an authenticated user.
+        /// Seed and background writes (no current user) are not audited to keep the trail
+        /// focused on human actions.
+        /// </summary>
+        private List<(AuditLog Log, Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry Entry)> CollectAuditLogs()
+        {
+            var userId = _currentUserService.UserId;
+            if (!userId.HasValue)
+                return new List<(AuditLog, Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry)>();
+
+            var now = _dateTimeService.Now;
+            var logs = new List<(AuditLog Log, Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry Entry)>();
+
+            foreach (var entry in ChangeTracker.Entries())
+            {
+                if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))
+                    continue;
+
+                if (entry.Entity is AuditLog) continue;
+
+                // Only audit entities that belong to a lab.
+                var labProperty = entry.Properties.FirstOrDefault(p => p.Metadata.Name == "LabID");
+                if (labProperty == null) continue;
+
+                var isDeleted = entry.State == EntityState.Deleted;
+                if (!isDeleted && entry.Entity is ISoftDelete soft && soft.IsDeleted &&
+                    entry.Property(nameof(ISoftDelete.IsDeleted)).IsModified)
+                    isDeleted = true;
+
+                var action = entry.State == EntityState.Added
+                    ? AuditAction.INSERT
+                    : isDeleted
+                        ? AuditAction.DELETE
+                        : AuditAction.UPDATE;
+
+                var labId = labProperty.CurrentValue is int lab ? lab : 0;
+
+                string? oldValues = null;
+                string? newValues = null;
+
+                if (entry.State == EntityState.Added)
+                {
+                    newValues = SerializeValues(entry.Properties
+                        .Where(p => !p.Metadata.IsPrimaryKey() && !SensitiveProperties.Contains(p.Metadata.Name))
+                        .Select(p => (p.Metadata.Name, p.CurrentValue)));
+                }
+                else if (entry.State == EntityState.Deleted)
+                {
+                    oldValues = SerializeValues(entry.Properties
+                        .Where(p => !p.Metadata.IsPrimaryKey() && !SensitiveProperties.Contains(p.Metadata.Name))
+                        .Select(p => (p.Metadata.Name, p.OriginalValue)));
+                }
+                else
+                {
+                    var changed = entry.Properties
+                        .Where(p => p.IsModified && !SensitiveProperties.Contains(p.Metadata.Name))
+                        .ToList();
+                    if (changed.Count == 0) continue;
+
+                    oldValues = SerializeValues(changed.Select(p => (p.Metadata.Name, p.OriginalValue)));
+                    newValues = SerializeValues(changed.Select(p => (p.Metadata.Name, p.CurrentValue)));
+                }
+
+                logs.Add((new AuditLog
+                {
+                    LabID = labId,
+                    TableName = entry.Metadata.GetTableName() ?? entry.Entity.GetType().Name,
+                    // Fixed up after SaveChanges so identity values are real.
+                    RecordID = 0,
+                    Action = action,
+                    ChangedByUserID = userId,
+                    ChangedAt = now,
+                    OldValues = oldValues,
+                    NewValues = newValues
+                }, entry));
+            }
+
+            return logs;
+        }
+
+        private static string? SerializeValues(IEnumerable<(string Name, object? Value)> values)
+        {
+            var payload = values
+                .Take(40)
+                .ToDictionary(v => v.Name, v => v.Value?.ToString());
+
+            return payload.Count == 0
+                ? null
+                : System.Text.Json.JsonSerializer.Serialize(payload);
         }
     }
 }

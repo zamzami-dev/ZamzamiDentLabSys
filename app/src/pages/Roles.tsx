@@ -17,7 +17,18 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { getErrorMessage } from '@/api/client';
 
-const BUILT_IN_ROLES = ['LabAdmin', 'SysAdmin', 'Technician', 'Receptionist', 'ClinicPortal', 'DentistPortal'];
+const BUILT_IN_ROLES = [
+  'LabAdmin',
+  'SysAdmin',
+  'Technician',
+  'Receptionist',
+  'ClinicPortal',
+  'DentistPortal',
+  'QualityControl',
+  'Accountant',
+  'Storekeeper',
+  'DeliveryDriver',
+];
 
 function isBuiltInRole(name: string): boolean {
   return BUILT_IN_ROLES.some((role) => role.toLowerCase() === name.toLowerCase());
@@ -115,7 +126,7 @@ function RoleDialogContent({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>

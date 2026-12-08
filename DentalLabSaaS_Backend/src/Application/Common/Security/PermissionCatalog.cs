@@ -24,7 +24,7 @@ namespace Application.Common.Security
         {
             ["dashboard"] = new[] { "view" },
             ["requests"] = new[] { "view", "create", "update", "review" },
-            ["cases"] = new[] { "view", "create", "update", "delete" },
+            ["cases"] = new[] { "view", "create", "update", "delete", "assign", "steps" },
             ["clinics"] = new[] { "view", "create", "update", "delete" },
             ["dentists"] = new[] { "view", "create", "update", "delete" },
             ["patients"] = new[] { "view", "create", "update", "delete" },
@@ -46,9 +46,12 @@ namespace Application.Common.Security
             ["workStages"] = new[] { "view", "create", "update", "delete" },
             ["caseTypes"] = new[] { "view", "create", "update", "delete" },
             ["pricing"] = new[] { "view", "create", "update", "delete" },
+            ["qc"] = new[] { "approve" },
+            ["delivery"] = new[] { "update" },
+            ["auditLogs"] = new[] { "view" },
             ["notifications"] = new[] { "view", "update", "manage" },
             ["backups"] = new[] { "view", "create", "delete" },
-            ["reports"] = new[] { "view" },
+            ["reports"] = new[] { "view", "financial" },
             ["users"] = new[] { "view", "create", "update", "delete" },
             ["roles"] = new[] { "view", "create", "update", "delete" },
             ["settings"] = new[] { "view", "update" }

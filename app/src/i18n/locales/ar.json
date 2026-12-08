@@ -3,6 +3,41 @@
     "name": "DentalLab Pro",
     "tagline": "نظام إدارة مختبرات الأسنان"
   },
+  "toothPicker": {
+    "title": "اختيار الأسنان",
+    "upper": "الفك العلوي",
+    "lower": "الفك السفلي",
+    "right": "أيمن",
+    "left": "أيسر",
+    "quadrants": {
+      "ur": "العلوي الأيمن",
+      "ul": "العلوي الأيسر",
+      "ll": "السفلي الأيسر",
+      "lr": "السفلي الأيمن"
+    },
+    "statusMap": "حالة الأسنان",
+    "states": {
+      "healthy": "سليم",
+      "selected": "محدد للعمل",
+      "inProgress": "قيد التنفيذ",
+      "completed": "مكتمل",
+      "rework": "إعادة",
+      "excluded": "مستبعد"
+    },
+    "quickUpper": "الفك العلوي",
+    "quickLower": "الفك السفلي",
+    "quickAll": "الكل",
+    "clear": "مسح",
+    "remove": "إزالة",
+    "selected": "المحدد: {{count}}",
+    "none": "لم يتم اختيار أسنان",
+    "types": {
+      "incisor": "قاطع",
+      "canine": "ناب",
+      "premolar": "ضاحك",
+      "molar": "ضرس"
+    }
+  },
   "nav": {
     "dashboard": "لوحة التحكم",
     "cases": "الحالات",
@@ -27,6 +62,7 @@
     "workStages": "مراحل العمل",
     "pricing": "تسعير الفنيين",
     "notificationRules": "قواعد الإشعارات",
+    "auditLogs": "سجل العمليات",
     "users": "المستخدمون",
     "roles": "الأدوار",
     "permissions": "الصلاحيات",
@@ -45,6 +81,20 @@
     "quickSearch": "بحث سريع",
     "quickSearchHint": "انتقل إلى صفحة أو ابحث عن إجراء",
     "quickSearchEmpty": "لا توجد نتائج"
+  },
+  "profile": {
+    "subtitle": "بيانات حسابك وصلاحياتك في النظام.",
+    "accountInfo": "بيانات الحساب",
+    "permissions": "الصلاحيات",
+    "noPermissions": "لا توجد صلاحيات مسجلة لهذا الحساب.",
+    "goToSettings": "الإعدادات",
+    "fields": {
+      "username": "اسم المستخدم",
+      "email": "البريد الإلكتروني",
+      "role": "الدور",
+      "lab": "المعمل",
+      "userId": "معرّف المستخدم"
+    }
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -510,7 +560,52 @@
     "email": "البريد الإلكتروني",
     "status": "الحالة",
     "active": "نشط",
-    "inactive": "غير نشط"
+    "inactive": "غير نشط",
+    "tabs": {
+      "list": "الفنيون",
+      "balances": "الأرصدة وكشوف الحساب"
+    },
+    "balancesTitle": "أرصدة الفنيين",
+    "balanceHint": "تُحتسب الأرصدة من أجور مراحل الحالات المنفذة (نسب مئوية أو مبالغ ثابتة).",
+    "columns": {
+      "technician": "الفني",
+      "specialty": "التخصص",
+      "percentage": "أجور النسب",
+      "fixed": "أجور ثابتة",
+      "pending": "معلّق",
+      "accrued": "مستحق",
+      "total": "الرصيد",
+      "stages": "المراحل",
+      "lastAccrued": "آخر ترحيل"
+    },
+    "statement": {
+      "title": "كشف حساب الفني",
+      "open": "كشف الحساب",
+      "from": "من تاريخ",
+      "to": "إلى تاريخ",
+      "apply": "تطبيق",
+      "allPeriods": "كل الفترات",
+      "lineCount": "عدد البنود: {{count}}",
+      "noLines": "لا توجد حركات في هذه الفترة",
+      "case": "رقم الحالة",
+      "clinic": "العيادة",
+      "stage": "المرحلة",
+      "product": "المنتج",
+      "wageType": "طريقة الأجر",
+      "amount": "المبلغ",
+      "date": "التاريخ",
+      "status": "حالة الأجر",
+      "summary": "ملخص الرصيد"
+    },
+    "wageTypes": {
+      "percentage": "نسبة مئوية",
+      "fixed": "مبلغ ثابت"
+    },
+    "accrualStatuses": {
+      "pending": "معلّق",
+      "accrued": "مستحق",
+      "reversed": "ملغى"
+    }
   },
   "workStages": {
     "title": "مراحل العمل",
@@ -544,10 +639,33 @@
     "never": "لم يسجل الدخول",
     "search": "ابحث عن المستخدمين...",
     "empty": "لا يوجد مستخدمون.",
+    "linkedEntityType": "نوع الكيان المرتبط",
+    "linkedEntityID": "معرّف الكيان المرتبط",
+    "linkedEntityNone": "بدون ربط",
+    "linkedEntityHint": "اربط الحساب بفني أو طبيب أو عيادة لتقييد ما يراه.",
     "cannotDeleteSelf": "لا يمكنك حذف حسابك الخاص.",
     "created": "تم إنشاء المستخدم بنجاح.",
     "updated": "تم تحديث المستخدم بنجاح.",
     "deleted": "تم حذف المستخدم بنجاح."
+  },
+  "auditLogs": {
+    "title": "سجل العمليات",
+    "subtitle": "تتبّع من عدّل السجلات ومتى وما الذي تغيّر.",
+    "search": "ابحث في السجل...",
+    "empty": "لا توجد سجلات تدقيق بعد.",
+    "changedAt": "التاريخ والوقت",
+    "user": "المستخدم",
+    "table": "الجدول",
+    "record": "السجل",
+    "action": "الإجراء",
+    "details": "التفاصيل",
+    "pageOf": "صفحة {{page}} من {{total}}",
+    "readOnlyNote": "هذا السجل للقراءة فقط ويُستخدم لأغراض التدقيق.",
+    "actions": {
+      "insert": "إضافة",
+      "update": "تعديل",
+      "delete": "حذف"
+    }
   },
   "roles": {
     "title": "الأدوار والصلاحيات",
@@ -601,7 +719,10 @@
       "reports": "التقارير",
       "users": "المستخدمون",
       "roles": "الأدوار",
-      "settings": "الإعدادات"
+      "settings": "الإعدادات",
+      "qc": "مراقبة الجودة",
+      "delivery": "التوصيل",
+      "auditLogs": "سجل العمليات"
     },
     "actions": {
       "view": "عرض",
@@ -612,7 +733,11 @@
       "receive": "استلام",
       "pay": "صرف",
       "post": "ترحيل",
-      "settle": "تسوية"
+      "settle": "تسوية",
+      "assign": "توزيع",
+      "approve": "اعتماد",
+      "steps": "مراحل العمل",
+      "financial": "بيانات مالية"
     }
   },
   "login": {
@@ -779,8 +904,11 @@
     "print": {
       "title": "إعدادات الطباعة والتصدير",
       "logo": "شعار المختبر",
-      "logoHint": "يظهر الشعار في رأس كل صفحة مطبوعة. الأنواع المسموحة: PNG أو JPG أو WEBP بحد أقصى 2 ميجابايت.",
+      "logoHint": "يظهر الشعار في رأس كل صفحة مطبوعة. الأنواع المسموحة: PNG أو JPG أو WEBP بحد أقصى 5 ميجابايت.",
       "uploadLogo": "رفع شعار",
+      "logoUploaded": "تم رفع الشعار بنجاح.",
+      "logoSizeError": "حجم الشعار أكبر من الحد المسموح (5 ميجابايت).",
+      "logoTypeError": "صيغة الشعار غير مدعومة. استخدم PNG أو JPG أو WEBP.",
       "headerText": "نص إضافي في الرأس",
       "footerText": "نص التذييل",
       "elements": "العناصر الظاهرة في الرأس والتذييل",

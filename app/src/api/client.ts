@@ -44,9 +44,11 @@ export function getErrorMessage(error: unknown): string {
   return 'Unexpected error. Please try again.';
 }
 
+// Note: do not set a global Content-Type here. Axios already sends JSON for
+// object payloads, and a global JSON header makes FormData uploads (case
+// attachments, lab logo) get serialized to JSON instead of multipart.
 const api: AxiosInstance = axios.create({
   baseURL: BASE_URL,
-  headers: { 'Content-Type': 'application/json' },
   timeout: 30000,
 });
 
@@ -54,7 +56,6 @@ const api: AxiosInstance = axios.create({
 // response interceptor and creates a loop.
 const refreshClient = axios.create({
   baseURL: BASE_URL,
-  headers: { 'Content-Type': 'application/json' },
   timeout: 30000,
 });
 

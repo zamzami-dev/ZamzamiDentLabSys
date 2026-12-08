@@ -1,7 +1,9 @@
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -15,10 +17,12 @@ namespace Application.Features.Payments
     public class GetPaymentsListQueryHandler : IRequestHandler<GetPaymentsListQuery, List<PaymentListDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetPaymentsListQueryHandler(IUnitOfWork unitOfWork)
+        public GetPaymentsListQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<List<PaymentListDto>> Handle(GetPaymentsListQuery request, CancellationToken cancellationToken)
@@ -28,6 +32,19 @@ namespace Application.Features.Payments
 
             var invoices = await _unitOfWork.Invoices.GetByLabAsync(request.LabID);
             var invoiceMap = invoices.ToDictionary(i => i.InvoiceID);
+
+            // Clinic portal users only see payments applied to their own invoices.
+            if (string.Equals(_currentUser.LinkedEntityType, "Clinic", StringComparison.OrdinalIgnoreCase) &&
+                _currentUser.LinkedEntityId.HasValue)
+            {
+                var clinicId = _currentUser.LinkedEntityId.Value;
+                payments = payments
+                    .Where(p => p.InvoiceID.HasValue &&
+                                invoiceMap.TryGetValue(p.InvoiceID.Value, out var inv) &&
+                                inv.ClinicID == clinicId)
+                    .ToList();
+            }
+
             var accountNames = (await _unitOfWork.Repository<CashAccount>()
                 .FindAsync(a => a.LabID == request.LabID))
                 .ToDictionary(a => a.CashAccountID, a => a.Name);

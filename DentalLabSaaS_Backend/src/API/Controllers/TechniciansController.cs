@@ -1,10 +1,12 @@
 using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Technicians;
 using Domain.Interfaces.Services;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -34,6 +36,34 @@ namespace API.Controllers
                 return Forbid();
 
             var result = await _mediator.Send(new GetTechniciansListQuery(effectiveLabId, search));
+            return Ok(result);
+        }
+
+        [HttpGet("balances")]
+        [Permission("technicians.view")]
+        [ProducesResponseType(typeof(List<TechnicianBalanceDto>), 200)]
+        public async Task<ActionResult<List<TechnicianBalanceDto>>> GetBalances([FromQuery] int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            var result = await _mediator.Send(new GetTechnicianBalancesQuery(effectiveLabId));
+            return Ok(result);
+        }
+
+        [HttpGet("{id}/statement")]
+        [Permission("technicians.view")]
+        [ProducesResponseType(typeof(TechnicianStatementDto), 200)]
+        public async Task<ActionResult<TechnicianStatementDto>> GetStatement(
+            int id,
+            [FromQuery] int? labId = null,
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var effectiveLabId))
+                return Forbid();
+
+            var result = await _mediator.Send(new GetTechnicianStatementQuery(effectiveLabId, id, from, to));
             return Ok(result);
         }
 

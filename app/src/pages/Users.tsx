@@ -43,6 +43,12 @@ export default function Users() {
   const users = data ?? [];
   const roles = rolesData ?? [];
   const roleOptions = roles.map((role) => ({ value: String(role.roleID), label: role.name }));
+  const linkedTypeOptions = [
+    { value: '', label: t('users.linkedEntityNone') },
+    { value: 'Technician', label: t('nav.technicians') },
+    { value: 'Dentist', label: t('nav.dentists') },
+    { value: 'Clinic', label: t('nav.clinics') },
+  ];
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<UserListDto | null>(null);
@@ -66,6 +72,8 @@ export default function Users() {
         { name: 'fullName', label: t('users.fullName'), type: 'text', required: true, minLength: 2, maxLength: 150 },
         { name: 'email', label: t('users.email'), type: 'text', email: true },
         { name: 'roleId', label: t('users.role'), type: 'select', required: true, options: roleOptions },
+        { name: 'linkedEntityType', label: t('users.linkedEntityType'), type: 'select', options: linkedTypeOptions },
+        { name: 'linkedEntityID', label: t('users.linkedEntityID'), type: 'number', min: 0 },
         { name: 'monthlySalary', label: t('common.monthlySalary'), type: 'number', min: 0, step: '0.01' },
         { name: 'newPassword', label: t('users.newPassword'), type: 'password', placeholder: t('users.newPasswordHint'), minLength: 6, maxLength: 100 },
         { name: 'isActive', label: t('users.active'), type: 'checkbox' },
@@ -76,6 +84,8 @@ export default function Users() {
         { name: 'fullName', label: t('users.fullName'), type: 'text', required: true, minLength: 2, maxLength: 150 },
         { name: 'email', label: t('users.email'), type: 'text', email: true },
         { name: 'roleId', label: t('users.role'), type: 'select', required: true, options: roleOptions },
+        { name: 'linkedEntityType', label: t('users.linkedEntityType'), type: 'select', options: linkedTypeOptions },
+        { name: 'linkedEntityID', label: t('users.linkedEntityID'), type: 'number', min: 0 },
         { name: 'monthlySalary', label: t('common.monthlySalary'), type: 'number', min: 0, step: '0.01' },
         { name: 'isActive', label: t('users.active'), type: 'checkbox' },
       ];
@@ -85,6 +95,8 @@ export default function Users() {
         fullName: editing.fullName,
         email: editing.email,
         roleId: String(editing.roleId),
+        linkedEntityType: editing.linkedEntityType ?? '',
+        linkedEntityID: editing.linkedEntityID ?? '',
         monthlySalary: editing.monthlySalary ?? 0,
         newPassword: '',
         isActive: editing.isActive,
@@ -95,6 +107,8 @@ export default function Users() {
         fullName: '',
         email: '',
         roleId: '',
+        linkedEntityType: '',
+        linkedEntityID: '',
         monthlySalary: 0,
         isActive: true,
       };
@@ -110,6 +124,13 @@ export default function Users() {
       const fullName = String(values.fullName ?? '').trim();
       const email = values.email ? String(values.email).trim() : null;
 
+      const linkedEntityType = values.linkedEntityType ? String(values.linkedEntityType) : null;
+      const linkedRaw = values.linkedEntityID;
+      const linkedEntityID =
+        linkedRaw === '' || linkedRaw === null || linkedRaw === undefined || Number(linkedRaw) <= 0
+          ? null
+          : Number(linkedRaw);
+
       if (editing) {
         await usersService.update(editing.userID, {
           fullName,
@@ -118,6 +139,8 @@ export default function Users() {
           isActive: Boolean(values.isActive),
           newPassword: values.newPassword ? String(values.newPassword) : null,
           monthlySalary: Number(values.monthlySalary ?? 0),
+          linkedEntityType,
+          linkedEntityID,
         });
         setSuccess(t('users.updated'));
       } else {
@@ -129,6 +152,8 @@ export default function Users() {
           roleId,
           isActive: Boolean(values.isActive),
           monthlySalary: Number(values.monthlySalary ?? 0),
+          linkedEntityType,
+          linkedEntityID,
         });
         setSuccess(t('users.created'));
       }

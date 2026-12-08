@@ -1,4 +1,4 @@
-import type { InvoiceDto, VoucherDto } from '@/api/types';
+import type { InvoiceDto, TechnicianStatementDto, VoucherDto } from '@/api/types';
 import type { PrintColumn, PrintDocumentModel } from './types';
 import { formatMoney } from './utils';
 
@@ -144,5 +144,118 @@ export function buildVoucherPrintModel(
       isRtl ? 'توقيع المستلم / الطرف' : 'Recipient Signature',
     ],
     fileName: `Voucher-${voucher.voucherNumber}`,
+  };
+}
+
+export function buildTechnicianStatementPrintModel(
+  statement: TechnicianStatementDto,
+  language = 'ar',
+): PrintDocumentModel {
+  const isRtl = language === 'ar';
+
+  const wageTypeLabel = (value: string) => {
+    const labels: Record<string, string> = {
+      Percentage: isRtl ? 'نسبة مئوية' : 'Percentage',
+      FixedAmount: isRtl ? 'مبلغ ثابت' : 'Fixed Amount',
+    };
+    return labels[value] ?? value;
+  };
+
+  const statusLabel = (value: string) => {
+    const labels: Record<string, string> = {
+      Pending: isRtl ? 'معلّق' : 'Pending',
+      Accrued: isRtl ? 'مستحق' : 'Accrued',
+      Reversed: isRtl ? 'ملغى' : 'Reversed',
+    };
+    return labels[value] ?? value;
+  };
+
+  const columns: PrintColumn[] = [
+    { key: 'lineNo', label: '#', align: 'center' },
+    { key: 'date', label: isRtl ? 'التاريخ' : 'Date', align: 'center' },
+    { key: 'caseNumber', label: isRtl ? 'رقم الحالة' : 'Case #' },
+    { key: 'stageName', label: isRtl ? 'المرحلة' : 'Stage' },
+    { key: 'productName', label: isRtl ? 'المنتج' : 'Product' },
+    { key: 'wageType', label: isRtl ? 'طريقة الأجر' : 'Wage Type', align: 'center' },
+    {
+      key: 'finalAmount',
+      label: isRtl ? 'المبلغ' : 'Amount',
+      align: 'end',
+      format: (val) => formatMoney(val, language),
+    },
+    { key: 'status', label: isRtl ? 'حالة الأجر' : 'Wage Status', align: 'center' },
+  ];
+
+  const rows = (statement.lines || []).map((line, idx) => ({
+    lineNo: idx + 1,
+    date: line.createdAt ? line.createdAt.slice(0, 10) : '',
+    caseNumber: line.caseNumber || '—',
+    stageName: line.stageName || '—',
+    productName: line.productName || '—',
+    wageType: wageTypeLabel(line.wageType),
+    finalAmount: line.finalAmount,
+    status: statusLabel(line.accrualStatus),
+  }));
+
+  const period =
+    statement.from || statement.to
+      ? `${statement.from ? statement.from.slice(0, 10) : '…'} — ${statement.to ? statement.to.slice(0, 10) : '…'}`
+      : (isRtl ? 'كل الفترات' : 'All periods');
+
+  const meta = [
+    { label: isRtl ? 'الفني' : 'Technician', value: statement.technicianName },
+    { label: isRtl ? 'التخصص' : 'Specialty', value: statement.specialization || '—' },
+    { label: isRtl ? 'الفترة' : 'Period', value: period },
+    { label: isRtl ? 'عدد البنود' : 'Line Count', value: String(statement.lineCount) },
+  ];
+
+  const totals = [
+    {
+      label: isRtl ? 'أجور النسب' : 'Percentage Wages',
+      value: formatMoney(statement.percentageAmount, language),
+    },
+    {
+      label: isRtl ? 'الأجور الثابتة' : 'Fixed Wages',
+      value: formatMoney(statement.fixedAmount, language),
+    },
+    {
+      label: isRtl ? 'المعلّق' : 'Pending',
+      value: formatMoney(statement.pendingAmount, language),
+    },
+    {
+      label: isRtl ? 'المستحق' : 'Accrued',
+      value: formatMoney(statement.accruedAmount, language),
+    },
+    {
+      label: isRtl ? 'الرصيد الإجمالي' : 'Total Balance',
+      value: formatMoney(statement.totalAmount, language),
+      bold: true,
+    },
+  ];
+
+  if (statement.reversedAmount > 0) {
+    totals.push({
+      label: isRtl ? 'ملغى (لا يدخل الرصيد)' : 'Reversed (excluded)',
+      value: formatMoney(statement.reversedAmount, language),
+    });
+  }
+
+  return {
+    title: isRtl ? 'كشف حساب فني' : 'Technician Statement',
+    subtitle: statement.technicianName,
+    meta,
+    sections: [
+      {
+        columns,
+        rows,
+        totals,
+        emptyText: isRtl ? 'لا توجد حركات في هذه الفترة' : 'No transactions in this period',
+      },
+    ],
+    signatures: [
+      isRtl ? 'توقيع الفني' : 'Technician Signature',
+      isRtl ? 'توقيع المحاسب' : 'Accountant Signature',
+    ],
+    fileName: `Technician-Statement-${statement.technicianID}`,
   };
 }

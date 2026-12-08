@@ -4,6 +4,7 @@ using Domain.Entities;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -29,6 +30,11 @@ namespace Application.Features.Invoices.Queries
             var invoice = await _unitOfWork.Invoices.GetWithDetailsAsync(request.InvoiceID);
             if (invoice == null || invoice.IsDeleted || invoice.LabID != labId)
                 throw new NotFoundException(nameof(Invoice), request.InvoiceID);
+
+            // Clinic portal users may only open invoices that belong to their clinic.
+            if (string.Equals(_currentUser.LinkedEntityType, "Clinic", StringComparison.OrdinalIgnoreCase) &&
+                invoice.ClinicID != _currentUser.LinkedEntityId)
+                throw new ForbiddenAccessException();
 
             return new InvoiceDto
             {

@@ -1,3 +1,4 @@
+using API.Filters;
 using API.Services;
 using Application.DTOs;
 using Application.Features.Labs;
@@ -17,12 +18,15 @@ namespace API.Controllers
     [Authorize]
     public class LabsController : ControllerBase
     {
-        private const long MaxLogoSize = 2 * 1024 * 1024;
+        private const long MaxLogoSize = 5 * 1024 * 1024;
+        // Allow a little room above the logo limit so oversized uploads get a
+        // clean validation message instead of an aborted connection.
+        private const long MaxLogoRequestSize = 10 * 1024 * 1024;
         private const string LogoFolder = "labs";
-        private static readonly string[] AllowedLogoExtensions = { ".png", ".jpg", ".jpeg", ".webp" };
+        private static readonly string[] AllowedLogoExtensions = { ".png", ".jpg", ".jpeg", ".jfif", ".webp" };
         private static readonly string[] AllowedLogoContentTypes =
         {
-            "image/png", "image/jpeg", "image/jpg", "image/webp"
+            "image/png", "image/jpeg", "image/jpg", "image/pjpeg", "image/webp"
         };
 
         private readonly IMediator _mediator;
@@ -35,6 +39,7 @@ namespace API.Controllers
         }
 
         [HttpGet("current")]
+        [Permission("settings.view")]
         [ProducesResponseType(typeof(LabSettingsDto), 200)]
         public async Task<ActionResult<LabSettingsDto>> GetCurrent()
         {
@@ -42,15 +47,15 @@ namespace API.Controllers
         }
 
         [HttpPut("current")]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
+        [Permission("settings.update")]
         public async Task<ActionResult<bool>> UpdateCurrent([FromBody] UpdateLabSettingsCommand data)
         {
             return Ok(await _mediator.Send(new UpdateCurrentLabCommand(data)));
         }
 
         [HttpPost("current/logo")]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
-        [RequestSizeLimit(MaxLogoSize)]
+        [Permission("settings.update")]
+        [RequestSizeLimit(MaxLogoRequestSize)]
         [ProducesResponseType(typeof(LabSettingsDto), 200)]
         public async Task<ActionResult<LabSettingsDto>> UploadLogo([FromForm] IFormFile? file)
         {
@@ -58,7 +63,7 @@ namespace API.Controllers
                 return BadRequest(new { message = "No file was uploaded." });
 
             if (file.Length > MaxLogoSize)
-                return BadRequest(new { message = "Logo exceeds the 2 MB limit." });
+                return BadRequest(new { message = "Logo exceeds the 5 MB limit." });
 
             var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
             var contentType = (file.ContentType ?? string.Empty).ToLowerInvariant();
@@ -84,7 +89,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("current/logo")]
-        [Authorize(Roles = "LabAdmin,SysAdmin")]
+        [Permission("settings.update")]
         [ProducesResponseType(typeof(LabSettingsDto), 200)]
         public async Task<ActionResult<LabSettingsDto>> DeleteLogo()
         {

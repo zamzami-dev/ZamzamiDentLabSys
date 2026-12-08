@@ -169,6 +169,7 @@ export function mapCaseListItem(dto: CaseListDto): Case {
     shade: '',
     notes: '',
     steps: [],
+    items: [],
   };
 }
 
@@ -189,6 +190,12 @@ export function mapCase(dto: CaseDto): Case {
     shade: dto.items.map((i) => i.shadeCode).filter(Boolean).join(', '),
     notes: dto.clinicalNotes ?? '',
     steps: dto.steps.map(mapCaseStep),
+    items: dto.items.map((item) => ({
+      id: item.itemID,
+      productName: item.productName,
+      toothNumbers: item.toothNumbers,
+      quantity: item.quantity,
+    })),
   };
 }
 
