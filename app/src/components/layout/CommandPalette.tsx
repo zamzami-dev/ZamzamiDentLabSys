@@ -9,7 +9,7 @@ import {
   CommandList,
   CommandSeparator,
 } from '@/components/ui/command';
-import { visibleNavGroups } from '@/config/navigation';
+import { flattenNavGroups, visibleNavGroups } from '@/config/navigation';
 import { useAuth } from '@/auth/AuthContext';
 import {
   Plus,
@@ -29,7 +29,18 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const groups = visibleNavGroups(user);
+  const flatItems = flattenNavGroups(visibleNavGroups(user));
+
+  // Group consecutive pages back under their branch for readable headings.
+  const sections: Array<{ key: string; titleKey: string; items: typeof flatItems }> = [];
+  for (const entry of flatItems) {
+    const last = sections[sections.length - 1];
+    if (last && last.key === entry.groupKey) {
+      last.items.push(entry);
+    } else {
+      sections.push({ key: entry.groupKey, titleKey: entry.groupTitleKey, items: [entry] });
+    }
+  }
 
   const go = (path: string) => {
     onOpenChange(false);
@@ -76,9 +87,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         <CommandSeparator />
 
         {/* Navigation Pages */}
-        {groups.map((group) => (
-          <CommandGroup key={group.titleKey} heading={t(group.titleKey)}>
-            {group.items.map((item) => {
+        {sections.map((section) => (
+          <CommandGroup key={section.key} heading={t(section.titleKey)}>
+            {section.items.map(({ item }) => {
               const Icon = item.icon;
               const label = t(item.labelKey);
               return (

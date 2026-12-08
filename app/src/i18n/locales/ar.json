@@ -75,7 +75,17 @@
       "operations": "العمليات",
       "inventory": "المنتجات والمخزون",
       "finance": "المالية",
-      "administration": "الإدارة"
+      "administration": "الإدارة",
+      "intake": "الاستقبال",
+      "production": "الإنتاج",
+      "catalogue": "الأصناف والمنتجات",
+      "supply": "التوريد والمخزون",
+      "billing": "الفواتير والمدفوعات",
+      "treasury": "الخزينة",
+      "analytics": "التحليلات والتقارير",
+      "craft": "الفريق الفني",
+      "access": "المستخدمون والصلاحيات",
+      "system": "النظام"
     },
     "version": "الإصدار 1.0",
     "quickSearch": "بحث سريع",

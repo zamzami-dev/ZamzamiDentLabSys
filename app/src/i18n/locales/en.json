@@ -75,7 +75,17 @@
       "operations": "Operations",
       "inventory": "Products & Inventory",
       "finance": "Finance",
-      "administration": "Administration"
+      "administration": "Administration",
+      "intake": "Intake",
+      "production": "Production",
+      "catalogue": "Catalogue",
+      "supply": "Supply & Inventory",
+      "billing": "Billing",
+      "treasury": "Treasury",
+      "analytics": "Analytics",
+      "craft": "Technical Team",
+      "access": "Users & Access",
+      "system": "System"
     },
     "version": "Version 1.0",
     "quickSearch": "Quick search",
