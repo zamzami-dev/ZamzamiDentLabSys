@@ -178,7 +178,7 @@ export const navGroups: NavGroup[] = [
         titleKey: 'nav.groups.system',
         items: [
           { path: '/notification-rules', icon: BellRing, labelKey: 'nav.notificationRules', permission: 'notifications.manage' },
-          { path: '/audit-logs', icon: History, labelKey: 'nav.auditLogs', permission: 'auditLogs.view' },
+          { path: '/audit-logs', icon: History, labelKey: 'nav.auditLogs', permission: 'audit.view' },
           { path: '/settings', icon: Settings, labelKey: 'nav.settings', permission: 'settings.view' },
         ],
       },

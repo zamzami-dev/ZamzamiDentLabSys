@@ -1,14 +1,16 @@
 using API.Filters;
-using Application.DTOs;
-using Application.Features.AuditLogs.Queries;
+using Application.Features.AuditLogs;
 using Application.Features.Cases.Queries;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace API.Controllers
 {
+    /// <summary>
+    /// Read-only access to the tenant audit trail. No create/update/delete
+    /// endpoints are exposed; records are appended atomically with data changes.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
@@ -22,17 +24,26 @@ namespace API.Controllers
         }
 
         [HttpGet]
-        [Permission("auditLogs.view")]
+        [Permission("audit.view")]
         [ProducesResponseType(typeof(PaginatedList<AuditLogDto>), 200)]
-        public async Task<ActionResult<PaginatedList<AuditLogDto>>> GetList(
-            [FromQuery] int page = 1,
-            [FromQuery] int pageSize = 25,
-            [FromQuery] string? search = null,
-            [FromQuery] string? tableName = null)
+        [ProducesResponseType(400)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        public async Task<ActionResult<PaginatedList<AuditLogDto>>> GetList([FromQuery] GetAuditLogsQuery query)
         {
-            var result = await _mediator.Send(
-                new GetAuditLogsListQuery(page, pageSize, search, tableName));
-            return Ok(result);
+            return Ok(await _mediator.Send(query));
+        }
+
+        [HttpGet("{id:long}")]
+        [Permission("audit.view")]
+        [ProducesResponseType(typeof(AuditLogDto), 200)]
+        [ProducesResponseType(401)]
+        [ProducesResponseType(403)]
+        [ProducesResponseType(404)]
+        public async Task<ActionResult<AuditLogDto>> GetById(long id)
+        {
+            var result = await _mediator.Send(new GetAuditLogDetailQuery(id));
+            return result == null ? NotFound() : Ok(result);
         }
     }
 }

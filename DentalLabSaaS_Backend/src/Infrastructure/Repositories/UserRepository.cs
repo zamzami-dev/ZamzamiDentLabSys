@@ -1,18 +1,26 @@
 using Application.Common.Security;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace Infrastructure.Repositories
 {
     public class UserRepository : Repository<User>, IUserRepository
     {
-        public UserRepository(ApplicationDbContext context) : base(context) { }
+        private readonly ICurrentUserService _currentUser;
+
+        public UserRepository(ApplicationDbContext context, ICurrentUserService currentUser) : base(context)
+        {
+            _currentUser = currentUser;
+        }
 
         public async Task<User?> GetByUsernameAsync(int labId, string username)
         {
@@ -73,15 +81,45 @@ namespace Infrastructure.Repositories
                 .Where(c => c.RoleId == roleId && c.ClaimType == PermissionCatalog.ClaimType)
                 .ToListAsync();
 
+            var oldPermissions = existing
+                .Select(c => c.ClaimValue ?? string.Empty)
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .OrderBy(value => value)
+                .ToList();
+
+            var newPermissions = permissions
+                .Where(value => !string.IsNullOrWhiteSpace(value))
+                .Select(value => value.Trim())
+                .Distinct()
+                .OrderBy(value => value)
+                .ToList();
+
             _context.RoleClaims.RemoveRange(existing);
 
-            foreach (var permission in permissions.Distinct())
+            foreach (var permission in newPermissions)
             {
                 _context.RoleClaims.Add(new IdentityRoleClaim<int>
                 {
                     RoleId = roleId,
                     ClaimType = PermissionCatalog.ClaimType,
                     ClaimValue = permission
+                });
+            }
+
+            // Role claims are not an EF Domain entity. Preserve a field-level
+            // audit record for permission grants/revocations explicitly.
+            if (!oldPermissions.SequenceEqual(newPermissions))
+            {
+                _context.AuditLogs.Add(new AuditLog
+                {
+                    LabID = _currentUser.LabId ?? 0,
+                    TableName = "RolePermissions",
+                    RecordID = roleId,
+                    Action = AuditAction.UPDATE,
+                    ChangedByUserID = _currentUser.UserId,
+                    ChangedAt = DateTime.UtcNow,
+                    OldValues = JsonSerializer.Serialize(new { permissions = oldPermissions }),
+                    NewValues = JsonSerializer.Serialize(new { permissions = newPermissions })
                 });
             }
         }

@@ -1,6 +1,7 @@
 import api from './client';
 import type {
   AuditLogDto,
+  AuditLogQuery,
   CaseDto,
   CaseListDto,
   CaseRequestAcceptResultDto,
@@ -116,6 +117,17 @@ export const authService = {
     data(api.post<boolean>('/Auth/logout', { refreshToken })),
   changePassword: (payload: { userID: number; currentPassword: string; newPassword: string }) =>
     data(api.post<boolean>('/Auth/change-password', payload)),
+};
+
+export const auditLogsService = {
+  list: (params: AuditLogQuery = {}) =>
+    data(api.get<PaginatedList<AuditLogDto>>('/AuditLogs', {
+      params: {
+        ...params,
+        action: params.action || undefined,
+      },
+    })),
+  getById: (id: number) => data(api.get<AuditLogDto>(`/AuditLogs/${id}`)),
 };
 
 export const casesService = {
@@ -569,9 +581,4 @@ export const rolesService = {
 
 export const permissionsService = {
   catalog: () => data(api.get<PermissionGroupDto[]>('/Permissions')),
-};
-
-export const auditLogsService = {
-  list: (params?: { page?: number; pageSize?: number; search?: string; tableName?: string }) =>
-    data(api.get<PaginatedList<AuditLogDto>>('/AuditLogs', { params })),
 };

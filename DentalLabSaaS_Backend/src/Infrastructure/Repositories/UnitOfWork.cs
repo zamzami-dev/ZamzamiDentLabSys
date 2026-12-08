@@ -1,4 +1,5 @@
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -24,11 +25,11 @@ namespace Infrastructure.Repositories
         public IMaterialRepository Materials { get; }
         public ITechnicianRepository Technicians { get; }
 
-        public UnitOfWork(ApplicationDbContext context)
+        public UnitOfWork(ApplicationDbContext context, ICurrentUserService currentUser)
         {
             _context = context;
             Labs = new LabRepository(context);
-            Users = new UserRepository(context);
+            Users = new UserRepository(context, currentUser);
             Cases = new CaseRepository(context);
             CaseRequests = new CaseRequestRepository(context);
             Clinics = new ClinicRepository(context);

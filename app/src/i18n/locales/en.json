@@ -66,6 +66,7 @@
     "users": "Users",
     "roles": "Roles",
     "permissions": "Permissions",
+    "auditLogs": "Audit Logs",
     "reports": "Reports",
     "settings": "Settings",
     "profile": "Profile",
@@ -668,25 +669,6 @@
     "updated": "User updated successfully.",
     "deleted": "User deleted successfully."
   },
-  "auditLogs": {
-    "title": "Audit Logs",
-    "subtitle": "Track who changed which records, when, and what changed.",
-    "search": "Search the audit trail...",
-    "empty": "No audit entries yet.",
-    "changedAt": "Date & time",
-    "user": "User",
-    "table": "Table",
-    "record": "Record",
-    "action": "Action",
-    "details": "Details",
-    "pageOf": "Page {{page}} of {{total}}",
-    "readOnlyNote": "This audit trail is read-only and used for compliance.",
-    "actions": {
-      "insert": "Insert",
-      "update": "Update",
-      "delete": "Delete"
-    }
-  },
   "roles": {
     "title": "Roles & Permissions",
     "subtitle": "Define what each role is allowed to do.",
@@ -1220,6 +1202,38 @@
       "qcPassRate": "QC Pass Rate",
       "balanceItem": "Item",
       "amount": "Amount"
+    }
+  },
+  "auditLogs": {
+    "title": "Audit Logs",
+    "subtitle": "Review who changed what, when, and which fields were affected. Sensitive secrets are never exposed.",
+    "appendOnlyNotice": "This log is append-only. Entries cannot be edited or deleted through the application, and every query is restricted to your lab.",
+    "sensitiveValuesNotice": "Sensitive secrets are redacted. Values marked ***REDACTED*** cannot be recovered from this view.",
+    "detailTitle": "Audit Log Details",
+    "logID": "Log ID",
+    "labID": "Lab ID",
+    "tableName": "Entity / Table",
+    "tableNamePlaceholder": "e.g. Patients, Invoices, Users",
+    "recordID": "Record ID",
+    "action": "Action",
+    "changedAt": "Date & Time",
+    "changedBy": "Changed By",
+    "changedFields": "Changed Fields",
+    "system": "System",
+    "field": "Field",
+    "oldValue": "Before",
+    "newValue": "After",
+    "oldValues": "Old Values",
+    "newValues": "New Values",
+    "rawPayload": "Raw JSON payload",
+    "noChangedFields": "No field-level changes were recorded.",
+    "empty": "No audit entries yet.",
+    "search": "Search",
+    "searchPlaceholder": "Search changed values or table name...",
+    "actions": {
+      "INSERT": "Created",
+      "UPDATE": "Updated",
+      "DELETE": "Deleted"
     }
   },
   "balances": {

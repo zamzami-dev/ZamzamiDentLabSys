@@ -75,12 +75,13 @@ export default function App() {
               <Route path="/roles" element={<Roles />} />
               <Route path="/permissions" element={<Permissions />} />
             </Route>
+            <Route element={<PermissionRoute permission="audit.view" />}>
+              <Route path="/audit-logs" element={<AuditLogs />} />
+            </Route>
             <Route element={<PermissionRoute permission="notifications.manage" />}>
               <Route path="/notification-rules" element={<NotificationRules />} />
             </Route>
-            <Route element={<PermissionRoute permission="auditLogs.view" />}>
-              <Route path="/audit-logs" element={<AuditLogs />} />
-            </Route>
+            <Route path="/settings" element={<Settings />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
           </Route>

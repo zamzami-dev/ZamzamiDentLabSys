@@ -19,7 +19,7 @@ namespace Domain.Entities
         public int RecordID { get; set; }
         public AuditAction Action { get; set; }
         public int? ChangedByUserID { get; set; }
-        public DateTime ChangedAt { get; set; } = DateTime.Now;
+        public DateTime ChangedAt { get; set; } = DateTime.UtcNow;
         public string? OldValues { get; set; }
         public string? NewValues { get; set; }
     }

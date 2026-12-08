@@ -51,6 +51,7 @@ namespace Application.Common.Security
             ["auditLogs"] = new[] { "view" },
             ["notifications"] = new[] { "view", "update", "manage" },
             ["backups"] = new[] { "view", "create", "delete" },
+            ["audit"] = new[] { "view" },
             ["reports"] = new[] { "view", "financial" },
             ["users"] = new[] { "view", "create", "update", "delete" },
             ["roles"] = new[] { "view", "create", "update", "delete" },

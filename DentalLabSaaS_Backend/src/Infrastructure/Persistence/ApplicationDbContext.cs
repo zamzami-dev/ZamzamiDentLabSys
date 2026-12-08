@@ -4,7 +4,10 @@ using Domain.Enums;
 using Domain.Interfaces.Services;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Reflection;
+using System.Text.Json;
 
 namespace Infrastructure.Persistence
 {
@@ -97,151 +100,391 @@ public DbSet<Payment> Payments { get; set; } = null!;
 
         public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
+            // Snapshot change information before EF Core marks properties as saved.
+            // Audit rows are written in the same transaction as the business change.
+            var auditCandidates = ChangeTracker.Entries()
+                .Where(IsAuditableEntry)
+                .ToList();
+
+            var originalStates = auditCandidates.ToDictionary(
+                entry => entry.Entity,
+                entry => entry.State,
+                ReferenceEqualityComparer.Instance);
+
+            ApplyAuditableTimestamps();
+            ApplySoftDelete();
+
+            var pendingAudit = CaptureAuditEntries(auditCandidates, originalStates);
+            if (pendingAudit.Count == 0)
+            {
+                return await base.SaveChangesAsync(cancellationToken);
+            }
+
+            var ownsTransaction = Database.CurrentTransaction == null;
+            IDbContextTransaction? transaction = ownsTransaction
+                ? await Database.BeginTransactionAsync(cancellationToken)
+                : null;
+
+            await using (transaction)
+            {
+                try
+                {
+                    var result = await base.SaveChangesAsync(cancellationToken);
+
+                    var auditLogs = pendingAudit.Select(CreateAuditLog).ToList();
+                    AuditLogs.AddRange(auditLogs);
+                    await base.SaveChangesAsync(cancellationToken);
+
+                    if (ownsTransaction && transaction != null)
+                    {
+                        await transaction.CommitAsync(cancellationToken);
+                    }
+
+                    return result;
+                }
+                catch (Exception exception)
+                {
+                    if (ownsTransaction && transaction != null)
+                    {
+                        try
+                        {
+                            await transaction.RollbackAsync(CancellationToken.None);
+                        }
+                        catch (Exception rollbackException)
+                        {
+                            throw new AggregateException(
+                                "The operation failed and rolling back its transaction also failed.",
+                                exception,
+                                rollbackException);
+                        }
+                    }
+
+                    throw;
+                }
+            }
+        }
+
+        private void ApplyAuditableTimestamps()
+        {
+            var now = _dateTimeService.Now;
             foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
             {
                 switch (entry.State)
                 {
                     case EntityState.Added:
-                        entry.Entity.CreatedAt = _dateTimeService.Now;
-                        entry.Entity.UpdatedAt = _dateTimeService.Now;
+                        entry.Entity.CreatedAt = now;
+                        entry.Entity.UpdatedAt = now;
                         break;
                     case EntityState.Modified:
-                        entry.Entity.UpdatedAt = _dateTimeService.Now;
+                        entry.Entity.UpdatedAt = now;
                         break;
                 }
             }
-
-            // Soft delete handling
-            foreach (var entry in ChangeTracker.Entries<ISoftDelete>())
-            {
-                if (entry.State == EntityState.Deleted)
-                {
-                    entry.State = EntityState.Modified;
-                    entry.Entity.IsDeleted = true;
-                    entry.Entity.DeletedAt = _dateTimeService.Now;
-                }
-            }
-
-            var auditEntries = CollectAuditLogs();
-            var result = await base.SaveChangesAsync(cancellationToken);
-
-            // Identity columns are only assigned after the first save, so record ids are
-            // fixed up here before the audit rows are written.
-            if (auditEntries.Count > 0)
-            {
-                foreach (var (log, entry) in auditEntries)
-                {
-                    var primaryKey = entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey());
-                    log.RecordID = primaryKey?.CurrentValue switch
-                    {
-                        int asInt => asInt,
-                        long asLong => (int)asLong,
-                        _ => 0
-                    };
-                }
-
-                AuditLogs.AddRange(auditEntries.Select(a => a.Log));
-                await base.SaveChangesAsync(cancellationToken);
-            }
-
-            return result;
         }
 
-        private static readonly HashSet<string> SensitiveProperties = new(StringComparer.OrdinalIgnoreCase)
+        private void ApplySoftDelete()
         {
-            "PasswordHash", "SecurityStamp", "ConcurrencyStamp", "NormalizedEmail", "NormalizedUserName"
-        };
-
-        /// <summary>
-        /// Builds audit entries for lab-scoped entities changed by an authenticated user.
-        /// Seed and background writes (no current user) are not audited to keep the trail
-        /// focused on human actions.
-        /// </summary>
-        private List<(AuditLog Log, Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry Entry)> CollectAuditLogs()
-        {
-            var userId = _currentUserService.UserId;
-            if (!userId.HasValue)
-                return new List<(AuditLog, Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry)>();
-
-            var now = _dateTimeService.Now;
-            var logs = new List<(AuditLog Log, Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry Entry)>();
-
-            foreach (var entry in ChangeTracker.Entries())
+            // Convert hard deletion of a soft-deletable entity into a tombstone.
+            foreach (var entry in ChangeTracker.Entries<ISoftDelete>())
             {
-                if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted))
-                    continue;
+                if (entry.State != EntityState.Deleted) continue;
 
-                if (entry.Entity is AuditLog) continue;
+                entry.State = EntityState.Modified;
+                entry.Entity.IsDeleted = true;
+                entry.Entity.DeletedAt = _dateTimeService.Now;
+            }
+        }
 
-                // Only audit entities that belong to a lab.
-                var labProperty = entry.Properties.FirstOrDefault(p => p.Metadata.Name == "LabID");
-                if (labProperty == null) continue;
+        private List<PendingAuditEntry> CaptureAuditEntries(
+            List<EntityEntry> auditCandidates,
+            Dictionary<object, EntityState> originalStates)
+        {
+            var pending = new List<PendingAuditEntry>();
+            var changedByUserID = _currentUserService.UserId;
+            var changedAt = _dateTimeService.UtcNow;
 
-                var isDeleted = entry.State == EntityState.Deleted;
-                if (!isDeleted && entry.Entity is ISoftDelete soft && soft.IsDeleted &&
-                    entry.Property(nameof(ISoftDelete.IsDeleted)).IsModified)
-                    isDeleted = true;
+            foreach (var entry in auditCandidates)
+            {
+                var originalState = originalStates[entry.Entity];
+                var isInsert = originalState == EntityState.Added;
+                var isModified = originalState == EntityState.Modified;
+                var isDelete = originalState == EntityState.Deleted || IsSoftDeleteTransition(entry, originalState);
 
-                var action = entry.State == EntityState.Added
-                    ? AuditAction.INSERT
-                    : isDeleted
-                        ? AuditAction.DELETE
-                        : AuditAction.UPDATE;
+                if (!isInsert && !isModified && !isDelete) continue;
 
-                var labId = labProperty.CurrentValue is int lab ? lab : 0;
+                var changedProperties = entry.Properties
+                    .Where(property => property.IsModified)
+                    .OrderBy(property => property.Metadata.Name)
+                    .ToList();
 
-                string? oldValues = null;
-                string? newValues = null;
+                // Some callers explicitly mark an entity modified even when no
+                // persisted property differs. Avoid empty UPDATE audit noise.
+                if (isModified && !isDelete && changedProperties.Count == 0) continue;
 
-                if (entry.State == EntityState.Added)
+                AuditAction action;
+                if (isInsert)
                 {
-                    newValues = SerializeValues(entry.Properties
-                        .Where(p => !p.Metadata.IsPrimaryKey() && !SensitiveProperties.Contains(p.Metadata.Name))
-                        .Select(p => (p.Metadata.Name, p.CurrentValue)));
+                    action = AuditAction.INSERT;
                 }
-                else if (entry.State == EntityState.Deleted)
+                else if (isDelete)
                 {
-                    oldValues = SerializeValues(entry.Properties
-                        .Where(p => !p.Metadata.IsPrimaryKey() && !SensitiveProperties.Contains(p.Metadata.Name))
-                        .Select(p => (p.Metadata.Name, p.OriginalValue)));
+                    action = AuditAction.DELETE;
                 }
                 else
                 {
-                    var changed = entry.Properties
-                        .Where(p => p.IsModified && !SensitiveProperties.Contains(p.Metadata.Name))
-                        .ToList();
-                    if (changed.Count == 0) continue;
-
-                    oldValues = SerializeValues(changed.Select(p => (p.Metadata.Name, p.OriginalValue)));
-                    newValues = SerializeValues(changed.Select(p => (p.Metadata.Name, p.CurrentValue)));
+                    action = AuditAction.UPDATE;
                 }
 
-                logs.Add((new AuditLog
+                string oldValues;
+                string newValues;
+
+                if (isInsert)
                 {
-                    LabID = labId,
+                    var primaryKeyNames = GetPrimaryKeyNames(entry);
+                    oldValues = EmptyJsonObject;
+                    newValues = Snapshot(
+                        entry,
+                        entry.Properties,
+                        originalValue: false,
+                        excludedPropertyNames: primaryKeyNames);
+                }
+                else if (isDelete)
+                {
+                    oldValues = Snapshot(
+                        entry,
+                        entry.Properties,
+                        originalValue: true,
+                        excludedPropertyNames: null);
+                    newValues = EmptyJsonObject;
+                }
+                else
+                {
+                    oldValues = Snapshot(entry, changedProperties, originalValue: true, excludedPropertyNames: null);
+                    newValues = Snapshot(entry, changedProperties, originalValue: false, excludedPropertyNames: null);
+                }
+
+                pending.Add(new PendingAuditEntry
+                {
+                    Entry = entry,
                     TableName = entry.Metadata.GetTableName() ?? entry.Entity.GetType().Name,
-                    // Fixed up after SaveChanges so identity values are real.
-                    RecordID = 0,
+                    LabID = ResolveLabID(entry),
+                    RecordID = ExtractRecordID(entry),
                     Action = action,
-                    ChangedByUserID = userId,
-                    ChangedAt = now,
+                    ChangedByUserID = changedByUserID,
+                    ChangedAt = changedAt,
                     OldValues = oldValues,
                     NewValues = newValues
-                }, entry));
+                });
             }
 
-            return logs;
+            return pending;
         }
 
-        private static string? SerializeValues(IEnumerable<(string Name, object? Value)> values)
+        private AuditLog CreateAuditLog(PendingAuditEntry pending)
         {
-            var payload = values
-                .Take(40)
-                .ToDictionary(v => v.Name, v => v.Value?.ToString());
+            var labID = pending.LabID;
+            if (labID == 0)
+            {
+                labID = ResolveLabID(pending.Entry);
+            }
 
-            return payload.Count == 0
-                ? null
-                : System.Text.Json.JsonSerializer.Serialize(payload);
+            if (labID == 0 && _currentUserService.LabId.HasValue)
+            {
+                labID = _currentUserService.LabId.Value;
+            }
+
+            // EF Core uses temporary negative keys for Added entities until
+            // base.SaveChangesAsync completes. Read inserted keys only afterward.
+            var recordID = pending.Action == AuditAction.INSERT
+                ? ExtractRecordID(pending.Entry)
+                : pending.RecordID != 0
+                    ? pending.RecordID
+                    : ExtractRecordID(pending.Entry);
+
+            return new AuditLog
+            {
+                LabID = labID,
+                TableName = pending.TableName,
+                RecordID = recordID,
+                Action = pending.Action,
+                ChangedByUserID = pending.ChangedByUserID,
+                ChangedAt = pending.ChangedAt,
+                OldValues = pending.OldValues,
+                NewValues = pending.NewValues
+            };
+        }
+
+        private static bool IsAuditableEntry(EntityEntry entry)
+        {
+            if (entry.Entity.GetType() == typeof(AuditLog)) return false;
+
+            var state = entry.State;
+            if (state != EntityState.Added &&
+                state != EntityState.Modified &&
+                state != EntityState.Deleted)
+            {
+                return false;
+            }
+
+            var entityType = entry.Entity.GetType();
+            return typeof(AuditableEntity).IsAssignableFrom(entityType) ||
+                   entityType == typeof(User) ||
+                   entityType == typeof(Role);
+        }
+
+        private static bool IsSoftDeleteTransition(EntityEntry entry, EntityState originalState)
+        {
+            if (originalState == EntityState.Deleted) return true;
+            if (originalState != EntityState.Modified || entry.Entity is not ISoftDelete) return false;
+
+            var isDeletedProperty = FindProperty(entry, "IsDeleted");
+            if (isDeletedProperty == null) return false;
+
+            var wasDeleted = isDeletedProperty.OriginalValue is bool original && original;
+            var isDeleted = isDeletedProperty.CurrentValue is bool current && current;
+            return !wasDeleted && isDeleted;
+        }
+
+        private static PropertyEntry? FindProperty(EntityEntry entry, string propertyName)
+        {
+            return entry.Properties.FirstOrDefault(property =>
+                string.Equals(property.Metadata.Name, propertyName, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static HashSet<string> GetPrimaryKeyNames(EntityEntry entry)
+        {
+            var primaryKey = entry.Metadata.FindPrimaryKey();
+            if (primaryKey == null) return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            return primaryKey.Properties
+                .Select(property => property.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        private int ResolveLabID(EntityEntry entry)
+        {
+            var labIDProperty = FindProperty(entry, "LabID") ?? FindProperty(entry, "LabId");
+            if (labIDProperty?.CurrentValue is int current && current > 0) return current;
+
+            // Lab itself stores the tenant id in its primary key.
+            if (entry.Entity is Lab lab && lab.LabID > 0) return lab.LabID;
+
+            return _currentUserService.LabId.GetValueOrDefault();
+        }
+
+        private static int ExtractRecordID(EntityEntry entry)
+        {
+            var primaryKey = entry.Metadata.FindPrimaryKey();
+            if (primaryKey == null || primaryKey.Properties.Count != 1) return 0;
+
+            var property = FindProperty(entry, primaryKey.Properties[0].Name);
+            var value = property?.CurrentValue;
+
+            return value switch
+            {
+                int intValue => intValue,
+                short shortValue => shortValue,
+                byte byteValue => byteValue,
+                long longValue when longValue >= int.MinValue && longValue <= int.MaxValue => (int)longValue,
+                _ => int.TryParse(value?.ToString(), out var parsed) ? parsed : 0
+            };
+        }
+
+        private const string EmptyJsonObject = "{}";
+        private const string RedactedValue = "***REDACTED***";
+
+        private static readonly HashSet<string> SensitivePropertyNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Password",
+            "PasswordHash",
+            "PasswordSalt",
+            "CurrentPassword",
+            "NewPassword",
+            "SecurityStamp",
+            "TwoFactorRecoveryCodes",
+            "Token",
+            "TokenHash",
+            "RefreshToken",
+            "RefreshTokenHash",
+            "ReplacedByTokenHash",
+            "AccessToken",
+            "Secret",
+            "SecretKey",
+            "PrivateKey",
+            "ApiKey"
+        };
+
+        private static string Snapshot(
+            EntityEntry entry,
+            IEnumerable<PropertyEntry> properties,
+            bool originalValue,
+            HashSet<string>? excludedPropertyNames)
+        {
+            var values = new SortedDictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var property in properties)
+            {
+                var propertyName = property.Metadata.Name;
+                if (excludedPropertyNames?.Contains(propertyName) == true) continue;
+
+                // Secrets are never written to the audit payload. A redacted
+                // placeholder still shows that a secret field was supplied/changed.
+                object? value = SensitivePropertyNames.Contains(propertyName)
+                    ? RedactedValue
+                    : NormalizeValue(originalValue ? GetOriginalValue(property) : property.CurrentValue);
+
+                values[propertyName] = value;
+            }
+
+            return JsonSerializer.Serialize(values);
+        }
+
+        private static object? GetOriginalValue(PropertyEntry property)
+        {
+            try
+            {
+                return property.OriginalValue;
+            }
+            catch (InvalidOperationException)
+            {
+                return null;
+            }
+        }
+
+        private static object? NormalizeValue(object? value)
+        {
+            if (value == null) return null;
+            if (value is byte[]) return "***BINARY***";
+            if (value is Enum enumValue) return enumValue.ToString();
+            if (value is DateTime dateTime) return dateTime;
+            if (value is DateTimeOffset dateTimeOffset) return dateTimeOffset;
+            if (value is string stringValue) return stringValue;
+
+            // System.Text.Json does not serialize every provider-specific CLR
+            // type. Scalar EF properties in this application are covered above;
+            // stringify anything unusual rather than failing a business update.
+            if (value is decimal || value is bool || value is int || value is long ||
+                value is short || value is byte || value is float || value is double ||
+                value is Guid || value is char || value is uint || value is ulong ||
+                value is ushort || value is sbyte)
+            {
+                return value;
+            }
+
+            return value.ToString();
+        }
+
+        private sealed class PendingAuditEntry
+        {
+            public EntityEntry Entry { get; init; } = null!;
+            public string TableName { get; init; } = string.Empty;
+            public int LabID { get; init; }
+            public int RecordID { get; init; }
+            public AuditAction Action { get; init; }
+            public int? ChangedByUserID { get; init; }
+            public DateTime ChangedAt { get; init; }
+            public string OldValues { get; init; } = EmptyJsonObject;
+            public string NewValues { get; init; } = EmptyJsonObject;
         }
     }
 }
