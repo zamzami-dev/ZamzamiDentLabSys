@@ -20,6 +20,7 @@ namespace Application.Features.Products.Commands
         public int? UnitID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
+        public string? ProductNameAr { get; set; }
         public string? Material { get; set; }
         public decimal BasePrice { get; set; }
         public byte TurnaroundDays { get; set; } = 3;
@@ -54,6 +55,7 @@ namespace Application.Features.Products.Commands
             product.UnitID = data.UnitID;
             product.ProductCode = data.ProductCode.Trim();
             product.ProductName = data.ProductName.Trim();
+            product.ProductNameAr = data.ProductNameAr;
             product.Material = data.Material;
             product.BasePrice = data.BasePrice;
             product.TurnaroundDays = data.TurnaroundDays;
@@ -123,6 +125,7 @@ namespace Application.Features.Products.Commands
             {
                 CategoryID = c.CategoryID,
                 CategoryName = c.CategoryName,
+                CategoryNameAr = c.CategoryNameAr,
                 Description = c.Description,
                 ProductCount = products.Count(p => p.CategoryID == c.CategoryID)
             }).OrderBy(c => c.CategoryName).ToList();

@@ -47,6 +47,7 @@ namespace Application.Features.Suppliers.Queries
             {
                 var term = request.SearchTerm.Trim().ToLower();
                 query = query.Where(s => s.SupplierName.ToLower().Contains(term)
+                    || (s.SupplierNameAr != null && s.SupplierNameAr.ToLower().Contains(term))
                     || (s.ContactPerson != null && s.ContactPerson.ToLower().Contains(term))
                     || (s.Phone != null && s.Phone.Contains(term))
                     || (s.Email != null && s.Email.ToLower().Contains(term)));
@@ -59,6 +60,7 @@ namespace Application.Features.Suppliers.Queries
                 {
                     SupplierID = s.SupplierID,
                     SupplierName = s.SupplierName,
+                    SupplierNameAr = s.SupplierNameAr,
                     ContactPerson = s.ContactPerson,
                     Phone = s.Phone,
                     Email = s.Email,
@@ -101,6 +103,7 @@ namespace Application.Features.Suppliers.Queries
             {
                 SupplierID = supplier.SupplierID,
                 SupplierName = supplier.SupplierName,
+                SupplierNameAr = supplier.SupplierNameAr,
                 ContactPerson = supplier.ContactPerson,
                 Phone = supplier.Phone,
                 Email = supplier.Email,

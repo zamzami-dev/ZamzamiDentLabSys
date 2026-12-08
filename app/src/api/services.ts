@@ -370,9 +370,9 @@ export const expensesService = {
   }) => data(api.put<boolean>(`/Expenses/${id}`, payload)),
   delete: (id: number) => data(api.delete<boolean>(`/Expenses/${id}`)),
   cancel: (expenseID: number) => data(api.post<boolean>(`/Expenses/${expenseID}/cancel`)),
-  createCategory: (payload: { name: string; type: number; defaultAmount: number; isActive: boolean }) =>
+  createCategory: (payload: { name: string; nameAr?: string | null; type: number; defaultAmount: number; isActive: boolean }) =>
     data(api.post<number>('/Expenses/categories', payload)),
-  updateCategory: (id: number, payload: { name: string; type: number; defaultAmount: number; isActive: boolean }) =>
+  updateCategory: (id: number, payload: { name: string; nameAr?: string | null; type: number; defaultAmount: number; isActive: boolean }) =>
     data(api.put<boolean>(`/Expenses/categories/${id}`, payload)),
   deleteCategory: (id: number) => data(api.delete<boolean>(`/Expenses/categories/${id}`)),
 };

@@ -33,6 +33,7 @@ namespace Application.Features.WorkStages
                 {
                     StageTypeID = s.StageTypeID,
                     StageName = s.StageName,
+                    StageNameAr = s.StageNameAr,
                     DefaultDuration = s.DefaultDuration,
                     SortOrder = s.SortOrder,
                     IsQCStage = s.IsQCStage
@@ -45,6 +46,7 @@ namespace Application.Features.WorkStages
     public class CreateWorkStageCommandData
     {
         public string StageName { get; set; } = string.Empty;
+        public string? StageNameAr { get; set; }
         public short? DefaultDuration { get; set; } = 60;
         public byte SortOrder { get; set; } = 1;
         public bool IsQCStage { get; set; }
@@ -72,6 +74,7 @@ namespace Application.Features.WorkStages
             {
                 LabID = labId,
                 StageName = data.StageName.Trim(),
+                StageNameAr = data.StageNameAr,
                 DefaultDuration = data.DefaultDuration,
                 SortOrder = data.SortOrder,
                 IsQCStage = data.IsQCStage
@@ -113,6 +116,7 @@ namespace Application.Features.WorkStages
                 throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("StageName", "Stage name is required.") });
 
             stage.StageName = data.StageName.Trim();
+            stage.StageNameAr = data.StageNameAr;
             stage.DefaultDuration = data.DefaultDuration;
             stage.SortOrder = data.SortOrder;
             stage.IsQCStage = data.IsQCStage;

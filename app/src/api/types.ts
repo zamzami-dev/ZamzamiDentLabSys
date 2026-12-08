@@ -41,12 +41,19 @@ export interface CaseListDto {
   caseID: number;
   caseNumber: string;
   clinicName: string;
+  clinicNameAr?: string | null;
   dentistName: string;
+  dentistNameAr?: string | null;
   patientName?: string | null;
+  patientNameAr?: string | null;
   productName?: string | null;
+  productNameAr?: string | null;
   status: string;
   priority: string;
+  receivedDate: string;
+  trialDate?: string | null;
   dueDate: string;
+  deliveredDate?: string | null;
   itemCount: number;
   totalPrice: number;
 }
@@ -55,8 +62,10 @@ export interface CaseItemDto {
   itemID: number;
   productID: number;
   productName: string;
+  productNameAr?: string | null;
   categoryID?: number | null;
   categoryName?: string | null;
+  categoryNameAr?: string | null;
   toothNumbers: string;
   shadeCode?: string | null;
   quantity: number;
@@ -68,8 +77,11 @@ export interface CaseStepDto {
   stepID: number;
   itemID?: number | null;
   productName?: string | null;
+  productNameAr?: string | null;
   stageName: string;
+  stageNameAr?: string | null;
   technicianName?: string | null;
+  technicianNameAr?: string | null;
   status: string;
   startedAt?: string | null;
   completedAt?: string | null;
@@ -84,9 +96,13 @@ export interface CaseDto {
   caseID: number;
   caseNumber: string;
   clinicName: string;
+  clinicNameAr?: string | null;
   dentistName: string;
+  dentistNameAr?: string | null;
   patientName?: string | null;
+  patientNameAr?: string | null;
   receivedDate: string;
+  trialDate?: string | null;
   dueDate: string;
   deliveredDate?: string | null;
   priority: string;
@@ -97,6 +113,7 @@ export interface CaseDto {
   profitMargin: number;
   caseTypeID?: number | null;
   caseTypeName?: string | null;
+  caseTypeNameAr?: string | null;
   technicianWageCap?: number | null;
   technicianWageTotal: number;
   technicianWageAccrued: number;
@@ -112,6 +129,8 @@ export interface CreateCasePayload {
   dentistID: number;
   patientID?: number | null;
   patientNameFree?: string | null;
+  receivedDate?: string | null;
+  trialDate?: string | null;
   dueDate: string;
   priority: number;
   clinicalNotes?: string | null;
@@ -133,6 +152,7 @@ export interface CreateCasePayload {
 export interface ClinicDto {
   clinicID: number;
   clinicName: string;
+  clinicNameAr?: string | null;
   contactPerson?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -149,6 +169,7 @@ export interface ClinicDto {
 
 export interface ClinicPayload {
   clinicName: string;
+  clinicNameAr?: string | null;
   contactPerson?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -163,7 +184,10 @@ export interface DentistDto {
   dentistID: number;
   firstName: string;
   lastName: string;
+  firstNameAr?: string | null;
+  lastNameAr?: string | null;
   fullName: string;
+  fullNameAr?: string;
   specialty?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -178,6 +202,8 @@ export interface DentistPayload {
   clinicID?: number | null;
   firstName: string;
   lastName: string;
+  firstNameAr?: string | null;
+  lastNameAr?: string | null;
   specialty?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -189,7 +215,10 @@ export interface PatientDto {
   patientID: number;
   firstName: string;
   lastName: string;
+  firstNameAr?: string | null;
+  lastNameAr?: string | null;
   fullName: string;
+  fullNameAr?: string;
   dateOfBirth?: string | null;
   gender?: string | null;
   phone?: string | null;
@@ -203,6 +232,8 @@ export interface PatientPayload {
   clinicID?: number | null;
   firstName: string;
   lastName: string;
+  firstNameAr?: string | null;
+  lastNameAr?: string | null;
   dateOfBirth?: string | null;
   gender?: number | null;
   phone?: string | null;
@@ -213,8 +244,10 @@ export interface ProductDto {
   productID: number;
   productCode: string;
   productName: string;
+  productNameAr?: string | null;
   categoryID?: number | null;
   categoryName?: string | null;
+  categoryNameAr?: string | null;
   unitID?: number | null;
   unitName?: string | null;
   material?: string | null;
@@ -228,12 +261,14 @@ export interface ProductDto {
 export interface ProductCategoryDto {
   categoryID: number;
   categoryName: string;
+  categoryNameAr?: string | null;
   description?: string | null;
   productCount: number;
 }
 
 export interface ProductCategoryPayload {
   categoryName: string;
+  categoryNameAr?: string | null;
   description?: string | null;
 }
 
@@ -242,6 +277,7 @@ export interface ProductPayload {
   unitID?: number | null;
   productCode: string;
   productName: string;
+  productNameAr?: string | null;
   material?: string | null;
   basePrice: number;
   turnaroundDays: number;
@@ -252,6 +288,7 @@ export interface ProductPayload {
 export interface UnitDto {
   unitID: number;
   name: string;
+  nameAr?: string | null;
   symbol: string;
   isActive: boolean;
   usageCount: number;
@@ -259,6 +296,7 @@ export interface UnitDto {
 
 export interface UnitPayload {
   name: string;
+  nameAr?: string | null;
   symbol?: string;
   isActive?: boolean;
 }
@@ -266,6 +304,7 @@ export interface UnitPayload {
 export interface SupplierDto {
   supplierID: number;
   supplierName: string;
+  supplierNameAr?: string | null;
   contactPerson?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -277,6 +316,7 @@ export interface SupplierDto {
 
 export interface SupplierPayload {
   supplierName: string;
+  supplierNameAr?: string | null;
   contactPerson?: string | null;
   phone?: string | null;
   email?: string | null;
@@ -322,6 +362,7 @@ export interface MaterialDto {
   unitID?: number | null;
   unitName?: string | null;
   materialName: string;
+  materialNameAr?: string | null;
   materialType: string;
   unit: string;
   qtyOnHand: number;
@@ -343,6 +384,7 @@ export interface MaterialPayload {
   supplierID?: number | null;
   unitID?: number | null;
   materialName: string;
+  materialNameAr?: string | null;
   materialType: number;
   unit: string;
   minStockLevel: number;
@@ -464,6 +506,7 @@ export interface PaymentListDto {
 export interface CashAccountDto {
   cashAccountID: number;
   name: string;
+  nameAr?: string | null;
   type: string;
   openingBalance: number;
   currentBalance: number;
@@ -500,6 +543,7 @@ export interface CashSummaryDto {
 
 export interface CreateCashAccountPayload {
   name: string;
+  nameAr?: string | null;
   type: CashAccountType;
   openingBalance: number;
   isActive?: boolean;
@@ -508,6 +552,7 @@ export interface CreateCashAccountPayload {
 export interface CreateCashAccountDto {
   cashAccountID: number;
   name: string;
+  nameAr?: string | null;
   type: string;
   openingBalance: number;
   currentBalance: number;
@@ -517,6 +562,7 @@ export interface CreateCashAccountDto {
 export interface UpdateCashAccountCommandData {
   cashAccountID: number;
   name: string;
+  nameAr?: string | null;
   type: string;
   openingBalance: number;
   isActive: boolean;
@@ -562,7 +608,10 @@ export interface TechnicianDto {
   technicianID: number;
   firstName: string;
   lastName: string;
+  firstNameAr?: string | null;
+  lastNameAr?: string | null;
   fullName: string;
+  fullNameAr?: string;
   specialization?: string | null;
   hourlyRate: number;
   monthlySalary: number;
@@ -577,6 +626,8 @@ export interface TechnicianDto {
 export interface TechnicianPayload {
   firstName: string;
   lastName: string;
+  firstNameAr?: string | null;
+  lastNameAr?: string | null;
   specialization?: string | null;
   hourlyRate: number;
   monthlySalary: number;
@@ -645,6 +696,7 @@ export interface TechnicianStatementDto {
 export interface WorkStageDto {
   stageTypeID: number;
   stageName: string;
+  stageNameAr?: string | null;
   defaultDuration?: number | null;
   sortOrder: number;
   isQCStage: boolean;
@@ -652,6 +704,7 @@ export interface WorkStageDto {
 
 export interface WorkStagePayload {
   stageName: string;
+  stageNameAr?: string | null;
   defaultDuration?: number | null;
   sortOrder: number;
   isQCStage?: boolean;
@@ -699,16 +752,23 @@ export interface LabSettingsDto {
   labID: number;
   labCode: string;
   labName: string;
+  labNameAr?: string | null;
   ownerName: string;
+  ownerNameAr?: string | null;
   phone?: string | null;
   email?: string | null;
   address?: string | null;
+  addressAr?: string | null;
   country?: string | null;
+  countryAr?: string | null;
   city?: string | null;
+  cityAr?: string | null;
   currency: string;
   logoURL?: string | null;
   printHeaderText?: string | null;
+  printHeaderTextAr?: string | null;
   printFooterText?: string | null;
+  printFooterTextAr?: string | null;
   printShowLogo: boolean;
   printShowLabName: boolean;
   printShowAddress: boolean;
@@ -726,15 +786,22 @@ export interface LabSettingsDto {
 
 export interface LabSettingsPayload {
   labName: string;
+  labNameAr?: string | null;
   ownerName: string;
+  ownerNameAr?: string | null;
   phone?: string | null;
   email?: string | null;
   address?: string | null;
+  addressAr?: string | null;
   country?: string | null;
+  countryAr?: string | null;
   city?: string | null;
+  cityAr?: string | null;
   currency?: string | null;
   printHeaderText?: string | null;
+  printHeaderTextAr?: string | null;
   printFooterText?: string | null;
+  printFooterTextAr?: string | null;
   printShowLogo: boolean;
   printShowLabName: boolean;
   printShowAddress: boolean;
@@ -1040,6 +1107,7 @@ export interface VoucherDto {
 export interface ExpenseCategoryDto {
   expenseCategoryID: number;
   name: string;
+  nameAr?: string | null;
   type: string;
   defaultAmount: number;
   isActive: boolean;
@@ -1228,6 +1296,7 @@ export type PricingBasis = 1 | 2; // 1 = NetInvoice, 2 = ListPrice
 export interface CaseTypeDto {
   caseTypeID: number;
   name: string;
+  nameAr?: string | null;
   code?: string | null;
   description?: string | null;
   isActive: boolean;
@@ -1236,6 +1305,7 @@ export interface CaseTypeDto {
 
 export interface CaseTypePayload {
   name: string;
+  nameAr?: string | null;
   code?: string | null;
   description?: string | null;
   isActive: boolean;

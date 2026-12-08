@@ -4,15 +4,22 @@ export type PrintAlign = 'start' | 'center' | 'end';
 
 export interface PrintSettings {
   labName: string;
+  labNameAr?: string | null;
   ownerName: string;
+  ownerNameAr?: string | null;
   logoURL?: string | null;
   address?: string | null;
+  addressAr?: string | null;
   city?: string | null;
+  cityAr?: string | null;
   country?: string | null;
+  countryAr?: string | null;
   phone?: string | null;
   email?: string | null;
   printHeaderText?: string | null;
+  printHeaderTextAr?: string | null;
   printFooterText?: string | null;
+  printFooterTextAr?: string | null;
   printShowLogo: boolean;
   printShowLabName: boolean;
   printShowAddress: boolean;

@@ -22,6 +22,7 @@ namespace Application.Features.Inventory
         public int? SupplierID { get; set; }
         public int? UnitID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
+        public string? MaterialNameAr { get; set; }
         public MaterialType MaterialType { get; set; } = MaterialType.Other;
         public string Unit { get; set; } = string.Empty;
         public decimal MinStockLevel { get; set; }
@@ -64,6 +65,7 @@ namespace Application.Features.Inventory
             material.SupplierID = data.SupplierID;
             material.UnitID = data.UnitID;
             material.MaterialName = data.MaterialName.Trim();
+            material.MaterialNameAr = data.MaterialNameAr;
             material.MaterialType = data.MaterialType;
             material.Unit = unitName;
             material.MinStockLevel = data.MinStockLevel;

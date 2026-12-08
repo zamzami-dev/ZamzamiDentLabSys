@@ -46,6 +46,7 @@ namespace Application.Features.Pricing
             {
                 CaseTypeID = t.CaseTypeID,
                 Name = t.Name,
+                NameAr = t.NameAr,
                 Code = t.Code,
                 Description = t.Description,
                 IsActive = t.IsActive,
@@ -85,6 +86,7 @@ namespace Application.Features.Pricing
             {
                 LabID = labId,
                 Name = name,
+                NameAr = string.IsNullOrWhiteSpace(data.NameAr) ? null : data.NameAr.Trim(),
                 Code = string.IsNullOrWhiteSpace(data.Code) ? null : data.Code.Trim(),
                 Description = string.IsNullOrWhiteSpace(data.Description) ? null : data.Description.Trim(),
                 IsActive = data.IsActive
@@ -128,6 +130,7 @@ namespace Application.Features.Pricing
                 throw new ValidationException(new[] { "A case type with the same name already exists." });
 
             entity.Name = name;
+            entity.NameAr = string.IsNullOrWhiteSpace(data.NameAr) ? null : data.NameAr.Trim();
             entity.Code = string.IsNullOrWhiteSpace(data.Code) ? null : data.Code.Trim();
             entity.Description = string.IsNullOrWhiteSpace(data.Description) ? null : data.Description.Trim();
             entity.IsActive = data.IsActive;

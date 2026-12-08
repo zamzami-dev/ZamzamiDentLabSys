@@ -18,6 +18,7 @@ namespace Domain.Entities
         public int CashAccountID { get; set; }
         public int LabID { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? NameAr { get; set; }
         public CashAccountType Type { get; set; } = CashAccountType.Cash;
         public decimal OpeningBalance { get; set; }
         public bool IsActive { get; set; } = true;

@@ -16,6 +16,8 @@ namespace Domain.Entities
         public int LabID { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string? FirstNameAr { get; set; }
+        public string? LastNameAr { get; set; }
         public string? Specialization { get; set; }
         public decimal HourlyRate { get; set; } = 0;
         public decimal MonthlySalary { get; set; } = 0;

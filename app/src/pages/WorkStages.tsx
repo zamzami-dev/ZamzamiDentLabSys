@@ -7,7 +7,7 @@ import { Plus, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { workStagesService } from '@/api/services';
-import { mapWorkStage } from '@/api/mappers';
+import { mapWorkStage, localizedText } from '@/api/mappers';
 import type { WorkStage } from '@/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -15,7 +15,7 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { getErrorMessage } from '@/api/client';
 
 export default function WorkStages() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -34,6 +34,7 @@ export default function WorkStages() {
 
   const fields: FieldDef[] = [
     { name: 'stageName', label: t('workStages.stageName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'stageNameAr', label: t('workStages.stageNameAr'), type: 'text', maxLength: 100 },
     { name: 'defaultDuration', label: t('common.defaultDuration'), type: 'number', min: 0, max: 32767 },
     { name: 'sortOrder', label: t('workStages.order'), type: 'number', required: true, min: 1, max: 255 },
     { name: 'isQCStage', label: t('common.qcStage'), type: 'checkbox' },
@@ -45,12 +46,14 @@ export default function WorkStages() {
   const initialValues = editing
     ? {
         stageName: editing.name,
+        stageNameAr: editing.nameAr ?? '',
         defaultDuration: editing.defaultDuration,
         sortOrder: editing.order,
         isQCStage: editing.isQcStage,
       }
     : {
         stageName: '',
+        stageNameAr: '',
         defaultDuration: 60,
         sortOrder: stages.length + 1,
         isQCStage: false,
@@ -62,6 +65,7 @@ export default function WorkStages() {
     try {
       const payload = {
         stageName: String(values.stageName ?? ''),
+        stageNameAr: values.stageNameAr ? String(values.stageNameAr) : null,
         defaultDuration: Number(values.defaultDuration ?? 60),
         sortOrder: Number(values.sortOrder ?? 1),
         isQCStage: Boolean(values.isQCStage),
@@ -124,7 +128,7 @@ export default function WorkStages() {
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-semibold">{stage.name}</h3>
+                        <h3 className="text-lg font-semibold">{localizedText(i18n.language, stage.name, stage.nameAr)}</h3>
                         <Badge variant="outline">{t('workStages.stageName')}</Badge>
                       </div>
                       <p className="text-muted-foreground mt-1">

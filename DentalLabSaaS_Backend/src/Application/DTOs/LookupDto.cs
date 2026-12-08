@@ -6,6 +6,7 @@ namespace Application.DTOs
     {
         public int StageTypeID { get; set; }
         public string StageName { get; set; } = string.Empty;
+        public string? StageNameAr { get; set; }
         public short? DefaultDuration { get; set; }
         public byte SortOrder { get; set; }
         public bool IsQCStage { get; set; }
@@ -31,16 +32,23 @@ namespace Application.DTOs
         public int LabID { get; set; }
         public string LabCode { get; set; } = string.Empty;
         public string LabName { get; set; } = string.Empty;
+        public string? LabNameAr { get; set; }
         public string OwnerName { get; set; } = string.Empty;
+        public string? OwnerNameAr { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public string? Address { get; set; }
+        public string? AddressAr { get; set; }
         public string? Country { get; set; }
+        public string? CountryAr { get; set; }
         public string? City { get; set; }
+        public string? CityAr { get; set; }
         public string Currency { get; set; } = "YER";
         public string? LogoURL { get; set; }
         public string? PrintHeaderText { get; set; }
+        public string? PrintHeaderTextAr { get; set; }
         public string? PrintFooterText { get; set; }
+        public string? PrintFooterTextAr { get; set; }
         public bool PrintShowLogo { get; set; }
         public bool PrintShowLabName { get; set; }
         public bool PrintShowAddress { get; set; }
@@ -59,15 +67,22 @@ namespace Application.DTOs
     public class UpdateLabSettingsCommand
     {
         public string LabName { get; set; } = string.Empty;
+        public string? LabNameAr { get; set; }
         public string OwnerName { get; set; } = string.Empty;
+        public string? OwnerNameAr { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public string? Address { get; set; }
+        public string? AddressAr { get; set; }
         public string? Country { get; set; }
+        public string? CountryAr { get; set; }
         public string? City { get; set; }
+        public string? CityAr { get; set; }
         public string? Currency { get; set; }
         public string? PrintHeaderText { get; set; }
+        public string? PrintHeaderTextAr { get; set; }
         public string? PrintFooterText { get; set; }
+        public string? PrintFooterTextAr { get; set; }
         public bool PrintShowLogo { get; set; } = true;
         public bool PrintShowLabName { get; set; } = true;
         public bool PrintShowAddress { get; set; } = true;

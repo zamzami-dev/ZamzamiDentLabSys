@@ -44,6 +44,7 @@ namespace Application.Features.Cash.Queries
                     {
                         CashAccountID = a.CashAccountID,
                         Name = a.Name,
+                        NameAr = a.NameAr,
                         Type = a.Type.ToString(),
                         OpeningBalance = a.OpeningBalance,
                         CurrentBalance = CashLedger.CalculateBalance(a, accountTransactions),
@@ -193,6 +194,7 @@ namespace Application.Features.Cash.Queries
                     {
                         CashAccountID = a.CashAccountID,
                         Name = a.Name,
+                        NameAr = a.NameAr,
                         Type = a.Type.ToString(),
                         OpeningBalance = a.OpeningBalance,
                         CurrentBalance = CashLedger.CalculateBalance(a, accountTransactions),

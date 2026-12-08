@@ -4,6 +4,7 @@ namespace Application.DTOs
     {
         public int SupplierID { get; set; }
         public string SupplierName { get; set; } = string.Empty;
+        public string? SupplierNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
@@ -16,6 +17,7 @@ namespace Application.DTOs
     public class CreateSupplierCommandData
     {
         public string SupplierName { get; set; } = string.Empty;
+        public string? SupplierNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }

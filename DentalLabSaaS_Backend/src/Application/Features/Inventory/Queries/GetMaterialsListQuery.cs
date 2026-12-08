@@ -32,6 +32,7 @@ namespace Application.Features.Inventory.Queries
                 UnitID = m.UnitID,
                 UnitName = m.UnitEntity != null ? m.UnitEntity.Name : m.Unit,
                 MaterialName = m.MaterialName,
+                MaterialNameAr = m.MaterialNameAr,
                 MaterialType = m.MaterialType.ToString(),
                 Unit = m.Unit,
                 QtyOnHand = m.QtyOnHand,

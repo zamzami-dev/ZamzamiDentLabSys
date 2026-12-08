@@ -14,6 +14,7 @@ namespace Domain.Entities
         public int CategoryID { get; set; }
         public int? LabID { get; set; }
         public string CategoryName { get; set; } = string.Empty;
+        public string? CategoryNameAr { get; set; }
         public string? Description { get; set; }
 
         // Navigation Properties

@@ -14,6 +14,7 @@ namespace Domain.Entities
         public int CaseTypeID { get; set; }
         public int LabID { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? NameAr { get; set; }
         public string? Code { get; set; }
         public string? Description { get; set; }
         public bool IsActive { get; set; } = true;

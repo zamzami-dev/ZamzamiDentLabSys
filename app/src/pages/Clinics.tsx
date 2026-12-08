@@ -8,7 +8,7 @@ import { Plus, Search, Building2, Phone, Mail, MapPin } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { clinicsService } from '@/api/services';
-import { mapClinic, PAYMENT_TERMS_NUM } from '@/api/mappers';
+import { mapClinic, PAYMENT_TERMS_NUM, localizedText } from '@/api/mappers';
 import type { Clinic } from '@/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -18,7 +18,7 @@ import { getErrorMessage } from '@/api/client';
 const PAYMENT_TERMS = ['Immediate', 'Net15', 'Net30', 'Net60', 'Monthly'];
 
 export default function Clinics() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -40,11 +40,13 @@ export default function Clinics() {
     (c) =>
       search === '' ||
       c.name.toLowerCase().includes(search.toLowerCase()) ||
+      (c.nameAr ?? '').toLowerCase().includes(search.toLowerCase()) ||
       c.contactPerson.toLowerCase().includes(search.toLowerCase()),
   );
 
   const fields: FieldDef[] = [
     { name: 'clinicName', label: t('clinics.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+    { name: 'clinicNameAr', label: t('clinics.nameAr'), type: 'text', maxLength: 150 },
     { name: 'contactPerson', label: t('clinics.contact'), type: 'text', maxLength: 150 },
     { name: 'phone', label: t('clinics.phone'), type: 'text', phone: true },
     { name: 'email', label: t('clinics.email'), type: 'text', email: true },
@@ -75,6 +77,7 @@ export default function Clinics() {
   const initialValues = editing
     ? {
         clinicName: editing.name,
+        clinicNameAr: editing.nameAr ?? '',
         contactPerson: editing.contactPerson,
         phone: editing.phone,
         email: editing.email,
@@ -86,6 +89,7 @@ export default function Clinics() {
       }
     : {
         clinicName: '',
+        clinicNameAr: '',
         contactPerson: '',
         phone: '',
         email: '',
@@ -102,6 +106,7 @@ export default function Clinics() {
     try {
       const payload = {
         clinicName: String(values.clinicName ?? ''),
+        clinicNameAr: values.clinicNameAr ? String(values.clinicNameAr) : null,
         contactPerson: values.contactPerson ? String(values.contactPerson) : null,
         phone: values.phone ? String(values.phone) : null,
         email: values.email ? String(values.email) : null,
@@ -180,7 +185,7 @@ export default function Clinics() {
                       <Building2 className="w-5 h-5 text-primary" />
                     </div>
                     <div className="text-start">
-                      <h3 className="font-semibold">{clinic.name}</h3>
+                      <h3 className="font-semibold">{localizedText(i18n.language, clinic.name, clinic.nameAr)}</h3>
                       <p className="text-sm text-muted-foreground">{clinic.contactPerson}</p>
                     </div>
                   </div>

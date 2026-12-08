@@ -20,6 +20,8 @@ namespace Application.Features.Cases.Commands
         public int DentistID { get; set; }
         public int? PatientID { get; set; }
         public string? PatientNameFree { get; set; }
+        public DateTime? ReceivedDate { get; set; }
+        public DateTime? TrialDate { get; set; }
         public DateTime DueDate { get; set; }
         public Priority Priority { get; set; } = Priority.Normal;
         public string? ClinicalNotes { get; set; }
@@ -92,6 +94,8 @@ namespace Application.Features.Cases.Commands
                 DentistID = data.DentistID,
                 PatientID = data.PatientID,
                 PatientNameFree = data.PatientNameFree,
+                ReceivedDate = data.ReceivedDate ?? _dateTime.Now,
+                TrialDate = data.TrialDate,
                 DueDate = data.DueDate,
                 Priority = data.Priority,
                 ClinicalNotes = data.ClinicalNotes,
@@ -99,8 +103,7 @@ namespace Application.Features.Cases.Commands
                 ImpressionType = data.ImpressionType,
                 CaseTypeID = data.CaseTypeID,
                 TechnicianWageCap = data.TechnicianWageCap,
-                CreatedByUserID = _currentUser.UserId,
-                ReceivedDate = _dateTime.Now
+                CreatedByUserID = _currentUser.UserId
             };
 
             // Add items

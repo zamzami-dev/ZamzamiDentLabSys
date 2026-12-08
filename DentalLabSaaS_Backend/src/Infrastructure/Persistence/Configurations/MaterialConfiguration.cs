@@ -11,6 +11,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.ToTable("Materials");
             builder.HasKey(e => e.MaterialID);
             builder.Property(e => e.MaterialName).HasMaxLength(150).IsRequired();
+            builder.Property(e => e.MaterialNameAr).HasMaxLength(150);
             builder.Property(e => e.MaterialType).HasMaxLength(60).HasConversion<string>();
             builder.Property(e => e.Unit).HasMaxLength(20).IsRequired();
             builder.Property(e => e.QtyOnHand).HasPrecision(12, 3).HasDefaultValue(0);

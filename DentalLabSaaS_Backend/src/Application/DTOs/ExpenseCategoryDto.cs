@@ -6,6 +6,7 @@ namespace Application.DTOs
     {
         public int ExpenseCategoryID { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? NameAr { get; set; }
         public string Type { get; set; } = string.Empty;
         public decimal DefaultAmount { get; set; }
         public bool IsActive { get; set; }
@@ -32,6 +33,7 @@ namespace Application.DTOs
     public class CreateExpenseCategoryCommandData
     {
         public string Name { get; set; } = string.Empty;
+        public string? NameAr { get; set; }
         public Domain.Enums.ExpenseCategoryType Type { get; set; } = Domain.Enums.ExpenseCategoryType.Other;
         public decimal DefaultAmount { get; set; }
         public bool IsActive { get; set; } = true;

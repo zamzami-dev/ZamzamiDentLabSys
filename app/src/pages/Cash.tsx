@@ -8,6 +8,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useFormat } from '@/hooks/useFormat';
 import { cashService } from '@/api/services';
+import { localizedText } from '@/api/mappers';
 import type { CashAccountDto, CashTransactionDto, CashSummaryDto, CashAccountType } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -39,7 +40,7 @@ interface Filters {
 const emptyFilters: Filters = { accountId: '', category: '', from: '', to: '', search: '' };
 
 export default function Cash() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, number, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -94,8 +95,11 @@ export default function Cash() {
   const today = new Date().toISOString().slice(0, 10);
 
   const accountOptions = useMemo(
-    () => accounts.map((a) => ({ value: String(a.cashAccountID), label: `${a.name} (${t(`cash.accountTypes.${a.type.toLowerCase()}`)})` })),
-    [accounts, t],
+    () => accounts.map((a) => ({
+      value: String(a.cashAccountID),
+      label: `${localizedText(i18n.language, a.name, a.nameAr)} (${t(`cash.accountTypes.${a.type.toLowerCase()}`)})`,
+    })),
+    [accounts, t, i18n.language],
   );
 
   const categoryLabel = (category: string) => {
@@ -106,6 +110,7 @@ export default function Cash() {
 
   const accountFields: FieldDef[] = [
     { name: 'name', label: t('cash.accountName'), required: true, minLength: 2, maxLength: 100 },
+    { name: 'nameAr', label: t('cash.accountNameAr'), maxLength: 100 },
     {
       name: 'type',
       label: t('cash.accountType'),
@@ -146,6 +151,7 @@ export default function Cash() {
     try {
       const payload = {
         name: String(values.name ?? ''),
+        nameAr: values.nameAr ? String(values.nameAr) : null,
         type: (String(values.type ?? 'Cash') as CashAccountType),
         openingBalance: Number(values.openingBalance ?? 0),
         isActive: Boolean(values.isActive),
@@ -300,7 +306,7 @@ export default function Cash() {
                   <TableBody>
                     {accounts.map((account) => (
                       <TableRow key={account.cashAccountID}>
-                        <TableCell>{account.name}</TableCell>
+                        <TableCell>{localizedText(i18n.language, account.name, account.nameAr)}</TableCell>
                         <TableCell>{t(`cash.accountTypes.${account.type.toLowerCase()}`)}</TableCell>
                         <TableCell className="text-end tabular-nums">{money(account.openingBalance)}</TableCell>
                         <TableCell className="text-end font-medium tabular-nums">{money(account.currentBalance)}</TableCell>
@@ -337,7 +343,7 @@ export default function Cash() {
                 >
                   <option value="">{t('cash.filterAccount')}</option>
                   {accounts.map((a) => (
-                    <option key={a.cashAccountID} value={a.cashAccountID}>{a.name}</option>
+                    <option key={a.cashAccountID} value={a.cashAccountID}>{localizedText(i18n.language, a.name, a.nameAr)}</option>
                   ))}
                 </select>
                 <select
@@ -465,7 +471,7 @@ export default function Cash() {
                     <TableBody>
                       {accounts.map((account) => (
                         <TableRow key={account.cashAccountID}>
-                          <TableCell>{account.name}</TableCell>
+                          <TableCell>{localizedText(i18n.language, account.name, account.nameAr)}</TableCell>
                           <TableCell>{t(`cash.accountTypes.${account.type.toLowerCase()}`)}</TableCell>
                           <TableCell className="text-end tabular-nums">{money(account.currentBalance)}</TableCell>
                         </TableRow>
@@ -488,11 +494,12 @@ export default function Cash() {
           editingAccount
             ? {
                 name: editingAccount.name,
+                nameAr: editingAccount.nameAr ?? '',
                 type: editingAccount.type,
                 openingBalance: editingAccount.openingBalance,
                 isActive: editingAccount.isActive,
               }
-            : { name: '', type: 'Cash', openingBalance: 0, isActive: true }
+            : { name: '', nameAr: '', type: 'Cash', openingBalance: 0, isActive: true }
         }
         onSubmit={submitAccount}
         submitting={accountSubmitting}

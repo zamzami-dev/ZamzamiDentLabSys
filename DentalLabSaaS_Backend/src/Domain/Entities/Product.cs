@@ -18,6 +18,7 @@ namespace Domain.Entities
         public int? UnitID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
+        public string? ProductNameAr { get; set; }
         public string? Material { get; set; }
         public decimal BasePrice { get; set; } = 0;
         public byte TurnaroundDays { get; set; } = 3;

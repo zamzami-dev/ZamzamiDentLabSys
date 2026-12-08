@@ -17,6 +17,7 @@ namespace Domain.Entities
         public int LabID { get; set; }
         public int? SupplierID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
+        public string? MaterialNameAr { get; set; }
         public MaterialType MaterialType { get; set; } = MaterialType.Other;
         public int? UnitID { get; set; }
         public string Unit { get; set; } = string.Empty;

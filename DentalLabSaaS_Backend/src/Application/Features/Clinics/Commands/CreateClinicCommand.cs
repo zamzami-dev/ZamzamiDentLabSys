@@ -13,6 +13,7 @@ namespace Application.Features.Clinics.Commands
     public class CreateClinicCommandData
     {
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
@@ -42,6 +43,7 @@ namespace Application.Features.Clinics.Commands
             {
                 LabID = labId,
                 ClinicName = data.ClinicName,
+                ClinicNameAr = data.ClinicNameAr,
                 ContactPerson = data.ContactPerson,
                 Phone = data.Phone,
                 Email = data.Email,

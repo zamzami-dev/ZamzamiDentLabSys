@@ -12,7 +12,7 @@ import { Plus, Search, TestTube } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { inventoryService, unitsService } from '@/api/services';
-import { mapMaterial, MATERIAL_TYPE_NUM } from '@/api/mappers';
+import { mapMaterial, MATERIAL_TYPE_NUM, localizedText } from '@/api/mappers';
 import type { Material } from '@/types';
 import type { SupplierLookupDto, UnitDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
@@ -23,7 +23,7 @@ import { getErrorMessage } from '@/api/client';
 const MATERIAL_TYPES = ['Metal', 'Ceramic', 'Resin', 'Zirconia', 'Wax', 'Impression', 'Consumable', 'Other'];
 
 export default function Materials() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, number } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -46,7 +46,7 @@ export default function Materials() {
   const typeOptions = MATERIAL_TYPES.map((v) => ({ value: v, label: t(`materials.types.${v}`, v) }));
   const unitOptions = (units ?? []).map((u) => ({
     value: String(u.unitID),
-    label: u.symbol ? `${u.name} (${u.symbol})` : u.name,
+    label: `${localizedText(i18n.language, u.name, u.nameAr)}${u.symbol ? ` (${u.symbol})` : ''}`,
   }));
 
   const [search, setSearch] = useState('');
@@ -61,6 +61,7 @@ export default function Materials() {
     (m) =>
       search === '' ||
       m.name.toLowerCase().includes(search.toLowerCase()) ||
+      (m.nameAr ?? '').toLowerCase().includes(search.toLowerCase()) ||
       m.type.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -72,6 +73,7 @@ export default function Materials() {
 
   const fields: FieldDef[] = [
     { name: 'materialName', label: t('materials.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+    { name: 'materialNameAr', label: t('materials.nameAr'), type: 'text', maxLength: 150 },
     { name: 'materialType', label: t('materials.type'), type: 'select', options: typeOptions, required: true },
     { name: 'supplierID', label: t('materials.supplier'), type: 'select', options: supplierOptions },
     { name: 'unitID', label: t('materials.unit'), type: 'select', options: unitOptions, required: true },
@@ -87,6 +89,7 @@ export default function Materials() {
   const initialValues = editing
     ? {
         materialName: editing.name,
+        materialNameAr: editing.nameAr ?? '',
         materialType: editing.type,
         supplierID: editing.supplierId ? String(editing.supplierId) : '',
         unitID: editing.unitId ? String(editing.unitId) : '',
@@ -97,6 +100,7 @@ export default function Materials() {
       }
     : {
         materialName: '',
+        materialNameAr: '',
         materialType: 'Other',
         supplierID: '',
         unitID: '',
@@ -115,6 +119,7 @@ export default function Materials() {
         supplierID: values.supplierID ? Number(values.supplierID) : null,
         unitID: values.unitID ? Number(values.unitID) : null,
         materialName: String(values.materialName ?? ''),
+        materialNameAr: values.materialNameAr ? String(values.materialNameAr) : null,
         materialType: MATERIAL_TYPE_NUM[String(values.materialType ?? 'Other')] ?? MATERIAL_TYPE_NUM.Other,
         unit: selectedUnit?.name ?? '',
         minStockLevel: Number(values.minStockLevel ?? 0),
@@ -203,7 +208,7 @@ export default function Materials() {
                         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
                           <TestTube className="h-4 w-4 text-primary" />
                         </div>
-                        <span className="font-medium">{m.name}</span>
+                        <span className="font-medium">{localizedText(i18n.language, m.name, m.nameAr)}</span>
                       </div>
                     </TableCell>
                     <TableCell>{t(`materials.types.${m.type}`, m.type)}</TableCell>

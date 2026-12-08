@@ -11,6 +11,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.ToTable("Clinics");
             builder.HasKey(e => e.ClinicID);
             builder.Property(e => e.ClinicName).HasMaxLength(150).IsRequired();
+            builder.Property(e => e.ClinicNameAr).HasMaxLength(150);
             builder.Property(e => e.ContactPerson).HasMaxLength(100);
             builder.Property(e => e.Phone).HasMaxLength(20);
             builder.Property(e => e.Email).HasMaxLength(150);

@@ -11,6 +11,7 @@ namespace Application.DTOs
         public int? UnitID { get; set; }
         public string? UnitName { get; set; }
         public string MaterialName { get; set; } = string.Empty;
+        public string? MaterialNameAr { get; set; }
         public string MaterialType { get; set; } = string.Empty;
         public string Unit { get; set; } = string.Empty;
         public decimal QtyOnHand { get; set; }
@@ -28,6 +29,7 @@ namespace Application.DTOs
         public int? SupplierID { get; set; }
         public int? UnitID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
+        public string? MaterialNameAr { get; set; }
         public MaterialType MaterialType { get; set; } = MaterialType.Other;
         public string Unit { get; set; } = string.Empty;
         public decimal MinStockLevel { get; set; } = 0;

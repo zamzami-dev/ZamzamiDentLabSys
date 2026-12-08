@@ -188,6 +188,7 @@ namespace Application.Features.Expenses.Commands
             {
                 LabID = request.LabID,
                 Name = name,
+                NameAr = data.NameAr,
                 Type = data.Type,
                 DefaultAmount = data.DefaultAmount,
                 IsActive = data.IsActive
@@ -228,6 +229,7 @@ namespace Application.Features.Expenses.Commands
                 throw new ValidationException(new[] { "An expense category with this name already exists." });
 
             category.Name = name;
+            category.NameAr = data.NameAr;
             category.Type = data.Type;
             category.DefaultAmount = data.DefaultAmount;
             category.IsActive = data.IsActive;

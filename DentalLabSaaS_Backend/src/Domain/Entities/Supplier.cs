@@ -15,6 +15,7 @@ namespace Domain.Entities
         public int SupplierID { get; set; }
         public int? LabID { get; set; }
         public string SupplierName { get; set; } = string.Empty;
+        public string? SupplierNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }

@@ -15,6 +15,7 @@ namespace Application.Features.Inventory.Commands
         public int? SupplierID { get; set; }
         public int? UnitID { get; set; }
         public string MaterialName { get; set; } = string.Empty;
+        public string? MaterialNameAr { get; set; }
         public Domain.Enums.MaterialType MaterialType { get; set; } = Domain.Enums.MaterialType.Other;
         public string Unit { get; set; } = string.Empty;
         public decimal MinStockLevel { get; set; } = 0;
@@ -53,6 +54,7 @@ namespace Application.Features.Inventory.Commands
                 SupplierID = data.SupplierID,
                 UnitID = data.UnitID,
                 MaterialName = data.MaterialName,
+                MaterialNameAr = data.MaterialNameAr,
                 MaterialType = data.MaterialType,
                 Unit = unitName,
                 MinStockLevel = data.MinStockLevel,

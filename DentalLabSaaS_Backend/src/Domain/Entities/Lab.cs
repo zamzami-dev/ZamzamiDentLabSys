@@ -16,17 +16,24 @@ namespace Domain.Entities
         public int LabID { get; set; }
         public string LabCode { get; set; } = string.Empty;
         public string LabName { get; set; } = string.Empty;
+        public string? LabNameAr { get; set; }
         public string OwnerName { get; set; } = string.Empty;
+        public string? OwnerNameAr { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public string? Address { get; set; }
+        public string? AddressAr { get; set; }
         public string? Country { get; set; }
+        public string? CountryAr { get; set; }
         public string? City { get; set; }
+        public string? CityAr { get; set; }
         public string? LogoURL { get; set; }
 
         // Print / report header and footer settings
         public string? PrintHeaderText { get; set; }
+        public string? PrintHeaderTextAr { get; set; }
         public string? PrintFooterText { get; set; }
+        public string? PrintFooterTextAr { get; set; }
         public bool PrintShowLogo { get; set; } = true;
         public bool PrintShowLabName { get; set; } = true;
         public bool PrintShowAddress { get; set; } = true;

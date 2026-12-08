@@ -14,6 +14,7 @@ namespace Domain.Entities
         public int StageTypeID { get; set; }
         public int LabID { get; set; }
         public string StageName { get; set; } = string.Empty;
+        public string? StageNameAr { get; set; }
         public short? DefaultDuration { get; set; } = 60;
         public byte SortOrder { get; set; } = 1;
         public bool IsQCStage { get; set; } = false;

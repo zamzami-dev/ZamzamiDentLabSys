@@ -40,7 +40,9 @@ namespace Application.Features.Products.Queries
                 query = query.Where(p => p.CategoryID == request.CategoryID.Value);
 
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
-                query = query.Where(p => p.ProductName.Contains(request.SearchTerm) || p.ProductCode.Contains(request.SearchTerm));
+                query = query.Where(p => p.ProductName.Contains(request.SearchTerm)
+                    || (p.ProductNameAr != null && p.ProductNameAr.Contains(request.SearchTerm))
+                    || p.ProductCode.Contains(request.SearchTerm));
 
             var filtered = query.ToList();
             var productIds = filtered.Select(p => p.ProductID).ToHashSet();
@@ -63,6 +65,7 @@ namespace Application.Features.Products.Queries
                 ProductID = p.ProductID,
                 ProductCode = p.ProductCode,
                 ProductName = p.ProductName,
+                ProductNameAr = p.ProductNameAr,
                 CategoryID = p.CategoryID,
                 CategoryName = p.CategoryID.HasValue && categories.TryGetValue(p.CategoryID.Value, out var categoryName)
                     ? categoryName

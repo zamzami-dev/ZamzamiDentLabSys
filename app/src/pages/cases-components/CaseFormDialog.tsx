@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { clinicsService, dentistsService, patientsService, productsService, pricingService } from '@/api/services';
-import { mapClinic, mapDentist, mapPatient, mapProduct } from '@/api/mappers';
+import { mapClinic, mapDentist, mapPatient, mapProduct, localizedText } from '@/api/mappers';
 import { PRIORITY_NUM } from '@/api/mappers';
 import type { Product } from '@/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
@@ -48,7 +48,7 @@ export function CaseFormDialog({
   initialCaseItems,
   labId,
 }: CaseFormDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [caseItems, setCaseItems] = useState<CaseItemForm[]>(initialCaseItems ?? []);
   const [products, setProducts] = useState<Product[]>([]);
   const [clinics, setClinics] = useState<any[]>([]);
@@ -112,10 +112,10 @@ export function CaseFormDialog({
   const removeItem = (index: number) =>
     setCaseItems((prev) => (prev.length === 1 ? prev : prev.filter((_, i) => i !== index)));
 
-  const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: c.name }));
-  const dentistOptions = dentists.map((d) => ({ value: String(d.id), label: d.name }));
-  const patientOptions = patients.map((p) => ({ value: String(p.id), label: p.name }));
-  const caseTypeOptions = caseTypes.map((c) => ({ value: String(c.caseTypeID), label: c.name }));
+  const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: localizedText(i18n.language, c.name, c.nameAr) }));
+  const dentistOptions = dentists.map((d) => ({ value: String(d.id), label: localizedText(i18n.language, d.name, d.nameAr) }));
+  const patientOptions = patients.map((p) => ({ value: String(p.id), label: localizedText(i18n.language, p.name, p.nameAr) }));
+  const caseTypeOptions = caseTypes.map((c) => ({ value: String(c.caseTypeID), label: localizedText(i18n.language, c.name, c.nameAr) }));
 
   const fields: FieldDef[] = [
     { name: 'clinicID', label: t('cases.clinic'), type: 'select', options: clinicOptions, required: true },
@@ -123,6 +123,8 @@ export function CaseFormDialog({
     { name: 'patientID', label: t('cases.patient'), type: 'select', options: patientOptions },
     { name: 'caseTypeID', label: t('cases.caseType'), type: 'select', options: caseTypeOptions },
     { name: 'technicianWageCap', label: t('cases.wageCap'), type: 'number', min: 0, step: '0.01' },
+    { name: 'receivedDate', label: t('cases.receivedDate'), type: 'date', dateNotFuture: true },
+    { name: 'trialDate', label: t('cases.trialDate'), type: 'date' },
     { name: 'dueDate', label: t('cases.dueDate'), type: 'date', required: true, dateAfterToday: true },
     {
       name: 'priority',
@@ -144,6 +146,8 @@ export function CaseFormDialog({
     patientID: '',
     caseTypeID: '',
     technicianWageCap: '',
+    receivedDate: new Date().toISOString().slice(0, 10),
+    trialDate: '',
     dueDate: new Date().toISOString().slice(0, 10),
     priority: 'normal',
     clinicalNotes: '',
@@ -162,6 +166,8 @@ export function CaseFormDialog({
       clinicID: Number(values.clinicID),
       dentistID: Number(values.dentistID),
       patientID: values.patientID ? Number(values.patientID) : null,
+      receivedDate: values.receivedDate ? String(values.receivedDate) : null,
+      trialDate: values.trialDate ? String(values.trialDate) : null,
       dueDate: String(values.dueDate ?? ''),
       priority: PRIORITY_NUM[(values.priority ?? 'normal') as keyof typeof PRIORITY_NUM],
       clinicalNotes: values.clinicalNotes ? String(values.clinicalNotes) : null,
@@ -233,7 +239,7 @@ export function CaseFormDialog({
                 <option value="">{t('common.select')}</option>
                 {products.map((product) => (
                   <option key={product.id} value={String(product.id)}>
-                    {product.name}
+                    {localizedText(i18n.language, product.name, product.nameAr)}
                   </option>
                 ))}
               </select>

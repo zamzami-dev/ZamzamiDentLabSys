@@ -33,6 +33,7 @@ namespace Application.Features.Clinics.Queries
             {
                 query = query.Where(c => 
                     c.ClinicName.Contains(request.SearchTerm) ||
+                    (c.ClinicNameAr != null && c.ClinicNameAr.Contains(request.SearchTerm)) ||
                     (c.ContactPerson != null && c.ContactPerson.Contains(request.SearchTerm)));
             }
 
@@ -55,6 +56,7 @@ namespace Application.Features.Clinics.Queries
             {
                 ClinicID = c.ClinicID,
                 ClinicName = c.ClinicName,
+                ClinicNameAr = c.ClinicNameAr,
                 ContactPerson = c.ContactPerson,
                 Phone = c.Phone,
                 Email = c.Email,

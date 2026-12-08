@@ -57,25 +57,45 @@ function renderCellValue(col: PrintColumn, row: Record<string, unknown>): string
 function buildHeaderBlock(ctx: PrintRenderContext): string {
   const { settings, language } = ctx;
   const logoSrc = settings.printShowLogo ? resolveAssetUrl(settings.logoURL) : null;
-  const addressParts = [settings.address, settings.city, settings.country].filter(Boolean).join('، ');
 
-  const contactItems: string[] = [];
-  if (settings.printShowAddress && addressParts) {
-    contactItems.push(`<span>${escapeHtml(addressParts)}</span>`);
+  const enAddressParts = [settings.address, settings.city, settings.country].filter(Boolean).join(', ');
+  const arAddressParts = [
+    settings.addressAr || settings.address,
+    settings.cityAr || settings.city,
+    settings.countryAr || settings.country,
+  ].filter(Boolean).join('، ');
+
+  const enContactItems: string[] = [];
+  if (settings.printShowAddress && enAddressParts) {
+    enContactItems.push(`<span>${escapeHtml(enAddressParts)}</span>`);
   }
   if (settings.printShowPhone && settings.phone) {
-    contactItems.push(`<span dir="ltr">${escapeHtml(settings.phone)}</span>`);
+    enContactItems.push(`<span dir="ltr">${escapeHtml(settings.phone)}</span>`);
   }
   if (settings.printShowEmail && settings.email) {
-    contactItems.push(`<span dir="ltr">${escapeHtml(settings.email)}</span>`);
+    enContactItems.push(`<span dir="ltr">${escapeHtml(settings.email)}</span>`);
   }
 
-  const hasLabBlock =
-    (settings.printShowLabName && Boolean(settings.labName)) ||
-    contactItems.length > 0 ||
-    Boolean(settings.printHeaderText);
+  const arContactItems: string[] = [];
+  if (settings.printShowAddress && arAddressParts) {
+    arContactItems.push(`<span>${escapeHtml(arAddressParts)}</span>`);
+  }
+  if (settings.printShowPhone && settings.phone) {
+    arContactItems.push(`<span dir="ltr">${escapeHtml(settings.phone)}</span>`);
+  }
+  if (settings.printShowEmail && settings.email) {
+    arContactItems.push(`<span dir="ltr">${escapeHtml(settings.email)}</span>`);
+  }
 
-  if (!logoSrc && !hasLabBlock) {
+  const enName = settings.printShowLabName ? settings.labName : '';
+  const arName = settings.printShowLabName ? settings.labNameAr || settings.labName : '';
+  const enHeader = settings.printHeaderText;
+  const arHeader = settings.printHeaderTextAr || settings.printHeaderText;
+
+  const hasEnBlock = Boolean(enName) || enContactItems.length > 0 || Boolean(enHeader);
+  const hasArBlock = Boolean(arName) || arContactItems.length > 0 || Boolean(arHeader);
+
+  if (!logoSrc && !hasEnBlock && !hasArBlock) {
     return '<div class="running-header running-header-empty"></div>';
   }
 
@@ -85,16 +105,19 @@ function buildHeaderBlock(ctx: PrintRenderContext): string {
   return `
     <div class="running-header">
       <div class="hdr-row">
-        <div class="hdr-brand">
-          ${logoSrc ? `<img class="hdr-logo" src="${escapeHtml(logoSrc)}" alt="Logo" />` : ''}
-          <div class="hdr-info">
-            ${settings.printShowLabName && settings.labName ? `<div class="hdr-lab-name">${escapeHtml(settings.labName)}</div>` : ''}
-            ${contactItems.length ? `<div class="hdr-contact">${contactItems.join(' <span class="sep">•</span> ')}</div>` : ''}
-            ${settings.printHeaderText ? `<div class="hdr-custom">${escapeHtml(settings.printHeaderText)}</div>` : ''}
-          </div>
+        <div class="hdr-col hdr-en" dir="ltr">
+          ${enName ? `<div class="hdr-lab-name">${escapeHtml(enName)}</div>` : ''}
+          ${enContactItems.length ? `<div class="hdr-contact">${enContactItems.join(' <span class="sep">•</span> ')}</div>` : ''}
+          ${enHeader ? `<div class="hdr-custom">${escapeHtml(enHeader)}</div>` : ''}
         </div>
-        <div class="hdr-side">
+        <div class="hdr-center">
+          ${logoSrc ? `<img class="hdr-logo" src="${escapeHtml(logoSrc)}" alt="Logo" />` : ''}
           ${settings.printShowDate ? `<div class="hdr-date">${escapeHtml(dateLabel)}: ${escapeHtml(printedAt)}</div>` : ''}
+        </div>
+        <div class="hdr-col hdr-ar" dir="rtl">
+          ${arName ? `<div class="hdr-lab-name">${escapeHtml(arName)}</div>` : ''}
+          ${arContactItems.length ? `<div class="hdr-contact">${arContactItems.join(' <span class="sep">•</span> ')}</div>` : ''}
+          ${arHeader ? `<div class="hdr-custom">${escapeHtml(arHeader)}</div>` : ''}
         </div>
       </div>
     </div>
@@ -122,11 +145,16 @@ function buildFooterBlock(ctx: PrintRenderContext, doc: PrintDocumentModel, isPa
       : `<span class="ftr-pages">${escapeHtml(language === 'ar' ? 'صفحة' : 'Page')} 1 / 1</span>`
     : '';
 
+  const footerText =
+    language === 'ar'
+      ? settings.printFooterTextAr || settings.printFooterText
+      : settings.printFooterText || settings.printFooterTextAr;
+
   return `
     <div class="running-footer">
       <div class="ftr-row">
         <div class="ftr-left">
-          ${settings.printFooterText ? `<span class="ftr-custom">${escapeHtml(settings.printFooterText)}</span>` : ''}
+          ${footerText ? `<span class="ftr-custom">${escapeHtml(footerText)}</span>` : ''}
           ${metaParts.length ? `<span class="ftr-meta">${metaParts.join(' <span class="sep">|</span> ')}</span>` : ''}
         </div>
         <div class="ftr-right">
@@ -273,11 +301,14 @@ export function buildPrintHtml(
 
   const hasHeaderContent =
     (ctx.settings.printShowLogo && Boolean(ctx.settings.logoURL)) ||
-    (ctx.settings.printShowLabName && Boolean(ctx.settings.labName)) ||
-    (ctx.settings.printShowAddress && Boolean(ctx.settings.address || ctx.settings.city || ctx.settings.country)) ||
+    (ctx.settings.printShowLabName && Boolean(ctx.settings.labName || ctx.settings.labNameAr)) ||
+    (ctx.settings.printShowAddress && Boolean(
+      ctx.settings.address || ctx.settings.city || ctx.settings.country ||
+      ctx.settings.addressAr || ctx.settings.cityAr || ctx.settings.countryAr,
+    )) ||
     (ctx.settings.printShowPhone && Boolean(ctx.settings.phone)) ||
     (ctx.settings.printShowEmail && Boolean(ctx.settings.email)) ||
-    Boolean(ctx.settings.printHeaderText) ||
+    Boolean(ctx.settings.printHeaderText || ctx.settings.printHeaderTextAr) ||
     ctx.settings.printShowDate;
 
   const topMargin = hasHeaderContent ? '30mm' : '14mm';
@@ -450,25 +481,35 @@ export function buildPrintHtml(
       padding-bottom: 0;
     }
     .hdr-row {
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
+      direction: ltr;
     }
-    .hdr-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .hdr-col {
       min-width: 0;
+      line-height: 1.35;
     }
-    .hdr-logo {
-      max-height: 44px;
-      max-width: 110px;
-      object-fit: contain;
+    .hdr-en {
+      text-align: left;
+    }
+    .hdr-ar {
+      text-align: right;
+    }
+    .hdr-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      text-align: center;
       flex-shrink: 0;
     }
-    .hdr-info {
-      min-width: 0;
+    .hdr-logo {
+      max-height: 56px;
+      max-width: 120px;
+      object-fit: contain;
     }
     .hdr-lab-name {
       font-size: 15px;
@@ -486,11 +527,10 @@ export function buildPrintHtml(
       margin-top: 2px;
       font-weight: 500;
     }
-    .hdr-side {
-      text-align: end;
-      font-size: 10px;
-      color: #475569;
-      flex-shrink: 0;
+    .hdr-date {
+      font-size: 9px;
+      color: #64748b;
+      white-space: nowrap;
     }
     .sep {
       margin: 0 4px;

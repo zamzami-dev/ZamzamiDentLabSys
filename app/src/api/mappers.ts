@@ -37,6 +37,17 @@ export function formatDate(value?: string | null): string {
   return value ? value.slice(0, 10) : '';
 }
 
+/** Pick the Arabic value when the UI is in Arabic and a translation exists. */
+export function localizedText(
+  language: string | undefined,
+  primary: string | null | undefined,
+  arabic: string | null | undefined,
+): string {
+  const isArabic = (language || '').toLowerCase().startsWith('ar');
+  if (isArabic && arabic) return arabic;
+  return primary ?? '';
+}
+
 const CASE_STATUS_MAP: Record<string, Case['status']> = {
   Received: 'received',
   InProgress: 'inProgress',
@@ -157,14 +168,20 @@ export function mapCaseListItem(dto: CaseListDto): Case {
     id: dto.caseID,
     caseNumber: dto.caseNumber,
     patientName: dto.patientName ?? '',
+    patientNameAr: dto.patientNameAr ?? '',
     dentistName: dto.dentistName,
+    dentistNameAr: dto.dentistNameAr ?? '',
     clinicName: dto.clinicName,
+    clinicNameAr: dto.clinicNameAr ?? '',
     product: dto.productName ?? '',
+    productNameAr: dto.productNameAr ?? '',
     material: '',
     status: mapCaseStatus(dto.status),
     priority: mapPriority(dto.priority),
     dueDate: formatDate(dto.dueDate),
-    receivedDate: '',
+    receivedDate: formatDate(dto.receivedDate),
+    trialDate: formatDate(dto.trialDate),
+    deliveredDate: formatDate(dto.deliveredDate),
     teeth: '',
     shade: '',
     notes: '',
@@ -178,14 +195,20 @@ export function mapCase(dto: CaseDto): Case {
     id: dto.caseID,
     caseNumber: dto.caseNumber,
     patientName: dto.patientName ?? '',
+    patientNameAr: dto.patientNameAr ?? '',
     dentistName: dto.dentistName,
+    dentistNameAr: dto.dentistNameAr ?? '',
     clinicName: dto.clinicName,
+    clinicNameAr: dto.clinicNameAr ?? '',
     product: dto.items.map((i) => i.productName).filter(Boolean).join(' + '),
+    productNameAr: dto.items.map((i) => i.productNameAr).filter(Boolean).join(' + '),
     material: '',
     status: mapCaseStatus(dto.status),
     priority: mapPriority(dto.priority),
     dueDate: formatDate(dto.dueDate),
     receivedDate: formatDate(dto.receivedDate),
+    trialDate: formatDate(dto.trialDate),
+    deliveredDate: formatDate(dto.deliveredDate),
     teeth: dto.items.map((i) => i.toothNumbers).filter(Boolean).join(' / '),
     shade: dto.items.map((i) => i.shadeCode).filter(Boolean).join(', '),
     notes: dto.clinicalNotes ?? '',
@@ -219,6 +242,7 @@ export function mapClinic(dto: ClinicDto): Clinic {
   return {
     id: dto.clinicID,
     name: dto.clinicName,
+    nameAr: dto.clinicNameAr ?? '',
     contactPerson: dto.contactPerson ?? '',
     phone: dto.phone ?? '',
     email: dto.email ?? '',
@@ -236,6 +260,7 @@ export function mapDentist(dto: DentistDto): Dentist {
   return {
     id: dto.dentistID,
     name: dto.fullName || `${dto.firstName} ${dto.lastName}`.trim(),
+    nameAr: dto.fullNameAr || `${dto.firstNameAr ?? ''} ${dto.lastNameAr ?? ''}`.trim(),
     specialty: dto.specialty ?? '',
     phone: dto.phone ?? '',
     email: dto.email ?? '',
@@ -263,6 +288,7 @@ export function mapPatient(dto: PatientDto): Patient {
   return {
     id: dto.patientID,
     name: dto.fullName || `${dto.firstName} ${dto.lastName}`.trim(),
+    nameAr: dto.fullNameAr || `${dto.firstNameAr ?? ''} ${dto.lastNameAr ?? ''}`.trim(),
     phone: dto.phone ?? '',
     email: '',
     gender: gender === 'F' ? 'female' : gender === 'M' ? 'male' : 'other',
@@ -282,9 +308,11 @@ export function mapProduct(dto: ProductDto): Product {
     id: dto.productID,
     productCode: dto.productCode,
     name: dto.productName,
+    nameAr: dto.productNameAr ?? '',
     category: CATEGORY_MAP[dto.categoryName ?? ''] ?? 'other',
     categoryId: dto.categoryID ?? null,
     categoryName: dto.categoryName ?? '',
+    categoryNameAr: dto.categoryNameAr ?? '',
     unitId: dto.unitID ?? null,
     unitName: dto.unitName ?? '',
     description: dto.material ?? '',
@@ -300,6 +328,7 @@ export function mapMaterial(dto: MaterialDto): Material {
   return {
     id: dto.materialID,
     name: dto.materialName,
+    nameAr: dto.materialNameAr ?? '',
     type: dto.materialType,
     supplier: dto.supplierName ?? '',
     supplierId: dto.supplierID ?? null,
@@ -379,6 +408,7 @@ export function mapTechnician(dto: TechnicianDto): Technician {
   return {
     id: dto.technicianID,
     name: dto.fullName || `${dto.firstName} ${dto.lastName}`.trim(),
+    nameAr: dto.fullNameAr || `${dto.firstNameAr ?? ''} ${dto.lastNameAr ?? ''}`.trim(),
     specialty: dto.specialization ?? '',
     phone: dto.phone ?? '',
     email: dto.email ?? '',
@@ -404,6 +434,7 @@ export function mapWorkStage(dto: WorkStageDto, index: number): WorkStage {
   return {
     id: dto.stageTypeID,
     name: dto.stageName,
+    nameAr: dto.stageNameAr ?? '',
     description,
     order: dto.sortOrder,
     color: STAGE_COLORS[index % STAGE_COLORS.length],

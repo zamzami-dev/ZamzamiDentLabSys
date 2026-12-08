@@ -16,6 +16,7 @@ namespace Domain.Entities
         public int ClinicID { get; set; }
         public int LabID { get; set; }
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }

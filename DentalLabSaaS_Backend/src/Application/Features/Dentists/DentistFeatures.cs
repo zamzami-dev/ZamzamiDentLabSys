@@ -50,6 +50,7 @@ namespace Application.Features.Dentists
                 var term = request.SearchTerm.Trim().ToLowerInvariant();
                 dentists = dentists.Where(d =>
                     $"{d.FirstName} {d.LastName}".ToLowerInvariant().Contains(term) ||
+                    $"{d.FirstNameAr} {d.LastNameAr}".ToLowerInvariant().Contains(term) ||
                     (d.Specialty?.ToLowerInvariant().Contains(term) ?? false) ||
                     (d.Phone?.Contains(term) ?? false) ||
                     (d.Email?.ToLowerInvariant().Contains(term) ?? false)).ToList();
@@ -70,6 +71,8 @@ namespace Application.Features.Dentists
                     DentistID = d.DentistID,
                     FirstName = d.FirstName,
                     LastName = d.LastName,
+                    FirstNameAr = d.FirstNameAr,
+                    LastNameAr = d.LastNameAr,
                     Specialty = d.Specialty,
                     Phone = d.Phone,
                     Email = d.Email,
@@ -89,6 +92,8 @@ namespace Application.Features.Dentists
         public int? ClinicID { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string? FirstNameAr { get; set; }
+        public string? LastNameAr { get; set; }
         public string? Specialty { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
@@ -127,6 +132,8 @@ namespace Application.Features.Dentists
                 ClinicID = data.ClinicID,
                 FirstName = data.FirstName.Trim(),
                 LastName = data.LastName.Trim(),
+                FirstNameAr = data.FirstNameAr,
+                LastNameAr = data.LastNameAr,
                 Specialty = data.Specialty,
                 Phone = data.Phone,
                 Email = data.Email,
@@ -179,6 +186,8 @@ namespace Application.Features.Dentists
             dentist.ClinicID = data.ClinicID;
             dentist.FirstName = data.FirstName.Trim();
             dentist.LastName = data.LastName.Trim();
+            dentist.FirstNameAr = data.FirstNameAr;
+            dentist.LastNameAr = data.LastNameAr;
             dentist.Specialty = data.Specialty;
             dentist.Phone = data.Phone;
             dentist.Email = data.Email;

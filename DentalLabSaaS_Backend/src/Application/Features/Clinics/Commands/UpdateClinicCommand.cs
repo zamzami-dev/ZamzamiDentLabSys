@@ -14,6 +14,7 @@ namespace Application.Features.Clinics.Commands
     {
         public int ClinicID { get; set; }
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
@@ -47,6 +48,7 @@ namespace Application.Features.Clinics.Commands
                 throw new NotFoundException(nameof(Clinic), data.ClinicID);
 
             clinic.ClinicName = data.ClinicName;
+            clinic.ClinicNameAr = data.ClinicNameAr;
             clinic.ContactPerson = data.ContactPerson;
             clinic.Phone = data.Phone;
             clinic.Email = data.Email;

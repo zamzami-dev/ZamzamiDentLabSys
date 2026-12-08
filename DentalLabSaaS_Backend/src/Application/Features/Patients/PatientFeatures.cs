@@ -59,6 +59,7 @@ namespace Application.Features.Patients
                 var term = request.SearchTerm.Trim().ToLowerInvariant();
                 patients = patients.Where(p =>
                     $"{p.FirstName} {p.LastName}".ToLowerInvariant().Contains(term) ||
+                    $"{p.FirstNameAr} {p.LastNameAr}".ToLowerInvariant().Contains(term) ||
                     (p.Phone?.Contains(term) ?? false)).ToList();
             }
 
@@ -77,6 +78,8 @@ namespace Application.Features.Patients
                     PatientID = p.PatientID,
                     FirstName = p.FirstName,
                     LastName = p.LastName,
+                    FirstNameAr = p.FirstNameAr,
+                    LastNameAr = p.LastNameAr,
                     DateOfBirth = p.DateOfBirth,
                     Gender = p.Gender?.ToString(),
                     Phone = p.Phone,
@@ -95,6 +98,8 @@ namespace Application.Features.Patients
         public int? ClinicID { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string? FirstNameAr { get; set; }
+        public string? LastNameAr { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public Gender? Gender { get; set; }
         public string? Phone { get; set; }
@@ -132,6 +137,8 @@ namespace Application.Features.Patients
                 ClinicID = data.ClinicID,
                 FirstName = data.FirstName.Trim(),
                 LastName = data.LastName.Trim(),
+                FirstNameAr = data.FirstNameAr,
+                LastNameAr = data.LastNameAr,
                 DateOfBirth = data.DateOfBirth,
                 Gender = data.Gender,
                 Phone = data.Phone,
@@ -183,6 +190,8 @@ namespace Application.Features.Patients
             patient.ClinicID = data.ClinicID;
             patient.FirstName = data.FirstName.Trim();
             patient.LastName = data.LastName.Trim();
+            patient.FirstNameAr = data.FirstNameAr;
+            patient.LastNameAr = data.LastNameAr;
             patient.DateOfBirth = data.DateOfBirth;
             patient.Gender = data.Gender;
             patient.Phone = data.Phone;

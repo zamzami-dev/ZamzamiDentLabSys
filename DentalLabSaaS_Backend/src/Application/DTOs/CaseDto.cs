@@ -9,9 +9,13 @@ namespace Application.DTOs
         public int CaseID { get; set; }
         public string CaseNumber { get; set; } = string.Empty;
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string DentistName { get; set; } = string.Empty;
+        public string? DentistNameAr { get; set; }
         public string? PatientName { get; set; }
+        public string? PatientNameAr { get; set; }
         public DateTime ReceivedDate { get; set; }
+        public DateTime? TrialDate { get; set; }
         public DateTime DueDate { get; set; }
         public DateTime? DeliveredDate { get; set; }
         public string Priority { get; set; } = string.Empty;
@@ -22,6 +26,7 @@ namespace Application.DTOs
         public decimal ProfitMargin { get; set; }
         public int? CaseTypeID { get; set; }
         public string? CaseTypeName { get; set; }
+        public string? CaseTypeNameAr { get; set; }
         public decimal? TechnicianWageCap { get; set; }
         public decimal TechnicianWageTotal { get; set; }
         public decimal TechnicianWageAccrued { get; set; }
@@ -37,8 +42,10 @@ namespace Application.DTOs
         public int ItemID { get; set; }
         public int ProductID { get; set; }
         public string ProductName { get; set; } = string.Empty;
+        public string? ProductNameAr { get; set; }
         public int? CategoryID { get; set; }
         public string? CategoryName { get; set; }
+        public string? CategoryNameAr { get; set; }
         public string ToothNumbers { get; set; } = string.Empty;
         public string? ShadeCode { get; set; }
         public byte Quantity { get; set; }
@@ -51,8 +58,11 @@ namespace Application.DTOs
         public int StepID { get; set; }
         public int? ItemID { get; set; }
         public string? ProductName { get; set; }
+        public string? ProductNameAr { get; set; }
         public string StageName { get; set; } = string.Empty;
+        public string? StageNameAr { get; set; }
         public string? TechnicianName { get; set; }
+        public string? TechnicianNameAr { get; set; }
         public string Status { get; set; } = string.Empty;
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
@@ -69,6 +79,8 @@ namespace Application.DTOs
         public int DentistID { get; set; }
         public int? PatientID { get; set; }
         public string? PatientNameFree { get; set; }
+        public DateTime? ReceivedDate { get; set; }
+        public DateTime? TrialDate { get; set; }
         public DateTime DueDate { get; set; }
         public Priority Priority { get; set; } = Priority.Normal;
         public string? ClinicalNotes { get; set; }
@@ -115,12 +127,19 @@ namespace Application.DTOs
         public int CaseID { get; set; }
         public string CaseNumber { get; set; } = string.Empty;
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string DentistName { get; set; } = string.Empty;
+        public string? DentistNameAr { get; set; }
         public string? PatientName { get; set; }
+        public string? PatientNameAr { get; set; }
         public string? ProductName { get; set; }
+        public string? ProductNameAr { get; set; }
         public string Status { get; set; } = string.Empty;
         public string Priority { get; set; } = string.Empty;
+        public DateTime ReceivedDate { get; set; }
+        public DateTime? TrialDate { get; set; }
         public DateTime DueDate { get; set; }
+        public DateTime? DeliveredDate { get; set; }
         public int ItemCount { get; set; }
         public decimal TotalPrice { get; set; }
     }
@@ -142,10 +161,13 @@ namespace Application.DTOs
         public int? CaseStepID { get; set; }
         public int? CaseItemID { get; set; }
         public string? ProductName { get; set; }
+        public string? ProductNameAr { get; set; }
         public int StageTypeID { get; set; }
         public string StageName { get; set; } = string.Empty;
+        public string? StageNameAr { get; set; }
         public int TechnicianID { get; set; }
         public string TechnicianName { get; set; } = string.Empty;
+        public string? TechnicianNameAr { get; set; }
         public int? CaseTypeID { get; set; }
         public int? PolicyID { get; set; }
         public string WageType { get; set; } = string.Empty;

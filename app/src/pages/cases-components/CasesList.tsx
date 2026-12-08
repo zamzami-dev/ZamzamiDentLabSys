@@ -19,7 +19,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { useAuth } from '@/auth/AuthContext';
 import { hasPermission } from '@/auth/access';
 import { casesService } from '@/api/services';
-import { mapCaseListItem } from '@/api/mappers';
+import { mapCaseListItem, localizedText } from '@/api/mappers';
 import { CASE_STATUS_NUM } from '@/api/mappers';
 
 import type { Case, CaseStatus } from '@/types';
@@ -70,7 +70,7 @@ export function CasesList({
   onStatusChange,
   labId,
 }: CasesListProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { date } = useFormat();
   const { user } = useAuth();
   const canDeleteCases = hasPermission(user, 'cases.delete');
@@ -109,6 +109,7 @@ export function CasesList({
       search === '' ||
       (c.caseNumber?.toLowerCase() || '').includes(searchLower) ||
       (c.patientName?.toLowerCase() || '').includes(searchLower) ||
+      (c.patientNameAr?.toLowerCase() || '').includes(searchLower) ||
       (c.dentistName?.toLowerCase() || '').includes(searchLower)
     );
   });
@@ -203,14 +204,16 @@ export function CasesList({
                       <TableHead className="text-start">{t('cases.product')}</TableHead>
                       <TableHead className="text-start">{t('cases.status')}</TableHead>
                       <TableHead className="text-start">{t('cases.priority')}</TableHead>
+                      <TableHead className="text-start">{t('cases.receivedDate')}</TableHead>
                       <TableHead className="text-start">{t('cases.dueDate')}</TableHead>
+                      <TableHead className="text-start">{t('cases.deliveredDate')}</TableHead>
                       <TableHead className="text-start">{t('cases.actions')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredCases.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                        <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
                           {t('common.noData')}
                         </TableCell>
                       </TableRow>
@@ -220,9 +223,9 @@ export function CasesList({
                         return (
                           <TableRow key={c.id}>
                             <TableCell className="font-medium">{c.caseNumber}</TableCell>
-                            <TableCell>{c.patientName}</TableCell>
-                            <TableCell>{c.dentistName}</TableCell>
-                            <TableCell>{c.product}</TableCell>
+                            <TableCell>{localizedText(i18n.language, c.patientName, c.patientNameAr)}</TableCell>
+                            <TableCell>{localizedText(i18n.language, c.dentistName, c.dentistNameAr)}</TableCell>
+                            <TableCell>{localizedText(i18n.language, c.product, c.productNameAr)}</TableCell>
                             <TableCell>
                               {canChangeStatus && statusOptions.includes(c.status) ? (
                                 <select
@@ -251,7 +254,9 @@ export function CasesList({
                                 {t(`cases.priorities.${c.priority}`)}
                               </Badge>
                             </TableCell>
+                            <TableCell className="tabular-nums">{c.receivedDate ? date(c.receivedDate) : '—'}</TableCell>
                             <TableCell className="tabular-nums">{date(c.dueDate)}</TableCell>
+                            <TableCell className="tabular-nums">{c.deliveredDate ? date(c.deliveredDate) : '—'}</TableCell>
                             <TableCell>
                               <div className="flex items-center gap-1">
                                 <Button variant="ghost" size="icon" onClick={() => onViewCase(c)}>

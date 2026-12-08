@@ -39,6 +39,7 @@ namespace Application.Features.Products.Commands
             {
                 LabID = labId,
                 CategoryName = name,
+                CategoryNameAr = request.Data.CategoryNameAr,
                 Description = request.Data.Description
             };
 
@@ -81,6 +82,7 @@ namespace Application.Features.Products.Commands
                 });
 
             category.CategoryName = name;
+            category.CategoryNameAr = data.CategoryNameAr;
             category.Description = data.Description;
 
             await _unitOfWork.SaveChangesAsync();

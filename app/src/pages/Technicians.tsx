@@ -27,7 +27,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useFormat } from '@/hooks/useFormat';
 import { techniciansService } from '@/api/services';
-import { mapTechnician } from '@/api/mappers';
+import { mapTechnician, localizedText } from '@/api/mappers';
 import type { Technician } from '@/types';
 import type { TechnicianBalanceDto, TechnicianStatementDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
@@ -86,6 +86,7 @@ export default function Technicians() {
     (tech) =>
       search === '' ||
       tech.name.toLowerCase().includes(search.toLowerCase()) ||
+      (tech.nameAr ?? '').toLowerCase().includes(search.toLowerCase()) ||
       tech.specialty.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -104,6 +105,8 @@ export default function Technicians() {
   const fields: FieldDef[] = [
     { name: 'firstName', label: t('common.firstName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
     { name: 'lastName', label: t('common.lastName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'firstNameAr', label: t('common.firstNameAr'), type: 'text', maxLength: 100 },
+    { name: 'lastNameAr', label: t('common.lastNameAr'), type: 'text', maxLength: 100 },
     { name: 'specialization', label: t('technicians.specialty'), type: 'text', maxLength: 100 },
     { name: 'hourlyRate', label: t('common.hourlyRate'), type: 'number', min: 0 },
     { name: 'monthlySalary', label: t('common.monthlySalary'), type: 'number', min: 0, step: '0.01' },
@@ -120,6 +123,8 @@ export default function Technicians() {
     ? {
         firstName: editing.name.split(' ')[0] ?? '',
         lastName: editing.name.split(' ').slice(1).join(' '),
+        firstNameAr: (editing.nameAr ?? '').split(' ')[0] ?? '',
+        lastNameAr: (editing.nameAr ?? '').split(' ').slice(1).join(' '),
         specialization: editing.specialty,
         hourlyRate: editing.hourlyRate,
         monthlySalary: editing.monthlySalary,
@@ -131,6 +136,8 @@ export default function Technicians() {
     : {
         firstName: '',
         lastName: '',
+        firstNameAr: '',
+        lastNameAr: '',
         specialization: '',
         hourlyRate: 0,
         monthlySalary: 0,
@@ -151,6 +158,8 @@ export default function Technicians() {
       const payload = {
         firstName: String(values.firstName ?? ''),
         lastName: String(values.lastName ?? ''),
+        firstNameAr: values.firstNameAr ? String(values.firstNameAr) : null,
+        lastNameAr: values.lastNameAr ? String(values.lastNameAr) : null,
         specialization: values.specialization ? String(values.specialization) : null,
         hourlyRate: Number(values.hourlyRate ?? 0),
         monthlySalary: Number(values.monthlySalary ?? 0),
@@ -269,7 +278,7 @@ export default function Technicians() {
                           <Wrench className="w-6 h-6 text-primary" />
                         </div>
                         <div className="text-start">
-                          <h3 className="font-semibold">{tech.name}</h3>
+                          <h3 className="font-semibold">{localizedText(i18n.language, tech.name, tech.nameAr)}</h3>
                           <Badge variant="outline" className="text-xs">{tech.specialty}</Badge>
                         </div>
                       </div>

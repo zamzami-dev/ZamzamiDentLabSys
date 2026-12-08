@@ -11,7 +11,7 @@ import { Plus, Search, User } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { patientsService, clinicsService } from '@/api/services';
-import { mapPatient, mapClinic, GENDER_NUM } from '@/api/mappers';
+import { mapPatient, mapClinic, GENDER_NUM, localizedText } from '@/api/mappers';
 import type { Patient, Clinic } from '@/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -19,7 +19,7 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { getErrorMessage } from '@/api/client';
 
 export default function Patients() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -34,7 +34,7 @@ export default function Patients() {
 
   const patients = data ?? [];
   const clinics = clinicsData ?? [];
-  const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: c.name }));
+  const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: localizedText(i18n.language, c.name, c.nameAr) }));
 
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -45,12 +45,15 @@ export default function Patients() {
   const [deleting, setDeleting] = useState(false);
 
   const filtered = patients.filter(
-    (p) => search === '' || p.name.toLowerCase().includes(search.toLowerCase()) || p.phone.includes(search),
+    (p) => search === '' || p.name.toLowerCase().includes(search.toLowerCase()) ||
+      (p.nameAr ?? '').toLowerCase().includes(search.toLowerCase()) || p.phone.includes(search),
   );
 
   const fields: FieldDef[] = [
     { name: 'firstName', label: t('patients.name').replace(' Name', '') || 'First Name', type: 'text', required: true, minLength: 2, maxLength: 100 },
     { name: 'lastName', label: t('common.lastName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'firstNameAr', label: t('common.firstNameAr'), type: 'text', maxLength: 100 },
+    { name: 'lastNameAr', label: t('common.lastNameAr'), type: 'text', maxLength: 100 },
     { name: 'clinicId', label: t('clinics.title'), type: 'select', options: clinicOptions },
     { name: 'gender', label: t('patients.gender'), type: 'select', options: [
       { value: 'male', label: t('patients.male') },
@@ -69,6 +72,8 @@ export default function Patients() {
     ? {
         firstName: editing.name.split(' ')[0] ?? '',
         lastName: editing.name.split(' ').slice(1).join(' '),
+        firstNameAr: (editing.nameAr ?? '').split(' ')[0] ?? '',
+        lastNameAr: (editing.nameAr ?? '').split(' ').slice(1).join(' '),
         clinicId: String(editing.clinicId || ''),
         gender: editing.gender,
         dateOfBirth: editing.dateOfBirth,
@@ -78,6 +83,8 @@ export default function Patients() {
     : {
         firstName: '',
         lastName: '',
+        firstNameAr: '',
+        lastNameAr: '',
         clinicId: '',
         gender: 'male',
         dateOfBirth: '',
@@ -94,6 +101,8 @@ export default function Patients() {
         clinicID: values.clinicId ? Number(values.clinicId) : null,
         firstName: String(values.firstName ?? ''),
         lastName: String(values.lastName ?? ''),
+        firstNameAr: values.firstNameAr ? String(values.firstNameAr) : null,
+        lastNameAr: values.lastNameAr ? String(values.lastNameAr) : null,
         dateOfBirth: values.dateOfBirth ? String(values.dateOfBirth) : null,
         gender: GENDER_NUM[gender],
         phone: values.phone ? String(values.phone) : null,
@@ -180,7 +189,7 @@ export default function Patients() {
                         <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                           <User className="w-4 h-4 text-primary" />
                         </div>
-                        <span className="font-medium">{p.name}</span>
+                        <span className="font-medium">{localizedText(i18n.language, p.name, p.nameAr)}</span>
                       </div>
                     </TableCell>
                     <TableCell>

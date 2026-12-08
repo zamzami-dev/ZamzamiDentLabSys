@@ -7,6 +7,7 @@ namespace Application.DTOs
         public int ProductID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
+        public string? ProductNameAr { get; set; }
         public int? CategoryID { get; set; }
         public string? CategoryName { get; set; }
         public int? UnitID { get; set; }
@@ -25,6 +26,7 @@ namespace Application.DTOs
         public int? UnitID { get; set; }
         public string ProductCode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
+        public string? ProductNameAr { get; set; }
         public string? Material { get; set; }
         public decimal BasePrice { get; set; } = 0;
         public byte TurnaroundDays { get; set; } = 3;
@@ -35,6 +37,7 @@ namespace Application.DTOs
     {
         public int CategoryID { get; set; }
         public string CategoryName { get; set; } = string.Empty;
+        public string? CategoryNameAr { get; set; }
         public string? Description { get; set; }
         public int ProductCount { get; set; }
     }
@@ -42,6 +45,7 @@ namespace Application.DTOs
     public class CreateProductCategoryCommandData
     {
         public string CategoryName { get; set; } = string.Empty;
+        public string? CategoryNameAr { get; set; }
         public string? Description { get; set; }
     }
 

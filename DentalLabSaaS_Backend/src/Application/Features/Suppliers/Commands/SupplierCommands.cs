@@ -40,6 +40,7 @@ namespace Application.Features.Suppliers.Commands
             {
                 LabID = labId,
                 SupplierName = name,
+                SupplierNameAr = request.Data.SupplierNameAr,
                 ContactPerson = request.Data.ContactPerson,
                 Phone = request.Data.Phone,
                 Email = request.Data.Email,
@@ -86,6 +87,7 @@ namespace Application.Features.Suppliers.Commands
                 });
 
             supplier.SupplierName = name;
+            supplier.SupplierNameAr = data.SupplierNameAr;
             supplier.ContactPerson = data.ContactPerson;
             supplier.Phone = data.Phone;
             supplier.Email = data.Email;

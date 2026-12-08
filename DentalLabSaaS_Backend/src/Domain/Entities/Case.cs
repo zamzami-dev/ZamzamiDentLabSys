@@ -21,6 +21,7 @@ namespace Domain.Entities
         public int? PatientID { get; set; }
         public string? PatientNameFree { get; set; }
         public DateTime ReceivedDate { get; set; } = DateTime.Now;
+        public DateTime? TrialDate { get; set; }
         public DateTime DueDate { get; set; }
         public DateTime? DeliveredDate { get; set; }
         public Priority Priority { get; set; } = Priority.Normal;

@@ -34,6 +34,7 @@ namespace Application.Features.Technicians
                 var term = request.SearchTerm.Trim().ToLowerInvariant();
                 technicians = technicians.Where(t =>
                     $"{t.FirstName} {t.LastName}".ToLowerInvariant().Contains(term) ||
+                    $"{t.FirstNameAr} {t.LastNameAr}".ToLowerInvariant().Contains(term) ||
                     (t.Specialization?.ToLowerInvariant().Contains(term) ?? false)).ToList();
             }
 
@@ -62,6 +63,8 @@ namespace Application.Features.Technicians
                         TechnicianID = t.TechnicianID,
                         FirstName = t.FirstName,
                         LastName = t.LastName,
+                        FirstNameAr = t.FirstNameAr,
+                        LastNameAr = t.LastNameAr,
                         Specialization = t.Specialization,
                         HourlyRate = t.HourlyRate,
                         MonthlySalary = t.MonthlySalary,
@@ -82,6 +85,8 @@ namespace Application.Features.Technicians
     {
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string? FirstNameAr { get; set; }
+        public string? LastNameAr { get; set; }
         public string? Specialization { get; set; }
         public decimal HourlyRate { get; set; }
         public decimal MonthlySalary { get; set; }
@@ -114,6 +119,8 @@ namespace Application.Features.Technicians
                 LabID = labId,
                 FirstName = data.FirstName.Trim(),
                 LastName = data.LastName.Trim(),
+                FirstNameAr = data.FirstNameAr,
+                LastNameAr = data.LastNameAr,
                 Specialization = data.Specialization,
                 HourlyRate = data.HourlyRate,
                 MonthlySalary = data.MonthlySalary,
@@ -160,6 +167,8 @@ namespace Application.Features.Technicians
 
             technician.FirstName = data.FirstName.Trim();
             technician.LastName = data.LastName.Trim();
+            technician.FirstNameAr = data.FirstNameAr;
+            technician.LastNameAr = data.LastNameAr;
             technician.Specialization = data.Specialization;
             technician.HourlyRate = data.HourlyRate;
             technician.MonthlySalary = data.MonthlySalary;

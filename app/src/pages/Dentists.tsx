@@ -8,7 +8,7 @@ import { Plus, Search, Stethoscope, Phone, Mail, Building2 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { dentistsService, clinicsService } from '@/api/services';
-import { mapDentist, mapClinic } from '@/api/mappers';
+import { mapDentist, mapClinic, localizedText } from '@/api/mappers';
 import type { Dentist, Clinic } from '@/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -16,7 +16,7 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { getErrorMessage } from '@/api/client';
 
 export default function Dentists() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
 
@@ -31,7 +31,7 @@ export default function Dentists() {
 
   const dentists = data ?? [];
   const clinics = clinicsData ?? [];
-  const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: c.name }));
+  const clinicOptions = clinics.map((c) => ({ value: String(c.id), label: localizedText(i18n.language, c.name, c.nameAr) }));
 
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -45,12 +45,15 @@ export default function Dentists() {
     (d) =>
       search === '' ||
       d.name.toLowerCase().includes(search.toLowerCase()) ||
+      (d.nameAr ?? '').toLowerCase().includes(search.toLowerCase()) ||
       d.specialty.toLowerCase().includes(search.toLowerCase()),
   );
 
   const fields: FieldDef[] = [
     { name: 'firstName', label: t('common.firstName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
     { name: 'lastName', label: t('common.lastName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'firstNameAr', label: t('common.firstNameAr'), type: 'text', maxLength: 100 },
+    { name: 'lastNameAr', label: t('common.lastNameAr'), type: 'text', maxLength: 100 },
     { name: 'specialty', label: t('dentists.specialty'), type: 'text', maxLength: 100 },
     { name: 'phone', label: t('dentists.phone'), type: 'text', phone: true },
     { name: 'email', label: t('dentists.email'), type: 'text', email: true },
@@ -74,6 +77,8 @@ export default function Dentists() {
     ? {
         firstName: editing.name.split(' ')[0] ?? '',
         lastName: editing.name.split(' ').slice(1).join(' '),
+        firstNameAr: (editing.nameAr ?? '').split(' ')[0] ?? '',
+        lastNameAr: (editing.nameAr ?? '').split(' ').slice(1).join(' '),
         specialty: editing.specialty,
         phone: editing.phone,
         email: editing.email,
@@ -84,6 +89,8 @@ export default function Dentists() {
     : {
         firstName: '',
         lastName: '',
+        firstNameAr: '',
+        lastNameAr: '',
         specialty: '',
         phone: '',
         email: '',
@@ -100,6 +107,8 @@ export default function Dentists() {
         clinicID: values.clinicId ? Number(values.clinicId) : null,
         firstName: String(values.firstName ?? ''),
         lastName: String(values.lastName ?? ''),
+        firstNameAr: values.firstNameAr ? String(values.firstNameAr) : null,
+        lastNameAr: values.lastNameAr ? String(values.lastNameAr) : null,
         specialty: values.specialty ? String(values.specialty) : null,
         phone: values.phone ? String(values.phone) : null,
         email: values.email ? String(values.email) : null,
@@ -174,7 +183,7 @@ export default function Dentists() {
                     <Stethoscope className="w-6 h-6 text-primary" />
                   </div>
                   <div className="text-start">
-                    <h3 className="font-semibold">{d.name}</h3>
+                    <h3 className="font-semibold">{localizedText(i18n.language, d.name, d.nameAr)}</h3>
                     <Badge variant="outline" className="text-xs">{d.specialty}</Badge>
                   </div>
                 </div>

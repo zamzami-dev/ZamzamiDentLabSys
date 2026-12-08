@@ -15,7 +15,7 @@ import { Plus, Search, Package, Trash2, Pencil, Layers, Workflow } from 'lucide-
 import { useAuth } from '@/auth/AuthContext';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { inventoryService, productsService, unitsService, workStagesService } from '@/api/services';
-import { mapMaterial, mapProduct } from '@/api/mappers';
+import { mapMaterial, mapProduct, localizedText } from '@/api/mappers';
 import type { Material, Product } from '@/types';
 import type { ProductCategoryDto, ProductMaterialDto, SaveProductStageItem, UnitDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
@@ -24,7 +24,7 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { getErrorMessage } from '@/api/client';
 
 export default function Products() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -55,11 +55,11 @@ export default function Products() {
   const workStages = workStageData ?? [];
   const categoryOptions = (categories ?? []).map((c) => ({
     value: String(c.categoryID),
-    label: c.categoryName,
+    label: localizedText(i18n.language, c.categoryName, c.categoryNameAr),
   }));
   const unitOptions = (units ?? []).map((u) => ({
     value: String(u.unitID),
-    label: u.symbol ? `${u.name} (${u.symbol})` : u.name,
+    label: `${localizedText(i18n.language, u.name, u.nameAr)}${u.symbol ? ` (${u.symbol})` : ''}`,
   }));
 
   const [search, setSearch] = useState('');
@@ -110,12 +110,14 @@ export default function Products() {
     (p) =>
       search === '' ||
       p.name.toLowerCase().includes(search.toLowerCase()) ||
+      (p.nameAr ?? '').toLowerCase().includes(search.toLowerCase()) ||
       (p.categoryName ?? '').toLowerCase().includes(search.toLowerCase()),
   );
 
   const fields: FieldDef[] = [
     { name: 'productCode', label: t('common.productCode'), type: 'text', required: true, minLength: 1, maxLength: 50 },
     { name: 'productName', label: t('products.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+    { name: 'productNameAr', label: t('products.nameAr'), type: 'text', maxLength: 150 },
     { name: 'categoryID', label: t('products.category'), type: 'select', options: categoryOptions },
     { name: 'unitID', label: t('products.unit'), type: 'select', options: unitOptions },
     { name: 'material', label: t('common.material'), type: 'text', maxLength: 100 },
@@ -127,11 +129,13 @@ export default function Products() {
 
   const categoryFields: FieldDef[] = [
     { name: 'categoryName', label: t('products.categoryName'), type: 'text', required: true, minLength: 2, maxLength: 100 },
+    { name: 'categoryNameAr', label: t('products.categoryNameAr'), type: 'text', maxLength: 100 },
     { name: 'description', label: t('common.description'), type: 'textarea', maxLength: 300 },
   ];
 
   const unitFields: FieldDef[] = [
     { name: 'name', label: t('units.name'), type: 'text', required: true, maxLength: 100 },
+    { name: 'nameAr', label: t('units.nameAr'), type: 'text', maxLength: 100 },
     { name: 'symbol', label: t('units.symbol'), type: 'text', maxLength: 20 },
     { name: 'isActive', label: t('common.active'), type: 'checkbox' },
   ];
@@ -143,6 +147,7 @@ export default function Products() {
     ? {
         productCode: editing.productCode,
         productName: editing.name,
+        productNameAr: editing.nameAr ?? '',
         categoryID: editing.categoryId ? String(editing.categoryId) : '',
         unitID: editing.unitId ? String(editing.unitId) : '',
         material: editing.description,
@@ -154,6 +159,7 @@ export default function Products() {
     : {
         productCode: '',
         productName: '',
+        productNameAr: '',
         categoryID: '',
         unitID: '',
         material: '',
@@ -172,6 +178,7 @@ export default function Products() {
         unitID: values.unitID ? Number(values.unitID) : null,
         productCode: String(values.productCode ?? ''),
         productName: String(values.productName ?? ''),
+        productNameAr: values.productNameAr ? String(values.productNameAr) : null,
         material: values.material ? String(values.material) : null,
         basePrice: Number(values.basePrice ?? 0),
         turnaroundDays: Number(values.turnaroundDays ?? 3),
@@ -216,6 +223,7 @@ export default function Products() {
     try {
       const payload = {
         categoryName: String(values.categoryName ?? ''),
+        categoryNameAr: values.categoryNameAr ? String(values.categoryNameAr) : null,
         description: values.description ? String(values.description) : null,
       };
       if (editingCategory) {
@@ -256,6 +264,7 @@ export default function Products() {
     try {
       const payload = {
         name: String(values.name ?? ''),
+        nameAr: values.nameAr ? String(values.nameAr) : null,
         symbol: values.symbol ? String(values.symbol) : '',
         isActive: Boolean(values.isActive),
       };
@@ -480,8 +489,8 @@ export default function Products() {
                           <Package className="w-5 h-5 text-primary" />
                         </div>
                         <div>
-                          <h3 className="font-semibold">{p.name}</h3>
-                          <Badge variant="outline" className="text-xs">{p.categoryName || p.category}</Badge>
+                          <h3 className="font-semibold">{localizedText(i18n.language, p.name, p.nameAr)}</h3>
+                          <Badge variant="outline" className="text-xs">{localizedText(i18n.language, p.categoryName || p.category, p.categoryNameAr)}</Badge>
                         </div>
                       </div>
                       <Badge variant={p.status === 'active' ? 'default' : 'secondary'}>{t(`products.${p.status}`)}</Badge>
@@ -547,7 +556,7 @@ export default function Products() {
                   <TableBody>
                     {(categories ?? []).map((c) => (
                       <TableRow key={c.categoryID}>
-                        <TableCell className="font-medium">{c.categoryName}</TableCell>
+                        <TableCell className="font-medium">{localizedText(i18n.language, c.categoryName, c.categoryNameAr)}</TableCell>
                         <TableCell>{c.description ?? '—'}</TableCell>
                         <TableCell>{c.productCount}</TableCell>
                         <TableCell>
@@ -596,7 +605,7 @@ export default function Products() {
                   <TableBody>
                     {(units ?? []).map((u) => (
                       <TableRow key={u.unitID}>
-                        <TableCell className="font-medium">{u.name}</TableCell>
+                        <TableCell className="font-medium">{localizedText(i18n.language, u.name, u.nameAr)}</TableCell>
                         <TableCell>{u.symbol || '—'}</TableCell>
                         <TableCell>{u.usageCount}</TableCell>
                         <TableCell>
@@ -642,6 +651,7 @@ export default function Products() {
         fields={categoryFields}
         initialValues={{
           categoryName: editingCategory?.categoryName ?? '',
+          categoryNameAr: editingCategory?.categoryNameAr ?? '',
           description: editingCategory?.description ?? '',
         }}
         onSubmit={handleCategorySubmit}
@@ -656,6 +666,7 @@ export default function Products() {
         fields={unitFields}
         initialValues={{
           name: editingUnit?.name ?? '',
+          nameAr: editingUnit?.nameAr ?? '',
           symbol: editingUnit?.symbol ?? '',
           isActive: editingUnit?.isActive ?? true,
         }}

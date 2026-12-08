@@ -45,6 +45,7 @@ namespace Application.Features.Units.Queries
                 {
                     UnitID = u.UnitID,
                     Name = u.Name,
+                    NameAr = u.NameAr,
                     Symbol = u.Symbol,
                     IsActive = u.IsActive,
                     UsageCount = (materialCounts.TryGetValue(u.UnitID, out var mc) ? mc : 0)

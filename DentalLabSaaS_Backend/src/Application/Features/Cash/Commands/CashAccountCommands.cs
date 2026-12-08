@@ -43,6 +43,7 @@ namespace Application.Features.Cash.Commands
             {
                 LabID = labId,
                 Name = data.Name.Trim(),
+                NameAr = data.NameAr,
                 Type = data.Type,
                 OpeningBalance = data.OpeningBalance,
                 IsActive = data.IsActive
@@ -115,6 +116,7 @@ namespace Application.Features.Cash.Commands
             }
 
             account.Name = data.Name.Trim();
+            account.NameAr = data.NameAr;
             account.Type = data.Type;
             account.IsActive = data.IsActive;
 

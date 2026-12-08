@@ -11,6 +11,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.ToTable("Units");
             builder.HasKey(e => e.UnitID);
             builder.Property(e => e.Name).HasMaxLength(100).IsRequired();
+            builder.Property(e => e.NameAr).HasMaxLength(100);
             builder.Property(e => e.Symbol).HasMaxLength(20);
             builder.Property(e => e.IsActive).HasDefaultValue(true);
             builder.HasIndex(e => new { e.LabID, e.Name }).IsUnique();

@@ -33,6 +33,7 @@ namespace Application.Features.Expenses.Queries
                 {
                     ExpenseCategoryID = c.ExpenseCategoryID,
                     Name = c.Name,
+                    NameAr = c.NameAr,
                     Type = c.Type.ToString(),
                     DefaultAmount = c.DefaultAmount,
                     IsActive = c.IsActive

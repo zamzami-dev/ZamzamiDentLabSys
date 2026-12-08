@@ -34,16 +34,23 @@ namespace Application.Features.Labs
                 LabID = lab.LabID,
                 LabCode = lab.LabCode,
                 LabName = lab.LabName,
+                LabNameAr = lab.LabNameAr,
                 OwnerName = lab.OwnerName,
+                OwnerNameAr = lab.OwnerNameAr,
                 Phone = lab.Phone,
                 Email = lab.Email,
                 Address = lab.Address,
+                AddressAr = lab.AddressAr,
                 Country = lab.Country,
+                CountryAr = lab.CountryAr,
                 City = lab.City,
+                CityAr = lab.CityAr,
                 Currency = lab.Currency,
                 LogoURL = lab.LogoURL,
                 PrintHeaderText = lab.PrintHeaderText,
+                PrintHeaderTextAr = lab.PrintHeaderTextAr,
                 PrintFooterText = lab.PrintFooterText,
+                PrintFooterTextAr = lab.PrintFooterTextAr,
                 PrintShowLogo = lab.PrintShowLogo,
                 PrintShowLabName = lab.PrintShowLabName,
                 PrintShowAddress = lab.PrintShowAddress,
@@ -90,16 +97,23 @@ namespace Application.Features.Labs
                 throw new ValidationException(new[] { new FluentValidation.Results.ValidationFailure("LabName", "Lab name and owner name are required.") });
 
             lab.LabName = request.Data.LabName.Trim();
+            lab.LabNameAr = string.IsNullOrWhiteSpace(request.Data.LabNameAr) ? null : request.Data.LabNameAr.Trim();
             lab.OwnerName = request.Data.OwnerName.Trim();
+            lab.OwnerNameAr = string.IsNullOrWhiteSpace(request.Data.OwnerNameAr) ? null : request.Data.OwnerNameAr.Trim();
             lab.Phone = request.Data.Phone;
             lab.Email = request.Data.Email;
             lab.Address = request.Data.Address;
+            lab.AddressAr = request.Data.AddressAr;
             lab.Country = request.Data.Country;
+            lab.CountryAr = request.Data.CountryAr;
             lab.City = request.Data.City;
+            lab.CityAr = request.Data.CityAr;
             if (!string.IsNullOrWhiteSpace(request.Data.Currency))
                 lab.Currency = request.Data.Currency.Trim().ToUpperInvariant();
             lab.PrintHeaderText = string.IsNullOrWhiteSpace(request.Data.PrintHeaderText) ? null : request.Data.PrintHeaderText.Trim();
+            lab.PrintHeaderTextAr = string.IsNullOrWhiteSpace(request.Data.PrintHeaderTextAr) ? null : request.Data.PrintHeaderTextAr.Trim();
             lab.PrintFooterText = string.IsNullOrWhiteSpace(request.Data.PrintFooterText) ? null : request.Data.PrintFooterText.Trim();
+            lab.PrintFooterTextAr = string.IsNullOrWhiteSpace(request.Data.PrintFooterTextAr) ? null : request.Data.PrintFooterTextAr.Trim();
             lab.PrintShowLogo = request.Data.PrintShowLogo;
             lab.PrintShowLabName = request.Data.PrintShowLabName;
             lab.PrintShowAddress = request.Data.PrintShowAddress;

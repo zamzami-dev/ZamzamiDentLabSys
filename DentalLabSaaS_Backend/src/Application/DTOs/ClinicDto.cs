@@ -8,6 +8,7 @@ namespace Application.DTOs
     {
         public int ClinicID { get; set; }
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
@@ -25,6 +26,7 @@ namespace Application.DTOs
     public class CreateClinicCommand
     {
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }
@@ -43,6 +45,7 @@ namespace Application.DTOs
 
         public int ClinicID { get; set; }
         public string ClinicName { get; set; } = string.Empty;
+        public string? ClinicNameAr { get; set; }
         public string? ContactPerson { get; set; }
         public string? Phone { get; set; }
         public string? Email { get; set; }

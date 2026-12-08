@@ -8,7 +8,10 @@ namespace Application.DTOs
         public int TechnicianID { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
+        public string? FirstNameAr { get; set; }
+        public string? LastNameAr { get; set; }
         public string FullName => $"{FirstName} {LastName}";
+        public string FullNameAr => $"{FirstNameAr} {LastNameAr}".Trim();
         public string? Specialization { get; set; }
         public decimal HourlyRate { get; set; }
         public decimal MonthlySalary { get; set; }

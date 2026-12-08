@@ -40,6 +40,7 @@ namespace Application.Features.Units.Commands
             {
                 LabID = labId,
                 Name = name,
+                NameAr = request.Data.NameAr,
                 Symbol = request.Data.Symbol?.Trim() ?? string.Empty,
                 IsActive = request.Data.IsActive
             };
@@ -82,6 +83,7 @@ namespace Application.Features.Units.Commands
                 });
 
             unit.Name = name;
+            unit.NameAr = data.NameAr;
             unit.Symbol = data.Symbol?.Trim() ?? string.Empty;
             unit.IsActive = data.IsActive;
 

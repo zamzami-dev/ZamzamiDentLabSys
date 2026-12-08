@@ -56,14 +56,23 @@ namespace Application.Features.Cases.Queries
                     CaseID = c.CaseID,
                     CaseNumber = c.CaseNumber,
                     ClinicName = c.Clinic != null ? c.Clinic.ClinicName : "",
+                    ClinicNameAr = c.Clinic?.ClinicNameAr,
                     DentistName = c.Dentist != null ? $"{c.Dentist.FirstName} {c.Dentist.LastName}".Trim() : "",
+                    DentistNameAr = c.Dentist != null ? $"{c.Dentist.FirstNameAr} {c.Dentist.LastNameAr}".Trim() : null,
                     PatientName = c.Patient != null
                         ? $"{c.Patient.FirstName} {c.Patient.LastName}".Trim()
                         : c.PatientNameFree,
+                    PatientNameAr = c.Patient != null
+                        ? $"{c.Patient.FirstNameAr} {c.Patient.LastNameAr}".Trim()
+                        : null,
                     ProductName = c.CaseItems.Select(i => i.Product.ProductName).FirstOrDefault(),
+                    ProductNameAr = c.CaseItems.Select(i => i.Product.ProductNameAr).FirstOrDefault(),
                     Status = c.Status.ToString(),
                     Priority = c.Priority.ToString(),
+                    ReceivedDate = c.ReceivedDate,
+                    TrialDate = c.TrialDate,
                     DueDate = c.DueDate,
+                    DeliveredDate = c.DeliveredDate,
                     ItemCount = c.CaseItems.Count,
                     TotalPrice = canSeePrices ? c.TotalPrice : 0
                 }).ToList();

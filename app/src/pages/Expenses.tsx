@@ -17,6 +17,7 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
 import { Pagination, usePagination } from '@/components/common/Pagination';
 import { expensesService, cashService, suppliersService } from '@/api/services';
+import { localizedText } from '@/api/mappers';
 import { getErrorMessage } from '@/api/client';
 import { useAuth } from '@/auth/AuthContext';
 import { useFormat } from '@/hooks/useFormat';
@@ -48,7 +49,7 @@ interface ExpenseFilters {
 const EMPTY_FILTERS: ExpenseFilters = { search: '', categoryId: '' };
 
 export default function Expenses() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -117,18 +118,21 @@ export default function Expenses() {
     name ? t(`expenses.categoryTypes.${name}`, { defaultValue: name }) : '—';
 
   const categoryOptions = useMemo(
-    () => categories.filter((c) => c.isActive).map((c) => ({ value: String(c.expenseCategoryID), label: categoryLabel(c.name) })),
+    () => categories.filter((c) => c.isActive).map((c) => ({
+      value: String(c.expenseCategoryID),
+      label: localizedText(i18n.language, categoryLabel(c.name), c.nameAr),
+    })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [categories, t],
+    [categories, t, i18n.language],
   );
 
   const accountLabel = (account: CashAccountDto) =>
-    `${account.name} (${t(`cash.accountTypes.${account.type.toLowerCase()}`, account.type)})`;
+    `${localizedText(i18n.language, account.name, account.nameAr)} (${t(`cash.accountTypes.${account.type.toLowerCase()}`, account.type)})`;
 
   const accountOptions = useMemo(
     () => accounts.map((a) => ({ value: String(a.cashAccountID), label: accountLabel(a) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [accounts, t],
+    [accounts, t, i18n.language],
   );
 
   const supplierOptions = useMemo(
@@ -161,6 +165,7 @@ export default function Expenses() {
 
   const categoryFields: FieldDef[] = [
     { name: 'name', label: t('expenses.categoryName'), required: true, minLength: 2, maxLength: 100 },
+    { name: 'nameAr', label: t('expenses.categoryNameAr'), maxLength: 100 },
     { name: 'type', label: t('common.type'), type: 'select', required: true, options: categoryTypeOptions },
     { name: 'defaultAmount', label: t('expenses.defaultAmount'), type: 'number', min: 0, step: '0.01' },
     { name: 'isActive', label: t('common.active'), type: 'checkbox' },
@@ -248,6 +253,7 @@ export default function Expenses() {
     try {
       const payload = {
         name: String(values.name ?? ''),
+        nameAr: values.nameAr ? String(values.nameAr) : null,
         type: Number(values.type ?? 6),
         defaultAmount: Number(values.defaultAmount ?? 0),
         isActive: Boolean(values.isActive),
@@ -416,7 +422,7 @@ export default function Expenses() {
                     <TableRow><TableCell colSpan={5} className="p-4 text-muted-foreground">{t('common.noData')}</TableCell></TableRow>
                   ) : categories.map((c) => (
                     <TableRow key={c.expenseCategoryID}>
-                      <TableCell>{categoryLabel(c.name)}</TableCell>
+                      <TableCell>{localizedText(i18n.language, categoryLabel(c.name), c.nameAr)}</TableCell>
                       <TableCell>{t(`expenses.categoryTypes.${c.type}`, c.type)}</TableCell>
                       <TableCell className="text-end tabular-nums">{money(c.defaultAmount)}</TableCell>
                       <TableCell>
@@ -469,11 +475,12 @@ export default function Expenses() {
           editingCategory
             ? {
                 name: editingCategory.name,
+                nameAr: editingCategory.nameAr ?? '',
                 type: String(CATEGORY_TYPES.find((x) => x.key === editingCategory.type)?.value ?? 6),
                 defaultAmount: editingCategory.defaultAmount,
                 isActive: editingCategory.isActive,
               }
-            : { name: '', type: '6', defaultAmount: 0, isActive: true }
+            : { name: '', nameAr: '', type: '6', defaultAmount: 0, isActive: true }
         }
         onSubmit={submitCategory}
         submitting={categorySubmitting}

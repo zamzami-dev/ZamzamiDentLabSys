@@ -14,6 +14,7 @@ import { useFormat } from '@/hooks/useFormat';
 import { suppliersService } from '@/api/services';
 import type { SupplierDto, SupplierStatementDto } from '@/api/types';
 import { EntityFormDialog, type FieldDef } from '@/components/common/EntityFormDialog';
+import { localizedText } from '@/api/mappers';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { FilterBar, FilterField, filterControlClass } from '@/components/common/FilterBar';
 import { Pagination, usePagination } from '@/components/common/Pagination';
@@ -22,7 +23,7 @@ import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncS
 import { getErrorMessage } from '@/api/client';
 
 export default function Suppliers() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { money, number, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
@@ -52,6 +53,7 @@ export default function Suppliers() {
     (s) =>
       term === '' ||
       s.supplierName.toLowerCase().includes(term) ||
+      (s.supplierNameAr ?? '').toLowerCase().includes(term) ||
       (s.contactPerson ?? '').toLowerCase().includes(term) ||
       (s.phone ?? '').toLowerCase().includes(term) ||
       (s.email ?? '').toLowerCase().includes(term),
@@ -61,6 +63,7 @@ export default function Suppliers() {
 
   const fields: FieldDef[] = [
     { name: 'supplierName', label: t('suppliers.name'), type: 'text', required: true, minLength: 2, maxLength: 150 },
+    { name: 'supplierNameAr', label: t('suppliers.nameAr'), type: 'text', maxLength: 150 },
     { name: 'contactPerson', label: t('suppliers.contactPerson'), type: 'text', maxLength: 150 },
     { name: 'phone', label: t('suppliers.phone'), type: 'text', phone: true },
     { name: 'email', label: t('suppliers.email'), type: 'text', email: true },
@@ -74,6 +77,7 @@ export default function Suppliers() {
   const initialValues = editing
     ? {
         supplierName: editing.supplierName,
+        supplierNameAr: editing.supplierNameAr ?? '',
         contactPerson: editing.contactPerson ?? '',
         phone: editing.phone ?? '',
         email: editing.email ?? '',
@@ -82,6 +86,7 @@ export default function Suppliers() {
       }
     : {
         supplierName: '',
+        supplierNameAr: '',
         contactPerson: '',
         phone: '',
         email: '',
@@ -95,6 +100,7 @@ export default function Suppliers() {
     try {
       const payload = {
         supplierName: String(values.supplierName ?? ''),
+        supplierNameAr: values.supplierNameAr ? String(values.supplierNameAr) : null,
         contactPerson: values.contactPerson ? String(values.contactPerson) : null,
         phone: values.phone ? String(values.phone) : null,
         email: values.email ? String(values.email) : null,
@@ -205,7 +211,7 @@ export default function Suppliers() {
                             <Truck className="h-4 w-4 text-primary" />
                           </div>
                           <div>
-                            <p className="font-medium">{s.supplierName}</p>
+                            <p className="font-medium">{localizedText(i18n.language, s.supplierName, s.supplierNameAr)}</p>
                             {s.address && <p className="text-xs text-muted-foreground">{s.address}</p>}
                           </div>
                         </div>

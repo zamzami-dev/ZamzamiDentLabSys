@@ -2,14 +2,20 @@ export interface Case {
   id: number;
   caseNumber: string;
   patientName: string;
+  patientNameAr?: string;
   dentistName: string;
+  dentistNameAr?: string;
   clinicName: string;
+  clinicNameAr?: string;
   product: string;
+  productNameAr?: string;
   material: string;
   status: CaseStatus;
   priority: Priority;
   dueDate: string;
   receivedDate: string;
+  trialDate?: string;
+  deliveredDate?: string;
   teeth: string;
   shade: string;
   notes: string;
@@ -50,6 +56,7 @@ export type PartyType = 'Clinic' | 'Supplier' | 'Employee' | 'Other';
 export interface Clinic {
   id: number;
   name: string;
+  nameAr?: string;
   contactPerson: string;
   phone: string;
   email: string;
@@ -65,6 +72,7 @@ export interface Clinic {
 export interface Dentist {
   id: number;
   name: string;
+  nameAr?: string;
   specialty: string;
   phone: string;
   email: string;
@@ -78,6 +86,7 @@ export interface Dentist {
 export interface Patient {
   id: number;
   name: string;
+  nameAr?: string;
   phone: string;
   email: string;
   gender: 'male' | 'female' | 'other';
@@ -95,9 +104,11 @@ export interface Product {
   id: number;
   productCode: string;
   name: string;
+  nameAr?: string;
   category: string;
   categoryId: number | null;
   categoryName?: string;
+  categoryNameAr?: string;
   unitId: number | null;
   unitName?: string;
   description: string;
@@ -111,6 +122,7 @@ export interface Product {
 export interface Material {
   id: number;
   name: string;
+  nameAr?: string;
   type: string;
   supplier: string;
   supplierId: number | null;
@@ -165,6 +177,7 @@ export interface Payment {
 export interface Technician {
   id: number;
   name: string;
+  nameAr?: string;
   specialty: string;
   phone: string;
   email: string;
@@ -178,6 +191,7 @@ export interface Technician {
 export interface WorkStage {
   id: number;
   name: string;
+  nameAr?: string;
   description: string;
   order: number;
   color: string;

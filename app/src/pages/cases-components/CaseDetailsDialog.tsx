@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { casesService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
+import { localizedText } from '@/api/mappers';
 import { CheckCircle, Save } from 'lucide-react';
 import { ToothStatusChart } from '@/components/common/ToothPicker';
 import { parseTeeth, type ToothState } from '@/lib/teeth';
@@ -85,7 +86,7 @@ function StepRow({
   canApproveQc: boolean;
   onUpdated: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { date } = useFormat();
   const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed' | 'skipped'>(
     step.status === 'completed' ? 'completed' : step.status
@@ -179,7 +180,7 @@ function StepRow({
               <option value="">{t('cases.technician')}</option>
               {technicians.map((technician) => (
                 <option key={technician.id} value={technician.id}>
-                  {technician.name}
+                  {localizedText(i18n.language, technician.name, technician.nameAr)}
                 </option>
               ))}
             </select>
@@ -260,7 +261,7 @@ function StepRow({
 }
 
 export function CaseDetailsDialog({ caseData, technicians, canUpdate, onUpdated }: CaseDetailsDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { date } = useFormat();
   const { user } = useAuth();
   const canApproveQc = hasPermission(user, 'qc.approve');
@@ -291,19 +292,19 @@ export function CaseDetailsDialog({ caseData, technicians, canUpdate, onUpdated 
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.patient')}</label>
-          <p className="font-medium">{caseData.patientName}</p>
+          <p className="font-medium">{localizedText(i18n.language, caseData.patientName, caseData.patientNameAr)}</p>
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.dentist')}</label>
-          <p className="font-medium">{caseData.dentistName}</p>
+          <p className="font-medium">{localizedText(i18n.language, caseData.dentistName, caseData.dentistNameAr)}</p>
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.clinic')}</label>
-          <p className="font-medium">{caseData.clinicName}</p>
+          <p className="font-medium">{localizedText(i18n.language, caseData.clinicName, caseData.clinicNameAr)}</p>
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.product')}</label>
-          <p className="font-medium">{caseData.product}</p>
+          <p className="font-medium">{localizedText(i18n.language, caseData.product, caseData.productNameAr)}</p>
         </div>
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.material')}</label>
@@ -316,6 +317,18 @@ export function CaseDetailsDialog({ caseData, technicians, canUpdate, onUpdated 
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.receivedDate')}</label>
           <p className="font-medium tabular-nums">{date(caseData.receivedDate)}</p>
+        </div>
+        <div>
+          <label className="text-sm text-muted-foreground">{t('cases.trialDate')}</label>
+          <p className="font-medium tabular-nums">{caseData.trialDate ? date(caseData.trialDate) : '—'}</p>
+        </div>
+        <div>
+          <label className="text-sm text-muted-foreground">{t('cases.dueDate')}</label>
+          <p className="font-medium tabular-nums">{date(caseData.dueDate)}</p>
+        </div>
+        <div>
+          <label className="text-sm text-muted-foreground">{t('cases.deliveredDate')}</label>
+          <p className="font-medium tabular-nums">{caseData.deliveredDate ? date(caseData.deliveredDate) : '—'}</p>
         </div>
       </div>
 

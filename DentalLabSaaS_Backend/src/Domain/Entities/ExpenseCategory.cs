@@ -13,6 +13,7 @@ namespace Domain.Entities
         public int ExpenseCategoryID { get; set; }
         public int LabID { get; set; }
         public string Name { get; set; } = string.Empty;
+        public string? NameAr { get; set; }
         public ExpenseCategoryType Type { get; set; } = ExpenseCategoryType.Other;
         public decimal DefaultAmount { get; set; }
         public bool IsActive { get; set; } = true;

@@ -46,15 +46,22 @@ export default function Settings() {
 
   const [labForm, setLabForm] = useState({
     labName: '',
+    labNameAr: '',
     ownerName: '',
+    ownerNameAr: '',
     phone: '',
     email: '',
     address: '',
+    addressAr: '',
     country: '',
+    countryAr: '',
     city: '',
+    cityAr: '',
     currency: DEFAULT_CURRENCY,
     printHeaderText: '',
+    printHeaderTextAr: '',
     printFooterText: '',
+    printFooterTextAr: '',
     printShowLogo: true,
     printShowLabName: true,
     printShowAddress: true,
@@ -80,12 +87,17 @@ export default function Settings() {
 
   const labFields: FieldDef[] = [
     { name: 'labName', label: t('settings.labName'), required: true, minLength: 2, maxLength: 150 },
+    { name: 'labNameAr', label: t('settings.labNameAr'), maxLength: 150 },
     { name: 'ownerName', label: t('settings.ownerName'), required: true, minLength: 2, maxLength: 150 },
+    { name: 'ownerNameAr', label: t('settings.ownerNameAr'), maxLength: 150 },
     { name: 'phone', label: t('settings.phone'), phone: true },
     { name: 'email', label: t('settings.email'), email: true },
     { name: 'address', label: t('settings.address'), maxLength: 250 },
+    { name: 'addressAr', label: t('settings.addressAr'), maxLength: 250 },
     { name: 'city', label: t('settings.city'), maxLength: 100 },
+    { name: 'cityAr', label: t('settings.cityAr'), maxLength: 100 },
     { name: 'country', label: t('settings.country'), maxLength: 100 },
+    { name: 'countryAr', label: t('settings.countryAr'), maxLength: 100 },
   ];
 
   const labValue = (name: string) => labForm[name as keyof typeof labForm];
@@ -94,15 +106,22 @@ export default function Settings() {
     if (lab) {
       setLabForm({
         labName: lab.labName ?? '',
+        labNameAr: lab.labNameAr ?? '',
         ownerName: lab.ownerName ?? '',
+        ownerNameAr: lab.ownerNameAr ?? '',
         phone: lab.phone ?? '',
         email: lab.email ?? '',
         address: lab.address ?? '',
+        addressAr: lab.addressAr ?? '',
         country: lab.country ?? '',
+        countryAr: lab.countryAr ?? '',
         city: lab.city ?? '',
+        cityAr: lab.cityAr ?? '',
         currency: lab.currency || DEFAULT_CURRENCY,
         printHeaderText: lab.printHeaderText ?? '',
+        printHeaderTextAr: lab.printHeaderTextAr ?? '',
         printFooterText: lab.printFooterText ?? '',
+        printFooterTextAr: lab.printFooterTextAr ?? '',
         printShowLogo: lab.printShowLogo ?? true,
         printShowLabName: lab.printShowLabName ?? true,
         printShowAddress: lab.printShowAddress ?? true,
@@ -243,15 +262,22 @@ export default function Settings() {
   const previewSettings: PrintSettings = useMemo(
     () => ({
       labName: labForm.labName,
+      labNameAr: labForm.labNameAr,
       ownerName: labForm.ownerName,
+      ownerNameAr: labForm.ownerNameAr,
       logoURL: lab?.logoURL ?? null,
       address: labForm.address,
+      addressAr: labForm.addressAr,
       city: labForm.city,
+      cityAr: labForm.cityAr,
       country: labForm.country,
+      countryAr: labForm.countryAr,
       phone: labForm.phone,
       email: labForm.email,
       printHeaderText: labForm.printHeaderText,
+      printHeaderTextAr: labForm.printHeaderTextAr,
       printFooterText: labForm.printFooterText,
+      printFooterTextAr: labForm.printFooterTextAr,
       printShowLogo: labForm.printShowLogo,
       printShowLabName: labForm.printShowLabName,
       printShowAddress: labForm.printShowAddress,
@@ -386,6 +412,20 @@ export default function Settings() {
                   )}
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="lab-labNameAr">{t('settings.labNameAr')}</Label>
+                  <Input
+                    id="lab-labNameAr"
+                    dir="rtl"
+                    value={labForm.labNameAr}
+                    onChange={(e) => setLabForm({ ...labForm, labNameAr: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.labNameAr)}
+                    aria-describedby={labFieldErrors.labNameAr ? 'lab-labNameAr-error' : undefined}
+                  />
+                  {labFieldErrors.labNameAr && (
+                    <p id="lab-labNameAr-error" className="text-xs text-destructive">{labFieldErrors.labNameAr}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="lab-ownerName">{t('settings.ownerName')}</Label>
                   <Input
                     id="lab-ownerName"
@@ -396,6 +436,20 @@ export default function Settings() {
                   />
                   {labFieldErrors.ownerName && (
                     <p id="lab-ownerName-error" className="text-xs text-destructive">{labFieldErrors.ownerName}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lab-ownerNameAr">{t('settings.ownerNameAr')}</Label>
+                  <Input
+                    id="lab-ownerNameAr"
+                    dir="rtl"
+                    value={labForm.ownerNameAr}
+                    onChange={(e) => setLabForm({ ...labForm, ownerNameAr: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.ownerNameAr)}
+                    aria-describedby={labFieldErrors.ownerNameAr ? 'lab-ownerNameAr-error' : undefined}
+                  />
+                  {labFieldErrors.ownerNameAr && (
+                    <p id="lab-ownerNameAr-error" className="text-xs text-destructive">{labFieldErrors.ownerNameAr}</p>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -438,6 +492,20 @@ export default function Settings() {
                   )}
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="lab-addressAr">{t('settings.addressAr')}</Label>
+                  <Input
+                    id="lab-addressAr"
+                    dir="rtl"
+                    value={labForm.addressAr}
+                    onChange={(e) => setLabForm({ ...labForm, addressAr: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.addressAr)}
+                    aria-describedby={labFieldErrors.addressAr ? 'lab-addressAr-error' : undefined}
+                  />
+                  {labFieldErrors.addressAr && (
+                    <p id="lab-addressAr-error" className="text-xs text-destructive">{labFieldErrors.addressAr}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="lab-city">{t('settings.city')}</Label>
                   <Input
                     id="lab-city"
@@ -451,6 +519,20 @@ export default function Settings() {
                   )}
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="lab-cityAr">{t('settings.cityAr')}</Label>
+                  <Input
+                    id="lab-cityAr"
+                    dir="rtl"
+                    value={labForm.cityAr}
+                    onChange={(e) => setLabForm({ ...labForm, cityAr: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.cityAr)}
+                    aria-describedby={labFieldErrors.cityAr ? 'lab-cityAr-error' : undefined}
+                  />
+                  {labFieldErrors.cityAr && (
+                    <p id="lab-cityAr-error" className="text-xs text-destructive">{labFieldErrors.cityAr}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="lab-country">{t('settings.country')}</Label>
                   <Input
                     id="lab-country"
@@ -461,6 +543,20 @@ export default function Settings() {
                   />
                   {labFieldErrors.country && (
                     <p id="lab-country-error" className="text-xs text-destructive">{labFieldErrors.country}</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lab-countryAr">{t('settings.countryAr')}</Label>
+                  <Input
+                    id="lab-countryAr"
+                    dir="rtl"
+                    value={labForm.countryAr}
+                    onChange={(e) => setLabForm({ ...labForm, countryAr: e.target.value })}
+                    aria-invalid={Boolean(labFieldErrors.countryAr)}
+                    aria-describedby={labFieldErrors.countryAr ? 'lab-countryAr-error' : undefined}
+                  />
+                  {labFieldErrors.countryAr && (
+                    <p id="lab-countryAr-error" className="text-xs text-destructive">{labFieldErrors.countryAr}</p>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -569,12 +665,32 @@ export default function Settings() {
                     />
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="print-header-text-ar">{t('settings.print.headerTextAr')}</Label>
+                    <Input
+                      id="print-header-text-ar"
+                      dir="rtl"
+                      maxLength={500}
+                      value={labForm.printHeaderTextAr}
+                      onChange={(e) => setLabForm({ ...labForm, printHeaderTextAr: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
                     <Label htmlFor="print-footer-text">{t('settings.print.footerText')}</Label>
                     <Input
                       id="print-footer-text"
                       maxLength={500}
                       value={labForm.printFooterText}
                       onChange={(e) => setLabForm({ ...labForm, printFooterText: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="print-footer-text-ar">{t('settings.print.footerTextAr')}</Label>
+                    <Input
+                      id="print-footer-text-ar"
+                      dir="rtl"
+                      maxLength={500}
+                      value={labForm.printFooterTextAr}
+                      onChange={(e) => setLabForm({ ...labForm, printFooterTextAr: e.target.value })}
                     />
                   </div>
                 </div>

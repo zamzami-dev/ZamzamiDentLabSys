@@ -11,6 +11,7 @@ namespace Infrastructure.Persistence.Configurations
             builder.ToTable("CashAccounts");
             builder.HasKey(e => e.CashAccountID);
             builder.Property(e => e.Name).HasMaxLength(100).IsRequired();
+            builder.Property(e => e.NameAr).HasMaxLength(100);
             builder.Property(e => e.Type).HasMaxLength(20).HasConversion<string>();
             builder.Property(e => e.OpeningBalance).HasPrecision(18, 2).HasDefaultValue(0);
             builder.Property(e => e.IsActive).HasDefaultValue(true);
