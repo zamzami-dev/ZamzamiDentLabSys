@@ -49,6 +49,10 @@ namespace Application.Features.Cases.Queries
             {
                 CaseID = caseEntity.CaseID,
                 CaseNumber = caseEntity.CaseNumber,
+                ClinicID = caseEntity.ClinicID,
+                DentistID = caseEntity.DentistID,
+                PatientID = caseEntity.PatientID,
+                PatientNameFree = caseEntity.PatientNameFree,
                 ClinicName = caseEntity.Clinic?.ClinicName ?? "",
                 ClinicNameAr = caseEntity.Clinic?.ClinicNameAr,
                 DentistName = $"{caseEntity.Dentist?.FirstName} {caseEntity.Dentist?.LastName}".Trim(),
@@ -66,6 +70,8 @@ namespace Application.Features.Cases.Queries
                 Priority = caseEntity.Priority.ToString(),
                 Status = caseEntity.Status.ToString(),
                 ClinicalNotes = caseEntity.ClinicalNotes,
+                SpecialInstructions = caseEntity.SpecialInstructions,
+                ImpressionType = caseEntity.ImpressionType,
                 TotalPrice = canSeePrices ? caseEntity.TotalPrice : 0,
                 TotalCost = canSeePrices ? caseEntity.TotalCost : 0,
                 ProfitMargin = canSeePrices ? caseEntity.ProfitMargin : 0,
@@ -95,10 +101,13 @@ namespace Application.Features.Cases.Queries
                     CategoryName = i.Product?.Category?.CategoryName,
                     CategoryNameAr = i.Product?.Category?.CategoryNameAr,
                     ToothNumbers = i.ToothNumbers,
+                    ShadeID = i.ShadeID,
                     ShadeCode = i.Shade?.ShadeCode ?? i.ShadeNote,
+                    ShadeNote = i.ShadeNote,
                     Quantity = i.Quantity,
                     UnitPrice = canSeePrices ? i.UnitPrice : 0,
-                    LineTotal = canSeePrices ? i.LineTotal : 0
+                    LineTotal = canSeePrices ? i.LineTotal : 0,
+                    Notes = i.Notes
                 }).ToList(),
                 Steps = caseEntity.CaseSteps.Select(s => new CaseStepDto
                 {
@@ -108,6 +117,7 @@ namespace Application.Features.Cases.Queries
                     ProductNameAr = s.CaseItem?.Product?.ProductNameAr,
                     StageName = s.StageType?.StageName ?? "",
                     StageNameAr = s.StageType?.StageNameAr,
+                    TechnicianID = s.TechnicianID,
                     TechnicianName = s.Technician != null ? $"{s.Technician.FirstName} {s.Technician.LastName}" : null,
                     TechnicianNameAr = s.Technician != null ? $"{s.Technician.FirstNameAr} {s.Technician.LastNameAr}".Trim() : null,
                     Status = s.Status.ToString(),

@@ -66,6 +66,16 @@ namespace API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = result }, result);
         }
 
+        [HttpPut("{id}")]
+        [Permission("cases.update")]
+        [ProducesResponseType(typeof(bool), 200)]
+        [ProducesResponseType(404)]
+        public async Task<ActionResult<bool>> Update(int id, [FromBody] UpdateCaseCommandData data)
+        {
+            var result = await _mediator.Send(new UpdateCaseCommand(id, data));
+            return Ok(result);
+        }
+
         [HttpPut("{id}/status")]
         [PermissionAny("cases.update", "delivery.update")]
         [ProducesResponseType(typeof(bool), 200)]

@@ -60,6 +60,7 @@ import type {
   TechnicianPayload,
   TechnicianStatementDto,
   UpdateCaseStepPayload,
+  UpdateCasePayload,
   UnitDto,
   UnitPayload,
   UpdateUserPayload,
@@ -135,6 +136,8 @@ export const casesService = {
     data(api.get<PaginatedList<CaseListDto>>('/Cases', { params: { labId, ...params } })),
   getById: (id: number) => data(api.get<CaseDto>(`/Cases/${id}`)),
   create: (payload: CreateCasePayload) => data(api.post<number>('/Cases', payload)),
+  update: (id: number, payload: UpdateCasePayload) =>
+    data(api.put<boolean>(`/Cases/${id}`, payload)),
   updateStatus: (id: number, status: number, remarks?: string) =>
     data(api.put<boolean>(`/Cases/${id}/status`, { status, remarks })),
   updateStep: (caseId: number, stepId: number, payload: UpdateCaseStepPayload) =>

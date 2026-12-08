@@ -94,10 +94,13 @@ export interface CaseItemDto {
   categoryName?: string | null;
   categoryNameAr?: string | null;
   toothNumbers: string;
+  shadeID?: number | null;
   shadeCode?: string | null;
+  shadeNote?: string | null;
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  notes?: string | null;
 }
 
 export interface CaseStepDto {
@@ -107,6 +110,7 @@ export interface CaseStepDto {
   productNameAr?: string | null;
   stageName: string;
   stageNameAr?: string | null;
+  technicianID?: number | null;
   technicianName?: string | null;
   technicianNameAr?: string | null;
   status: string;
@@ -122,6 +126,10 @@ export interface CaseStepDto {
 export interface CaseDto {
   caseID: number;
   caseNumber: string;
+  clinicID: number;
+  dentistID: number;
+  patientID?: number | null;
+  patientNameFree?: string | null;
   clinicName: string;
   clinicNameAr?: string | null;
   dentistName: string;
@@ -135,6 +143,8 @@ export interface CaseDto {
   priority: string;
   status: string;
   clinicalNotes?: string | null;
+  specialInstructions?: string | null;
+  impressionType?: string | null;
   totalPrice: number;
   totalCost: number;
   profitMargin: number;
@@ -166,6 +176,8 @@ export interface CreateCasePayload {
   caseTypeID?: number | null;
   technicianWageCap?: number | null;
   items: Array<{
+    /** Present when updating an existing case item. */
+    itemID?: number | null;
     productID: number;
     toothNumbers: string;
     shadeID?: number | null;
@@ -175,6 +187,9 @@ export interface CreateCasePayload {
     notes?: string | null;
   }>;
 }
+
+/** The edit endpoint accepts the same shape as create, plus item IDs to update lines. */
+export type UpdateCasePayload = CreateCasePayload;
 
 export interface ClinicDto {
   clinicID: number;

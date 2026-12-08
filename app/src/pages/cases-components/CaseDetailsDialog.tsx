@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { casesService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { localizedText } from '@/api/mappers';
-import { CheckCircle, Save } from 'lucide-react';
+import { CheckCircle, Pencil, Save } from 'lucide-react';
 import { ToothStatusChart } from '@/components/common/ToothPicker';
 import { parseTeeth, type ToothState } from '@/lib/teeth';
 import type { Case, CaseStep, Technician } from '@/types';
@@ -18,6 +18,9 @@ interface CaseDetailsDialogProps {
   caseData: Case | null;
   technicians: Technician[];
   canUpdate: boolean;
+  /** Header data/items may be edited (cases.update and not delivered/cancelled). */
+  canEdit?: boolean;
+  onEdit?: () => void;
   onUpdated: () => void;
 }
 
@@ -91,11 +94,14 @@ function StepRow({
   const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed' | 'skipped'>(
     step.status === 'completed' ? 'completed' : step.status
   );
-  const [technicianId, setTechnicianId] = useState(
-    technicians.find((technician) => technician.name === step.technician)?.id
-      ? String(technicians.find((technician) => technician.name === step.technician)?.id)
-      : ''
-  );
+  const [technicianId, setTechnicianId] = useState(() => {
+    // Prefer the id from the API; fall back to a name match for older payloads.
+    const fromId = step.technicianID
+      ? technicians.find((technician) => technician.id === step.technicianID)?.id
+      : undefined;
+    const resolved = fromId ?? technicians.find((technician) => technician.name === step.technician)?.id;
+    return resolved ? String(resolved) : '';
+  });
   const [qc, setQc] = useState(step.qcPassed === true ? 'pass' : step.qcPassed === false ? 'fail' : '');
   const [remarks, setRemarks] = useState(step.remarks ?? '');
   const [isRework, setIsRework] = useState(false);
@@ -260,7 +266,7 @@ function StepRow({
   );
 }
 
-export function CaseDetailsDialog({ caseData, technicians, canUpdate, onUpdated }: CaseDetailsDialogProps) {
+export function CaseDetailsDialog({ caseData, technicians, canUpdate, canEdit, onEdit, onUpdated }: CaseDetailsDialogProps) {
   const { t, i18n } = useTranslation();
   const { date } = useFormat();
   const { user } = useAuth();
@@ -289,6 +295,14 @@ export function CaseDetailsDialog({ caseData, technicians, canUpdate, onUpdated 
 
   return (
     <div className="space-y-6">
+      {canEdit && onEdit && (
+        <div className="flex justify-end">
+          <Button size="sm" variant="outline" onClick={onEdit}>
+            <Pencil className="w-3.5 h-3.5 me-1" />
+            {t('common.edit')}
+          </Button>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.patient')}</label>
@@ -338,6 +352,13 @@ export function CaseDetailsDialog({ caseData, technicians, canUpdate, onUpdated 
         <div>
           <label className="text-sm text-muted-foreground">{t('cases.notes')}</label>
           <p className="text-sm mt-1">{caseData.notes}</p>
+        </div>
+      )}
+
+      {caseData.specialInstructions && (
+        <div>
+          <label className="text-sm text-muted-foreground">{t('cases.specialInstructions')}</label>
+          <p className="text-sm mt-1">{caseData.specialInstructions}</p>
         </div>
       )}
 

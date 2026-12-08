@@ -242,6 +242,8 @@
     "trialDate": "تاريخ التجربة",
     "deliveredDate": "تاريخ التسليم",
     "notes": "ملاحظات",
+    "specialInstructions": "تعليمات خاصة",
+    "impressionType": "نوع الطبعة",
     "teeth": "الأسنان",
     "shade": "الدرجة",
     "steps": "الخطوات",

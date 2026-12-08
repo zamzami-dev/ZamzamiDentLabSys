@@ -242,6 +242,8 @@
     "trialDate": "Trial Date",
     "deliveredDate": "Delivered Date",
     "notes": "Notes",
+    "specialInstructions": "Special Instructions",
+    "impressionType": "Impression Type",
     "teeth": "Teeth",
     "shade": "Shade",
     "steps": "Steps",

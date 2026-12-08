@@ -1,6 +1,14 @@
 export interface Case {
   id: number;
   caseNumber: string;
+  clinicId?: number;
+  dentistId?: number;
+  patientId?: number | null;
+  patientNameFree?: string;
+  caseTypeId?: number | null;
+  technicianWageCap?: number | null;
+  specialInstructions?: string;
+  impressionType?: string;
   patientName: string;
   patientNameAr?: string;
   dentistName: string;
@@ -25,9 +33,14 @@ export interface Case {
 
 export interface CaseItem {
   id: number;
+  productID?: number;
   productName: string;
   toothNumbers: string;
   quantity: number;
+  shadeID?: number | null;
+  shadeNote?: string;
+  unitPrice?: number;
+  notes?: string;
 }
 
 export interface CaseStep {
@@ -35,7 +48,8 @@ export interface CaseStep {
   itemID?: number | null;
   productName?: string | null;
   name: string;
-  status: 'pending' | 'in_progress' | 'completed';
+  status: 'pending' | 'in_progress' | 'completed' | 'skipped';
+  technicianID?: number | null;
   technician: string;
   startedAt?: string;
   completedAt?: string;

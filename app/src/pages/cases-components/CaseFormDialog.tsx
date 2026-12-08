@@ -13,6 +13,8 @@ import { ShadeSelect } from '@/components/common/ShadeSelect';
 import { Plus, XCircle } from 'lucide-react';
 
 interface CaseItemForm {
+  /** Existing case item id when editing; absent for new lines. */
+  itemID?: number;
   productID: string;
   toothNumbers: string;
   shadeID: string;
@@ -27,6 +29,9 @@ interface CaseFormDialogProps {
   onSubmit: (values: Record<string, unknown>) => void | Promise<void>;
   submitting: boolean;
   error: string | null;
+  /** 'edit' keeps past due dates valid and changes the dialog title. */
+  mode?: 'create' | 'edit';
+  initialValues?: Record<string, unknown>;
   initialCaseItems?: CaseItemForm[];
   labId: number;
 }
@@ -49,6 +54,8 @@ export function CaseFormDialog({
   onSubmit,
   submitting,
   error,
+  mode = 'create',
+  initialValues,
   initialCaseItems,
   labId,
 }: CaseFormDialogProps) {
@@ -90,15 +97,20 @@ export function CaseFormDialog({
     return () => { mounted = false; };
   }, [open, labId]);
 
-  // Initialize case items when dialog opens or products load
+  // Initialize case items when dialog opens or products load. Existing items
+  // (edit mode) are seeded from state so later reference-data renders do not
+  // overwrite in-progress edits.
   useEffect(() => {
     if (!open || products.length === 0) return;
     setCaseItems((prev) => {
-      if (initialCaseItems && initialCaseItems.length > 0) return initialCaseItems;
       if (prev.length > 0) return prev;
-      return [emptyItem(products)];
+      return initialCaseItems && initialCaseItems.length > 0
+        ? initialCaseItems
+        : [emptyItem(products)];
     });
-  }, [open, products, initialCaseItems]);
+    // initialCaseItems is read on the first reference-data load only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, products]);
 
   // Update item prices when product changes
   const changeItemProduct = (index: number, productID: string) => {
@@ -130,9 +142,22 @@ export function CaseFormDialog({
     { name: 'patientID', label: t('cases.patient'), type: 'select', options: patientOptions },
     { name: 'caseTypeID', label: t('cases.caseType'), type: 'select', options: caseTypeOptions },
     { name: 'technicianWageCap', label: t('cases.wageCap'), type: 'number', min: 0, step: '0.01' },
+    {
+      name: 'impressionType',
+      label: t('cases.impressionType'),
+      type: 'text',
+      maxLength: 100,
+    },
     { name: 'receivedDate', label: t('cases.receivedDate'), type: 'date', dateNotFuture: true },
     { name: 'trialDate', label: t('cases.trialDate'), type: 'date' },
-    { name: 'dueDate', label: t('cases.dueDate'), type: 'date', required: true, dateAfterToday: true },
+    {
+      name: 'dueDate',
+      label: t('cases.dueDate'),
+      type: 'date',
+      required: true,
+      // Existing (possibly overdue) cases can be edited without forcing a new due date.
+      dateAfterToday: mode !== 'edit',
+    },
     {
       name: 'priority',
       label: t('cases.priority'),
@@ -145,20 +170,25 @@ export function CaseFormDialog({
       ],
     },
     { name: 'clinicalNotes', label: t('cases.notes'), type: 'textarea', maxLength: 1000 },
+    { name: 'specialInstructions', label: t('cases.specialInstructions'), type: 'textarea', maxLength: 1000 },
   ];
 
-  const initialValues = {
+  const defaultValues = {
     clinicID: clinics[0] ? String(clinics[0].id) : '',
     dentistID: dentists[0] ? String(dentists[0].id) : '',
     patientID: '',
     caseTypeID: '',
     technicianWageCap: '',
+    impressionType: '',
     receivedDate: new Date().toISOString().slice(0, 10),
     trialDate: '',
     dueDate: new Date().toISOString().slice(0, 10),
     priority: 'normal',
     clinicalNotes: '',
+    specialInstructions: '',
   };
+
+  const formInitialValues = { ...defaultValues, ...(initialValues ?? {}) };
 
   const handleSubmit = async (values: Record<string, unknown>) => {
     const invalidItem = caseItems.find(
@@ -178,12 +208,16 @@ export function CaseFormDialog({
       dueDate: String(values.dueDate ?? ''),
       priority: PRIORITY_NUM[(values.priority ?? 'normal') as keyof typeof PRIORITY_NUM],
       clinicalNotes: values.clinicalNotes ? String(values.clinicalNotes) : null,
+      specialInstructions: values.specialInstructions ? String(values.specialInstructions) : null,
+      impressionType: values.impressionType ? String(values.impressionType) : null,
+      patientNameFree: values.patientNameFree ? String(values.patientNameFree) : null,
       caseTypeID: values.caseTypeID ? Number(values.caseTypeID) : null,
       technicianWageCap:
         values.technicianWageCap === '' || values.technicianWageCap === null || values.technicianWageCap === undefined
           ? null
           : Number(values.technicianWageCap),
       items: caseItems.map((item) => ({
+        itemID: item.itemID ?? null,
         productID: Number(item.productID),
         toothNumbers: item.toothNumbers.trim(),
         shadeID: item.shadeID ? Number(item.shadeID) : null,
@@ -201,7 +235,7 @@ export function CaseFormDialog({
       <EntityFormDialog
         open={open}
         onOpenChange={onOpenChange}
-        title={t('cases.newCase')}
+        title={mode === 'edit' ? t('cases.editCase') : t('cases.newCase')}
         fields={[]}
         initialValues={{}}
         onSubmit={async () => {}}
@@ -216,9 +250,9 @@ export function CaseFormDialog({
     <EntityFormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('cases.newCase')}
+      title={mode === 'edit' ? t('cases.editCase') : t('cases.newCase')}
       fields={fields}
-      initialValues={initialValues}
+      initialValues={formInitialValues}
       onSubmit={handleSubmit}
       submitting={submitting}
       error={error}

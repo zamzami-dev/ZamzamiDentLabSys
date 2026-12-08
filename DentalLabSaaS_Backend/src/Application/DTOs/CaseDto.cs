@@ -8,6 +8,10 @@ namespace Application.DTOs
     {
         public int CaseID { get; set; }
         public string CaseNumber { get; set; } = string.Empty;
+        public int ClinicID { get; set; }
+        public int DentistID { get; set; }
+        public int? PatientID { get; set; }
+        public string? PatientNameFree { get; set; }
         public string ClinicName { get; set; } = string.Empty;
         public string? ClinicNameAr { get; set; }
         public string DentistName { get; set; } = string.Empty;
@@ -21,6 +25,8 @@ namespace Application.DTOs
         public string Priority { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string? ClinicalNotes { get; set; }
+        public string? SpecialInstructions { get; set; }
+        public string? ImpressionType { get; set; }
         public decimal TotalPrice { get; set; }
         public decimal TotalCost { get; set; }
         public decimal ProfitMargin { get; set; }
@@ -47,10 +53,13 @@ namespace Application.DTOs
         public string? CategoryName { get; set; }
         public string? CategoryNameAr { get; set; }
         public string ToothNumbers { get; set; } = string.Empty;
+        public int? ShadeID { get; set; }
         public string? ShadeCode { get; set; }
+        public string? ShadeNote { get; set; }
         public byte Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal LineTotal { get; set; }
+        public string? Notes { get; set; }
     }
 
     public class CaseStepDto
@@ -61,6 +70,7 @@ namespace Application.DTOs
         public string? ProductNameAr { get; set; }
         public string StageName { get; set; } = string.Empty;
         public string? StageNameAr { get; set; }
+        public int? TechnicianID { get; set; }
         public string? TechnicianName { get; set; }
         public string? TechnicianNameAr { get; set; }
         public string Status { get; set; } = string.Empty;

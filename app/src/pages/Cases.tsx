@@ -15,10 +15,12 @@ export default function Cases() {
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
   const canUpdateSteps = hasPermission(user, 'cases.steps');
+  const canUpdateCases = hasPermission(user, 'cases.update');
 
   const [formDialogOpen, setFormDialogOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [formSubmitting, setFormSubmitting] = useState(false);
+  const [editingCase, setEditingCase] = useState<Case | null>(null);
   const [detailsCase, setDetailsCase] = useState<Case | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [technicians, setTechnicians] = useState<Technician[]>([]);
@@ -38,6 +40,7 @@ export default function Cases() {
 
   const handleNewCase = () => {
     setFormError(null);
+    setEditingCase(null);
     setFormDialogOpen(true);
   };
 
@@ -59,11 +62,27 @@ export default function Cases() {
     await casesService.delete(caseItem.id);
   };
 
+  const handleEditCase = () => {
+    if (!detailsCase) return;
+    setFormError(null);
+    setEditingCase(detailsCase);
+    setDetailsDialogOpen(false);
+    setFormDialogOpen(true);
+  };
+
   const handleFormSubmit = async (payload: any) => {
     setFormError(null);
     setFormSubmitting(true);
     try {
-      await casesService.create(payload);
+      if (editingCase) {
+        await casesService.update(editingCase.id, payload);
+        const full = await casesService.getById(editingCase.id);
+        setDetailsCase(mapCase(full));
+        setDetailsDialogOpen(true);
+      } else {
+        await casesService.create(payload);
+      }
+      setEditingCase(null);
       setFormDialogOpen(false);
     } catch (err) {
       setFormError(getErrorMessage(err));
@@ -83,6 +102,42 @@ export default function Cases() {
     }
   };
 
+  const canEditDetails =
+    canUpdateCases &&
+    detailsCase != null &&
+    detailsCase.status !== 'delivered' &&
+    detailsCase.status !== 'cancelled';
+
+  const editInitialValues = editingCase
+    ? {
+        clinicID: editingCase.clinicId ? String(editingCase.clinicId) : '',
+        dentistID: editingCase.dentistId ? String(editingCase.dentistId) : '',
+        patientID: editingCase.patientId ? String(editingCase.patientId) : '',
+        patientNameFree: editingCase.patientNameFree ?? '',
+        caseTypeID: editingCase.caseTypeId ? String(editingCase.caseTypeId) : '',
+        technicianWageCap: editingCase.technicianWageCap ?? '',
+        impressionType: editingCase.impressionType ?? '',
+        receivedDate: editingCase.receivedDate ?? '',
+        trialDate: editingCase.trialDate ?? '',
+        dueDate: editingCase.dueDate ?? '',
+        priority: editingCase.priority,
+        clinicalNotes: editingCase.notes ?? '',
+        specialInstructions: editingCase.specialInstructions ?? '',
+      }
+    : undefined;
+
+  const editInitialItems = editingCase
+    ? editingCase.items.map((item) => ({
+        itemID: item.id,
+        productID: item.productID ? String(item.productID) : '',
+        toothNumbers: item.toothNumbers,
+        shadeID: item.shadeID ? String(item.shadeID) : '',
+        shadeNote: item.shadeNote ?? '',
+        quantity: String(item.quantity),
+        unitPrice: item.unitPrice != null ? String(item.unitPrice) : '0',
+      }))
+    : undefined;
+
   return (
     <div className="space-y-6">
       <CasesList
@@ -94,14 +149,22 @@ export default function Cases() {
       />
 
       {/* Create/Edit Case Dialog */}
-      <CaseFormDialog
-        open={formDialogOpen}
-        onOpenChange={setFormDialogOpen}
-        onSubmit={handleFormSubmit}
-        submitting={formSubmitting}
-        error={formError}
-        labId={labId}
-      />
+      {formDialogOpen && (
+        <CaseFormDialog
+          open={formDialogOpen}
+          onOpenChange={(open) => {
+            setFormDialogOpen(open);
+            if (!open) setEditingCase(null);
+          }}
+          onSubmit={handleFormSubmit}
+          submitting={formSubmitting}
+          error={formError}
+          mode={editingCase ? 'edit' : 'create'}
+          initialValues={editInitialValues}
+          initialCaseItems={editInitialItems}
+          labId={labId}
+        />
+      )}
 
       {/* Case Details Dialog */}
       <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
@@ -114,6 +177,8 @@ export default function Cases() {
               caseData={detailsCase}
               technicians={technicians}
               canUpdate={canUpdateSteps}
+              canEdit={canEditDetails}
+              onEdit={handleEditCase}
               onUpdated={handleDetailsUpdated}
             />
           )}

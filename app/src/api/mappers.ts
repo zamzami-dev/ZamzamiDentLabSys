@@ -194,6 +194,14 @@ export function mapCase(dto: CaseDto): Case {
   return {
     id: dto.caseID,
     caseNumber: dto.caseNumber,
+    clinicId: dto.clinicID,
+    dentistId: dto.dentistID,
+    patientId: dto.patientID ?? null,
+    patientNameFree: dto.patientNameFree ?? '',
+    caseTypeId: dto.caseTypeID ?? null,
+    technicianWageCap: dto.technicianWageCap ?? null,
+    specialInstructions: dto.specialInstructions ?? '',
+    impressionType: dto.impressionType ?? '',
     patientName: dto.patientName ?? '',
     patientNameAr: dto.patientNameAr ?? '',
     dentistName: dto.dentistName,
@@ -215,9 +223,14 @@ export function mapCase(dto: CaseDto): Case {
     steps: dto.steps.map(mapCaseStep),
     items: dto.items.map((item) => ({
       id: item.itemID,
+      productID: item.productID,
       productName: item.productName,
       toothNumbers: item.toothNumbers,
       quantity: item.quantity,
+      shadeID: item.shadeID ?? null,
+      shadeNote: item.shadeNote ?? '',
+      unitPrice: item.unitPrice,
+      notes: item.notes ?? '',
     })),
   };
 }
@@ -229,6 +242,7 @@ function mapCaseStep(dto: CaseStepDto): CaseStep {
     productName: dto.productName ?? null,
     name: dto.stageName,
     status: STEP_STATUS_MAP[dto.status] ?? 'pending',
+    technicianID: dto.technicianID ?? null,
     technician: dto.technicianName ?? '',
     startedAt: formatDate(dto.startedAt),
     completedAt: formatDate(dto.completedAt),
