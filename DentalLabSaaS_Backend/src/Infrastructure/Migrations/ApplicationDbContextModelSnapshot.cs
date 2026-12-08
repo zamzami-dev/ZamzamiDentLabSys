@@ -1456,7 +1456,7 @@ namespace Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
                         .HasColumnType("nvarchar(3)")
-                        .HasDefaultValue("SAR");
+                        .HasDefaultValue("YER");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");

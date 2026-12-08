@@ -10,7 +10,8 @@ import {
   mapMonthlyRevenue,
   mapRecentActivity,
 } from '@/api/mappers';
-import { LoadingState, ErrorState } from '@/components/common/AsyncState';
+import { ErrorState, EmptyState } from '@/components/common/AsyncState';
+import { DashboardSkeleton } from '@/components/ui/skeleton';
 import {
   Briefcase,
   Building2,
@@ -28,7 +29,6 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
@@ -37,6 +37,7 @@ import {
   AreaChart,
   Area,
 } from 'recharts';
+import { ChartTooltip } from '@/components/charts/ChartTooltip';
 
 export default function Dashboard() {
   const { t } = useTranslation();
@@ -62,9 +63,9 @@ export default function Dashboard() {
     [labId],
   );
 
-  if (loading) return <LoadingState />;
+  if (loading) return <DashboardSkeleton />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
-  if (!report) return <EmptyStateFallback />;
+  if (!report) return <EmptyState />;
 
   const stats = mapDashboardStats(report);
   const monthlyData = (revenue ? mapMonthlyRevenue(revenue) : []).map((item) => ({
@@ -174,14 +175,7 @@ export default function Dashboard() {
                   fontSize={12}
                   tickFormatter={(value) => number(Number(value))}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px',
-                  }}
-                  formatter={(value) => number(Number(value))}
-                />
+                <ChartTooltip formatter={(value: unknown) => number(Number(value))} />
                 <Bar
                   dataKey="cases"
                   name={t('dashboard.chartLabels.cases')}
@@ -213,14 +207,7 @@ export default function Dashboard() {
                   fontSize={12}
                   tickFormatter={(value) => number(Number(value))}
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px',
-                  }}
-                  formatter={(value) => money(Number(value))}
-                />
+                <ChartTooltip formatter={(value: unknown) => money(Number(value))} />
                 <Area
                   type="monotone"
                   dataKey="revenue"
@@ -258,14 +245,7 @@ export default function Dashboard() {
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px',
-                  }}
-                  formatter={(value) => number(Number(value))}
-                />
+                <ChartTooltip formatter={(value: unknown) => number(Number(value))} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
@@ -327,9 +307,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-}
-
-function EmptyStateFallback() {
-  const { t } = useTranslation();
-  return <div className="py-8 text-center text-muted-foreground">{t('common.noData')}</div>;
 }

@@ -613,6 +613,62 @@ export interface TechnicianPayload {
   isActive?: boolean;
 }
 
+export type TechnicianWageType = 'Percentage' | 'FixedAmount';
+export type TechnicianAccrualStatus = 'Pending' | 'Accrued' | 'Reversed';
+
+export interface TechnicianBalanceDto {
+  technicianID: number;
+  technicianName: string;
+  specialization?: string | null;
+  isActive: boolean;
+  percentageAmount: number;
+  fixedAmount: number;
+  pendingAmount: number;
+  accruedAmount: number;
+  reversedAmount: number;
+  totalAmount: number;
+  stageCount: number;
+  pendingCount: number;
+  accruedCount: number;
+  lastAccruedAt?: string | null;
+}
+
+export interface TechnicianStatementLineDto {
+  stageLogID: number;
+  caseID: number;
+  caseNumber: string;
+  clinicName: string;
+  stageName: string;
+  productName?: string | null;
+  wageType: TechnicianWageType;
+  accrualStatus: TechnicianAccrualStatus;
+  rate: number;
+  baseAmount: number;
+  quantity: number;
+  calculatedAmount: number;
+  reworkFactor: number;
+  finalAmount: number;
+  isRework: boolean;
+  createdAt: string;
+  accruedAt?: string | null;
+}
+
+export interface TechnicianStatementDto {
+  technicianID: number;
+  technicianName: string;
+  specialization?: string | null;
+  from?: string | null;
+  to?: string | null;
+  percentageAmount: number;
+  fixedAmount: number;
+  pendingAmount: number;
+  accruedAmount: number;
+  reversedAmount: number;
+  totalAmount: number;
+  lineCount: number;
+  lines: TechnicianStatementLineDto[];
+}
+
 export interface WorkStageDto {
   stageTypeID: number;
   stageName: string;
@@ -803,6 +859,18 @@ export interface PermissionDto {
   module: string;
   action: string;
   key: string;
+}
+
+export interface AuditLogDto {
+  logID: number;
+  tableName: string;
+  recordID: number;
+  action: string;
+  changedByUserID?: number | null;
+  changedByUserName?: string | null;
+  changedAt: string;
+  oldValues?: string | null;
+  newValues?: string | null;
 }
 
 export interface PermissionGroupDto {

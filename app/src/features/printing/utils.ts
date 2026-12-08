@@ -42,8 +42,13 @@ export function resolveAssetUrl(url?: string | null): string | null {
 
   const base = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001/api';
   try {
-    const origin = new URL(base, window.location.href).origin;
-    return new URL(url, origin).href;
+    const apiUrl = new URL(base, window.location.href);
+    // Uploaded files are served from the API root (e.g. /uploads/labs/logo.png),
+    // not from under the /api prefix. Keep any reverse-proxy path prefix so
+    // relative API bases such as "/api" or "/lab/api" resolve correctly.
+    const prefix = apiUrl.pathname.replace(/\/api\/?$/i, '').replace(/\/$/, '');
+    const assetPath = url.startsWith('/') ? url : `/${url}`;
+    return new URL(`${prefix}${assetPath}`, apiUrl.origin).href;
   } catch {
     return url;
   }

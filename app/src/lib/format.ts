@@ -21,7 +21,7 @@ export const SUPPORTED_CURRENCIES = [
   { code: 'OMR', en: 'Omani Rial', ar: 'ريال عماني' },
   { code: 'EGP', en: 'Egyptian Pound', ar: 'جنيه مصري' },
   { code: 'JOD', en: 'Jordanian Dinar', ar: 'دينار أردني' },
-  { code: 'YER', en: ' Rial Yemeni', ar: ' ريال يمني' },
+  { code: 'YER', en: 'Yemeni Rial', ar: 'ريال يمني' },
 ] as const;
 
 export type CurrencyCode = (typeof SUPPORTED_CURRENCIES)[number]['code'];

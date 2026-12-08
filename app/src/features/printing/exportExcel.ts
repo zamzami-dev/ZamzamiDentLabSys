@@ -15,7 +15,92 @@ function mapPaperSize(size: PrintPaperSize): number {
   return 9; // A4
 }
 
-type ExcelJSGlobal = typeof import('exceljs');
+type ExcelJSGlobal = { Workbook: new () => ExcelJSWorkbook };
+
+// The ExcelJS runtime is loaded from a vendored script, so only the small
+// surface this exporter uses needs to be typed locally. This keeps the build
+// independent from the npm package (and its bundled type definitions).
+interface ExcelJSColor {
+  argb?: string;
+}
+interface ExcelJSFont {
+  name?: string;
+  size?: number;
+  bold?: boolean;
+  italic?: boolean;
+  color?: ExcelJSColor;
+}
+interface ExcelJSAlignment {
+  horizontal?: 'left' | 'center' | 'right';
+  vertical?: 'top' | 'middle' | 'bottom';
+  wrapText?: boolean;
+}
+interface ExcelJSBorderEdge {
+  style?: string;
+  color?: ExcelJSColor;
+}
+interface ExcelJSBorder {
+  top?: ExcelJSBorderEdge;
+  bottom?: ExcelJSBorderEdge;
+  left?: ExcelJSBorderEdge;
+  right?: ExcelJSBorderEdge;
+}
+interface ExcelJSFill {
+  type?: string;
+  pattern?: string;
+  fgColor?: ExcelJSColor;
+}
+interface ExcelJSCell {
+  value: unknown;
+  font: ExcelJSFont;
+  alignment: ExcelJSAlignment;
+  border: ExcelJSBorder;
+  fill: ExcelJSFill;
+}
+interface ExcelJSRow {
+  height: number;
+  getCell(col: number): ExcelJSCell;
+}
+interface ExcelJSColumn {
+  width: number;
+}
+interface ExcelJSImageRange {
+  tl: { col: number; row: number };
+  ext: { width: number; height: number };
+}
+interface ExcelJSWorksheetOptions {
+  views?: { rightToLeft?: boolean }[];
+  pageSetup?: {
+    paperSize?: number;
+    orientation?: 'portrait' | 'landscape';
+    fitToPage?: boolean;
+    fitToWidth?: number;
+    fitToHeight?: number;
+    margins?: {
+      left?: number;
+      right?: number;
+      top?: number;
+      bottom?: number;
+      header?: number;
+      footer?: number;
+    };
+  };
+}
+interface ExcelJSWorksheet {
+  headerFooter: Record<string, string>;
+  mergeCells(top: number, left: number, bottom: number, right: number): void;
+  getCell(row: number, col: number): ExcelJSCell;
+  getRow(row: number): ExcelJSRow;
+  addImage(imageId: number, range: ExcelJSImageRange): void;
+  getColumn(col: number): ExcelJSColumn;
+}
+interface ExcelJSWorkbook {
+  creator: string;
+  created: Date;
+  addWorksheet(name: string, options?: ExcelJSWorksheetOptions): ExcelJSWorksheet;
+  addImage(image: { buffer: ArrayBuffer; extension: string }): number;
+  xlsx: { writeBuffer(): Promise<ArrayBuffer> };
+}
 
 function loadExcelJs(): Promise<ExcelJSGlobal> {
   const globalWindow = window as unknown as { ExcelJS?: ExcelJSGlobal };

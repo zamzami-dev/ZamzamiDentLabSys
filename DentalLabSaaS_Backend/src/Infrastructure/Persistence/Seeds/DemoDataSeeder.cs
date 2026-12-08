@@ -19,7 +19,8 @@ namespace Infrastructure.Persistence.Seeds
         {
             if (await context.Labs.AnyAsync())
             {
-                // Existing databases still need the permission claims, lookups and portal users.
+                // Existing databases still need the built-in roles, permission claims, lookups and portal users.
+                await EnsureBuiltInRolesAsync(context);
                 await EnsureRolePermissionsAsync(context);
                 await EnsureShadesAsync(context);
                 await EnsureUnitsAsync(context);
@@ -43,7 +44,11 @@ namespace Infrastructure.Persistence.Seeds
                 NewRole(UserRole.Receptionist),
                 NewRole(UserRole.ClinicPortal),
                 NewRole(UserRole.DentistPortal),
-                NewRole(UserRole.SysAdmin)
+                NewRole(UserRole.SysAdmin),
+                NewRole(UserRole.QualityControl),
+                NewRole(UserRole.Accountant),
+                NewRole(UserRole.Storekeeper),
+                NewRole(UserRole.DeliveryDriver)
             };
             context.Roles.AddRange(roles);
 
@@ -507,6 +512,45 @@ namespace Infrastructure.Persistence.Seeds
         }
 
         /// <summary>
+        /// Creates any built-in role that is missing from the database. Older installations
+        /// were seeded before the QC, Accountant, Storekeeper and Delivery roles existed, so
+        /// this keeps the role list aligned with <see cref="UserRole"/> without touching
+        /// existing or customised roles.
+        /// </summary>
+        public static async Task EnsureBuiltInRolesAsync(ApplicationDbContext context)
+        {
+            var existingNames = (await context.Roles
+                    .Where(r => !r.IsDeleted)
+                    .Select(r => r.Name)
+                    .ToListAsync())
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var now = DateTime.UtcNow;
+            var added = false;
+
+            foreach (var role in Enum.GetValues<UserRole>())
+            {
+                var name = role.ToString();
+                if (existingNames.Contains(name)) continue;
+
+                context.Roles.Add(new Role
+                {
+                    Name = name,
+                    NormalizedName = name.ToUpperInvariant(),
+                    ConcurrencyStamp = Guid.NewGuid().ToString(),
+                    IsActive = true,
+                    CreatedAt = now,
+                    UpdatedAt = now
+                });
+                added = true;
+            }
+
+            if (added) await context.SaveChangesAsync();
+        }
+
+        /// <summary>
         /// Adds the default permission claims to every built-in role. Missing permissions are
         /// merged in, so databases created by older versions receive the new module claims.
         /// Existing customisations are never removed.
@@ -532,27 +576,70 @@ namespace Infrastructure.Persistence.Seeds
                 ["LabAdmin"] = allPermissions,
                 ["Receptionist"] = new[]
                 {
+                    // Case entry, clinic communication and intake — deliberately no pricing,
+                    // invoicing, payments or financial reports (see role matrix).
                     "dashboard.view", "cases.view", "cases.create", "cases.update",
                     "requests.view", "requests.create", "requests.update", "requests.review",
                     "clinics.view", "dentists.view", "patients.view", "patients.create", "patients.update",
-                    "invoices.view", "invoices.create", "payments.view", "payments.create", "reports.view",
-                    "caseTypes.view", "notifications.view", "notifications.update"
+                    "caseTypes.view", "workStages.view", "products.view", "delivery.update",
+                    "notifications.view", "notifications.update"
                 },
                 ["Technician"] = new[]
                 {
-                    "dashboard.view", "cases.view", "cases.update", "requests.view",
+                    "dashboard.view", "cases.view", "cases.update", "cases.steps",
                     "materials.view", "inventory.view", "workStages.view",
-                    "caseTypes.view", "pricing.view", "notifications.view", "notifications.update"
+                    "caseTypes.view", "notifications.view", "notifications.update"
+                },
+                ["QualityControl"] = new[]
+                {
+                    "dashboard.view", "cases.view", "cases.update", "cases.steps", "qc.approve",
+                    "workStages.view", "caseTypes.view",
+                    "notifications.view", "notifications.update"
+                },
+                ["Accountant"] = new[]
+                {
+                    "dashboard.view", "cases.view",
+                    "clinics.view", "dentists.view", "patients.view",
+                    // Needed to price invoices and review technician commissions.
+                    "pricing.view", "technicians.view", "workStages.view",
+                    "invoices.view", "invoices.create", "invoices.update", "invoices.delete",
+                    "payments.view", "payments.create",
+                    "cash.view", "cash.create", "cash.update",
+                    "vouchers.view", "vouchers.create", "vouchers.update", "vouchers.delete", "vouchers.post",
+                    "expenses.view", "expenses.create", "expenses.update", "expenses.delete",
+                    "salaries.view", "salaries.pay",
+                    "custody.view", "custody.create", "custody.update", "custody.settle",
+                    "purchases.view", "materials.view", "inventory.view",
+                    "balances.view", "reports.view", "reports.financial",
+                    "notifications.view", "notifications.update"
+                },
+                ["Storekeeper"] = new[]
+                {
+                    "dashboard.view",
+                    "materials.view", "materials.create", "materials.update", "materials.delete",
+                    "inventory.view", "inventory.update",
+                    "suppliers.view", "suppliers.create", "suppliers.update", "suppliers.delete",
+                    "purchases.view", "purchases.create", "purchases.update", "purchases.delete",
+                    "purchases.receive", "purchases.pay",
+                    "products.view", "units.view", "workStages.view",
+                    "notifications.view", "notifications.update"
+                },
+                ["DeliveryDriver"] = new[]
+                {
+                    "dashboard.view", "cases.view", "delivery.update",
+                    "notifications.view", "notifications.update"
                 },
                 ["ClinicPortal"] = new[]
                 {
                     "dashboard.view", "cases.view", "invoices.view", "payments.view",
-                    "requests.view", "requests.create", "requests.update"
+                    "requests.view", "requests.create", "requests.update",
+                    "clinics.view", "dentists.view", "patients.view", "products.view"
                 },
                 ["DentistPortal"] = new[]
                 {
                     "dashboard.view", "cases.view",
-                    "requests.view", "requests.create", "requests.update"
+                    "requests.view", "requests.create", "requests.update",
+                    "clinics.view", "dentists.view", "patients.view", "products.view"
                 }
             };
 
@@ -571,6 +658,83 @@ namespace Infrastructure.Persistence.Seeds
                         ClaimValue = permission
                     });
                 }
+            }
+
+            await context.SaveChangesAsync();
+
+            // Older databases were seeded when technicians could see pricing and reception
+            // could see invoices/payments. Those grants contradict the role matrix, so drop
+            // just those specific legacy claims. Everything else (including custom grants)
+            // is preserved.
+            await RestrictLegacyRolePermissionsAsync(context);
+        }
+
+        /// <summary>
+        /// Removes a small, explicit set of legacy claims that leak financial data to roles
+        /// the role matrix forbids from seeing it. This is not a full reset: only the listed
+        /// permission values are removed from the listed roles.
+        /// </summary>
+        private static async Task RestrictLegacyRolePermissionsAsync(ApplicationDbContext context)
+        {
+            // Run this corrective migration only once per database so that an administrator
+            // who later re-grants a permission from the Roles screen does not lose it on the
+            // next restart.
+            const string markerType = "System.Migration";
+            const string markerValue = "role-matrix-v1";
+
+            if (await context.RoleClaims.AnyAsync(c =>
+                    c.ClaimType == markerType && c.ClaimValue == markerValue))
+                return;
+
+            var restrictions = new Dictionary<string, string[]>
+            {
+                ["Technician"] = new[] { "pricing.view", "requests.view" },
+                ["Receptionist"] = new[]
+                {
+                    "pricing.view", "invoices.view", "invoices.create", "invoices.update",
+                    "invoices.delete", "payments.view", "payments.create",
+                    "reports.view", "reports.financial"
+                }
+            };
+
+            var roleIds = await context.Roles
+                .Where(r => !r.IsDeleted && r.Name != null)
+                .Select(r => new { r.Id, r.Name })
+                .ToListAsync();
+
+            var claimsToRemove = new List<IdentityRoleClaim<int>>();
+
+            foreach (var role in roleIds)
+            {
+                if (role.Name == null ||
+                    !restrictions.TryGetValue(role.Name, out var disallowed))
+                    continue;
+
+                var blocked = disallowed.ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var claims = await context.RoleClaims
+                    .Where(c => c.RoleId == role.Id &&
+                                c.ClaimType == PermissionCatalog.ClaimType &&
+                                c.ClaimValue != null)
+                    .ToListAsync();
+
+                claimsToRemove.AddRange(claims.Where(c => blocked.Contains(c.ClaimValue!)));
+            }
+
+            if (claimsToRemove.Count > 0)
+                context.RoleClaims.RemoveRange(claimsToRemove);
+
+            var markerRole = roleIds
+                .FirstOrDefault(r => string.Equals(r.Name, "SysAdmin", StringComparison.OrdinalIgnoreCase))
+                ?? roleIds.FirstOrDefault();
+
+            if (markerRole != null)
+            {
+                context.RoleClaims.Add(new IdentityRoleClaim<int>
+                {
+                    RoleId = markerRole.Id,
+                    ClaimType = markerType,
+                    ClaimValue = markerValue
+                });
             }
 
             await context.SaveChangesAsync();

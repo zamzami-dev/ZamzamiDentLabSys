@@ -234,7 +234,7 @@ export default function Invoices() {
                               <Eye className="w-4 h-4" />
                             </Button>
                           </DialogTrigger>
-                          <DialogContent className="max-w-2xl">
+                          <DialogContent className="sm:max-w-2xl">
                             <DialogHeader>
                               <DialogTitle>{t('invoices.title')} - {inv.invoiceNumber}</DialogTitle>
                             </DialogHeader>

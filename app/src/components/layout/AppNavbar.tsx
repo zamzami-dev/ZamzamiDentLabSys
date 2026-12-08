@@ -223,7 +223,7 @@ export function AppNavbar({ sidebarOpen, onToggleSidebar }: AppNavbarProps) {
               <DropdownMenuContent align="end">
                 <DropdownMenuLabel>{displayName}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => navigate('/settings')}>
+                <DropdownMenuItem onClick={() => navigate('/profile')}>
                   <User className="me-2 h-4 w-4" />
                   {t('nav.profile')}
                 </DropdownMenuItem>

@@ -1,4 +1,5 @@
 using API.Extensions;
+using API.Filters;
 using Application.DTOs;
 using Application.Features.Cases.Commands;
 using Application.Features.Cases.Queries;
@@ -26,6 +27,7 @@ namespace API.Controllers
         }
 
         [HttpGet]
+        [Permission("cases.view")]
         [ProducesResponseType(typeof(PaginatedList<CaseListDto>), 200)]
         public async Task<ActionResult<PaginatedList<CaseListDto>>> GetList(
             [FromQuery] int? labId = null,
@@ -44,6 +46,7 @@ namespace API.Controllers
         }
 
         [HttpGet("{id}")]
+        [Permission("cases.view")]
         [ProducesResponseType(typeof(CaseDto), 200)]
         [ProducesResponseType(404)]
         public async Task<ActionResult<CaseDto>> GetById(int id)
@@ -54,7 +57,7 @@ namespace API.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "LabAdmin,Receptionist")]
+        [Permission("cases.create")]
         [ProducesResponseType(typeof(int), 201)]
         public async Task<ActionResult<int>> Create([FromBody] CreateCaseCommandData data)
         {
@@ -64,7 +67,7 @@ namespace API.Controllers
         }
 
         [HttpPut("{id}/status")]
-        [Authorize(Roles = "LabAdmin,Technician,Receptionist")]
+        [PermissionAny("cases.update", "delivery.update")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> UpdateStatus(int id, [FromBody] Application.DTOs.UpdateCaseStatusCommand command)
         {
@@ -74,7 +77,7 @@ namespace API.Controllers
         }
 
         [HttpPut("{id}/steps/{stepId}")]
-        [Authorize(Roles = "LabAdmin,Technician,Receptionist")]
+        [Permission("cases.steps")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> UpdateStep(int id, int stepId, [FromBody] UpdateCaseStepCommandData data)
         {
@@ -92,7 +95,7 @@ namespace API.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "LabAdmin")]
+        [Permission("cases.delete")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> Delete(int id)
         {
@@ -102,6 +105,7 @@ namespace API.Controllers
         }
 
         [HttpGet("dashboard/{labId}")]
+        [Permission("dashboard.view")]
         [ProducesResponseType(typeof(CaseDashboardDto), 200)]
         public async Task<ActionResult<CaseDashboardDto>> GetDashboard(int labId)
         {

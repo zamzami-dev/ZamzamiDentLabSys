@@ -1,5 +1,6 @@
 using Application.Common.Exceptions;
 using Application.Common.Pricing;
+using Application.Common.Security;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
@@ -41,6 +42,19 @@ namespace Application.Features.Cases.Commands
             var caseEntity = await _unitOfWork.Cases.GetByIdAsync(request.CaseID);
             if (caseEntity == null || caseEntity.IsDeleted || caseEntity.LabID != labId)
                 throw new NotFoundException(nameof(Case), request.CaseID);
+
+            // Marking a case as delivered is a logistics action that a delivery driver can
+            // perform with just the delivery permission. Any other transition is an
+            // operational change and requires the general case-update permission.
+            if (request.Status == CaseStatus.Delivered)
+            {
+                if (!await _currentUser.HasPermissionAsync("delivery.update"))
+                    throw new ForbiddenAccessException();
+            }
+            else if (!await _currentUser.HasPermissionAsync("cases.update"))
+            {
+                throw new ForbiddenAccessException();
+            }
 
             caseEntity.Status = request.Status;
 

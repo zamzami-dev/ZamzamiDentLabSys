@@ -29,6 +29,7 @@ const Users = lazy(() => import('@/pages/Users'));
 const Roles = lazy(() => import('@/pages/Roles'));
 const Permissions = lazy(() => import('@/pages/Permissions'));
 const Settings = lazy(() => import('@/pages/Settings'));
+const Profile = lazy(() => import('@/pages/Profile'));
 const Cash = lazy(() => import('@/pages/Cash'));
 const Expenses = lazy(() => import('@/pages/Expenses'));
 const Salaries = lazy(() => import('@/pages/Salaries'));
@@ -81,6 +82,8 @@ export default function App() {
               <Route path="/notification-rules" element={<NotificationRules />} />
             </Route>
             <Route path="/settings" element={<Settings />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

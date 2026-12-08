@@ -5,6 +5,7 @@ using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -17,11 +18,16 @@ namespace Application.Features.Reports.Queries
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDateTimeService _dateTime;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetDashboardReportQueryHandler(IUnitOfWork unitOfWork, IDateTimeService dateTime)
+        public GetDashboardReportQueryHandler(
+            IUnitOfWork unitOfWork,
+            IDateTimeService dateTime,
+            ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
             _dateTime = dateTime;
+            _currentUser = currentUser;
         }
 
         public async Task<DashboardReportDto> Handle(GetDashboardReportQuery request, CancellationToken cancellationToken)
@@ -29,11 +35,24 @@ namespace Application.Features.Reports.Queries
             var today = _dateTime.Now.Date;
             var monthStart = new DateTime(today.Year, today.Month, 1);
 
-            var cases = (await _unitOfWork.Cases.GetByLabAsync(request.LabID))
-                .Where(c => !c.IsDeleted).ToList();
+            var linkedId = _currentUser.LinkedEntityId;
+            var linkedType = _currentUser.LinkedEntityType;
+            var isScoped = linkedId.HasValue;
 
-            var invoices = (await _unitOfWork.Invoices.GetByLabAsync(request.LabID))
-                .Where(i => !i.IsDeleted).ToList();
+            var cases = ApplyCaseScope(
+                (await _unitOfWork.Cases.GetByLabAsync(request.LabID)).Where(c => !c.IsDeleted)).ToList();
+
+            var canViewInvoices = await _currentUser.HasPermissionAsync("invoices.view");
+            var canSeeFinancials = await _currentUser.HasPermissionAsync("reports.financial");
+            var canSeeCasePrices = await _currentUser.HasPermissionAsync("pricing.view");
+
+            var invoices = canViewInvoices
+                ? (await _unitOfWork.Invoices.GetByLabAsync(request.LabID))
+                    .Where(i => !i.IsDeleted)
+                    .Where(i => !string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase) ||
+                                i.ClinicID == linkedId)
+                    .ToList()
+                : new List<Invoice>();
 
             var materials = (await _unitOfWork.Materials.GetByLabAsync(request.LabID))
                 .Where(m => !m.IsDeleted).ToList();
@@ -41,12 +60,28 @@ namespace Application.Features.Reports.Queries
             var alerts = (await _unitOfWork.Repository<StockAlert>()
                 .FindAsync(a => a.LabID == request.LabID && !a.IsResolved)).ToList();
 
-            var clinicsCount = await _unitOfWork.Repository<Clinic>()
-                .CountAsync(c => c.LabID == request.LabID && !c.IsDeleted);
-            var dentistsCount = await _unitOfWork.Repository<Dentist>()
-                .CountAsync(d => d.LabID == request.LabID && !d.IsDeleted);
-            var patientsCount = await _unitOfWork.Repository<Patient>()
-                .CountAsync(p => p.LabID == request.LabID);
+            int clinicsCount;
+            int dentistsCount;
+            int patientsCount;
+
+            if (isScoped)
+            {
+                // Linked users only get counts drawn from the cases they may see.
+                clinicsCount = cases.Select(c => c.ClinicID).Distinct().Count();
+                dentistsCount = cases.Select(c => c.DentistID)
+                    .Where(id => id > 0).Distinct().Count();
+                patientsCount = cases.Select(c => c.PatientID)
+                    .Where(id => id > 0).Distinct().Count();
+            }
+            else
+            {
+                clinicsCount = await _unitOfWork.Repository<Clinic>()
+                    .CountAsync(c => c.LabID == request.LabID && !c.IsDeleted);
+                dentistsCount = await _unitOfWork.Repository<Dentist>()
+                    .CountAsync(d => d.LabID == request.LabID && !d.IsDeleted);
+                patientsCount = await _unitOfWork.Repository<Patient>()
+                    .CountAsync(p => p.LabID == request.LabID);
+            }
 
             return new DashboardReportDto
             {
@@ -57,15 +92,22 @@ namespace Application.Features.Reports.Queries
                 InProgressCases = cases.Count(c => c.Status == CaseStatus.InProgress || c.Status == CaseStatus.QC),
                 ReadyCases = cases.Count(c => c.Status == CaseStatus.Ready),
                 OverdueCases = cases.Count(c => c.DueDate < today && c.Status != CaseStatus.Delivered && c.Status != CaseStatus.Cancelled),
-                TodayRevenue = cases.Where(c => c.DeliveredDate?.Date == today).Sum(c => c.TotalPrice),
-                MonthRevenue = cases.Where(c => c.DeliveredDate >= monthStart).Sum(c => c.TotalPrice),
-                OutstandingBalance = invoices.Sum(i => i.Balance),
-                TotalInventoryValue = materials.Sum(m => m.QtyOnHand * m.UnitCost),
+                // Financial aggregates are only exposed to financial-report holders.
+                TodayRevenue = canSeeFinancials
+                    ? cases.Where(c => c.DeliveredDate?.Date == today).Sum(c => c.TotalPrice)
+                    : 0,
+                MonthRevenue = canSeeFinancials
+                    ? cases.Where(c => c.DeliveredDate >= monthStart).Sum(c => c.TotalPrice)
+                    : 0,
+                OutstandingBalance = canSeeFinancials ? invoices.Sum(i => i.Balance) : 0,
+                TotalInventoryValue = canSeeFinancials ? materials.Sum(m => m.QtyOnHand * m.UnitCost) : 0,
                 LowStockCount = materials.Count(m => m.QtyOnHand < m.MinStockLevel),
                 TotalClinics = clinicsCount,
                 TotalDentists = dentistsCount,
                 TotalPatients = patientsCount,
-                PendingInvoices = invoices.Count(i => i.Balance > 0 && i.Status != InvoiceStatus.Cancelled),
+                PendingInvoices = canSeeFinancials
+                    ? invoices.Count(i => i.Balance > 0 && i.Status != InvoiceStatus.Cancelled)
+                    : 0,
                 CompletedCases = cases.Count(c => c.Status == CaseStatus.Delivered || c.Status == CaseStatus.Ready),
                 StatusBreakdown = cases
                     .GroupBy(c => c.Status)
@@ -87,7 +129,7 @@ namespace Application.Features.Reports.Queries
                         Priority = c.Priority.ToString(),
                         DueDate = c.DueDate,
                         ItemCount = c.CaseItems?.Count ?? 0,
-                        TotalPrice = c.TotalPrice
+                        TotalPrice = canSeeCasePrices ? c.TotalPrice : 0
                     }).ToList(),
                 OverdueInvoices = invoices.Where(i => i.Status == InvoiceStatus.Overdue).Take(5)
                     .Select(i => new InvoiceListDto
@@ -112,6 +154,28 @@ namespace Application.Features.Reports.Queries
                     CreatedAt = a.CreatedAt
                 }).ToList()
             };
+        }
+
+        /// <summary>
+        /// Row-level scope: technicians only see cases they have a step on, and clinic/dentist
+        /// portal users only see their own cases.
+        /// </summary>
+        private IEnumerable<Case> ApplyCaseScope(IEnumerable<Case> cases)
+        {
+            var linkedType = _currentUser.LinkedEntityType;
+            var linkedId = _currentUser.LinkedEntityId;
+            if (!linkedId.HasValue) return cases;
+
+            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.CaseSteps.Any(s => s.TechnicianID == linkedId.Value));
+
+            if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.ClinicID == linkedId.Value);
+
+            if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.DentistID == linkedId.Value);
+
+            return cases;
         }
     }
 }

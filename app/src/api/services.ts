@@ -55,8 +55,10 @@ import type {
   SupplierDto,
   SupplierLookupDto,
   SupplierPayload,
+  TechnicianBalanceDto,
   TechnicianDto,
   TechnicianPayload,
+  TechnicianStatementDto,
   UpdateCaseStepPayload,
   UnitDto,
   UnitPayload,
@@ -154,11 +156,7 @@ export const caseRequestsService = {
   uploadAttachment: (id: number, file: File) => {
     const formData = new FormData();
     formData.append('file', file);
-    return data(
-      api.post<CaseRequestAttachmentDto>(`/CaseRequests/${id}/attachments`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      }),
-    );
+    return data(api.post<CaseRequestAttachmentDto>(`/CaseRequests/${id}/attachments`, formData));
   },
   deleteAttachment: (id: number, attachmentId: number) =>
     data(api.delete<boolean>(`/CaseRequests/${id}/attachments/${attachmentId}`)),
@@ -201,6 +199,14 @@ export const techniciansService = {
   create: (payload: TechnicianPayload) => data(api.post<number>('/Technicians', payload)),
   update: (id: number, payload: TechnicianPayload) => data(api.put<boolean>(`/Technicians/${id}`, payload)),
   delete: (id: number) => data(api.delete<boolean>(`/Technicians/${id}`)),
+  balances: (labId: number) =>
+    data(api.get<TechnicianBalanceDto[]>('/Technicians/balances', { params: { labId } })),
+  statement: (technicianId: number, labId: number, from?: string, to?: string) =>
+    data(
+      api.get<TechnicianStatementDto>(`/Technicians/${technicianId}/statement`, {
+        params: { labId, from: from || undefined, to: to || undefined },
+      }),
+    ),
 };
 
 export const productsService = {

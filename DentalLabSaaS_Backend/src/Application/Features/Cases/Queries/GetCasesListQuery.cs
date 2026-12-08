@@ -1,7 +1,10 @@
 using Application.DTOs;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -19,16 +22,20 @@ namespace Application.Features.Cases.Queries
     public class GetCasesListQueryHandler : IRequestHandler<GetCasesListQuery, PaginatedList<CaseListDto>>
     {
         private readonly ICaseRepository _caseRepository;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetCasesListQueryHandler(ICaseRepository caseRepository)
+        public GetCasesListQueryHandler(ICaseRepository caseRepository, ICurrentUserService currentUser)
         {
             _caseRepository = caseRepository;
+            _currentUser = currentUser;
         }
 
         public async Task<PaginatedList<CaseListDto>> Handle(GetCasesListQuery request, CancellationToken cancellationToken)
         {
             var cases = await _caseRepository.GetByLabAsync(request.LabID, request.Status);
-            var query = cases.Where(c => !c.IsDeleted).AsQueryable();
+            var query = cases.Where(c => !c.IsDeleted);
+
+            query = ApplyRowScope(query);
 
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
             {
@@ -37,8 +44,11 @@ namespace Application.Features.Cases.Queries
                     (c.Clinic != null && c.Clinic.ClinicName.Contains(request.SearchTerm)));
             }
 
-            var totalCount = query.Count();
-            var items = query
+            var canSeePrices = await _currentUser.HasPermissionAsync("pricing.view");
+
+            var filtered = query.ToList();
+            var totalCount = filtered.Count;
+            var items = filtered
                 .Skip((request.Page - 1) * request.PageSize)
                 .Take(request.PageSize)
                 .Select(c => new CaseListDto
@@ -55,10 +65,32 @@ namespace Application.Features.Cases.Queries
                     Priority = c.Priority.ToString(),
                     DueDate = c.DueDate,
                     ItemCount = c.CaseItems.Count,
-                    TotalPrice = c.TotalPrice
+                    TotalPrice = canSeePrices ? c.TotalPrice : 0
                 }).ToList();
 
             return new PaginatedList<CaseListDto>(items, totalCount, request.Page, request.PageSize);
+        }
+
+        /// <summary>
+        /// Row-level scope: technicians only see cases with a step assigned to them, while
+        /// clinic and dentist portal users only see their own cases.
+        /// </summary>
+        private IEnumerable<Case> ApplyRowScope(IEnumerable<Case> cases)
+        {
+            var linkedType = _currentUser.LinkedEntityType;
+            var linkedId = _currentUser.LinkedEntityId;
+            if (!linkedId.HasValue) return cases;
+
+            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.CaseSteps.Any(s => s.TechnicianID == linkedId.Value));
+
+            if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.ClinicID == linkedId.Value);
+
+            if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
+                return cases.Where(c => c.DentistID == linkedId.Value);
+
+            return cases;
         }
     }
 

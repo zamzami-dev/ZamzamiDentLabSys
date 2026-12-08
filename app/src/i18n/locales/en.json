@@ -3,6 +3,41 @@
     "name": "DentalLab Pro",
     "tagline": "Dental Laboratory Management System"
   },
+  "toothPicker": {
+    "title": "Tooth Selection",
+    "upper": "Upper Arch",
+    "lower": "Lower Arch",
+    "right": "Right",
+    "left": "Left",
+    "quadrants": {
+      "ur": "Upper Right",
+      "ul": "Upper Left",
+      "ll": "Lower Left",
+      "lr": "Lower Right"
+    },
+    "statusMap": "Tooth Status",
+    "states": {
+      "healthy": "Healthy",
+      "selected": "Selected",
+      "inProgress": "In Progress",
+      "completed": "Completed",
+      "rework": "Rework",
+      "excluded": "Excluded"
+    },
+    "quickUpper": "Upper",
+    "quickLower": "Lower",
+    "quickAll": "All",
+    "clear": "Clear",
+    "remove": "Remove",
+    "selected": "Selected: {{count}}",
+    "none": "No teeth selected",
+    "types": {
+      "incisor": "Incisor",
+      "canine": "Canine",
+      "premolar": "Premolar",
+      "molar": "Molar"
+    }
+  },
   "nav": {
     "dashboard": "Dashboard",
     "cases": "Cases",
@@ -27,6 +62,7 @@
     "workStages": "Work Stages",
     "pricing": "Technician Pricing",
     "notificationRules": "Notification Rules",
+    "auditLogs": "Audit Logs",
     "users": "Users",
     "roles": "Roles",
     "permissions": "Permissions",
@@ -40,12 +76,36 @@
       "operations": "Operations",
       "inventory": "Products & Inventory",
       "finance": "Finance",
-      "administration": "Administration"
+      "administration": "Administration",
+      "intake": "Intake",
+      "production": "Production",
+      "catalogue": "Catalogue",
+      "supply": "Supply & Inventory",
+      "billing": "Billing",
+      "treasury": "Treasury",
+      "analytics": "Analytics",
+      "craft": "Technical Team",
+      "access": "Users & Access",
+      "system": "System"
     },
     "version": "Version 1.0",
     "quickSearch": "Quick search",
     "quickSearchHint": "Jump to a page or search for an action",
     "quickSearchEmpty": "No results"
+  },
+  "profile": {
+    "subtitle": "Your account details and system permissions.",
+    "accountInfo": "Account Information",
+    "permissions": "Permissions",
+    "noPermissions": "No permissions are assigned to this account.",
+    "goToSettings": "Settings",
+    "fields": {
+      "username": "Username",
+      "email": "Email",
+      "role": "Role",
+      "lab": "Laboratory",
+      "userId": "User ID"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -511,7 +571,52 @@
     "email": "Email",
     "status": "Status",
     "active": "Active",
-    "inactive": "Inactive"
+    "inactive": "Inactive",
+    "tabs": {
+      "list": "Technicians",
+      "balances": "Balances & Statements"
+    },
+    "balancesTitle": "Technician Balances",
+    "balanceHint": "Balances are derived from the wages of executed case stages (percentage or fixed amounts).",
+    "columns": {
+      "technician": "Technician",
+      "specialty": "Specialty",
+      "percentage": "Percentage Wages",
+      "fixed": "Fixed Wages",
+      "pending": "Pending",
+      "accrued": "Accrued",
+      "total": "Balance",
+      "stages": "Stages",
+      "lastAccrued": "Last Accrual"
+    },
+    "statement": {
+      "title": "Technician Statement",
+      "open": "Statement",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "allPeriods": "All periods",
+      "lineCount": "Lines: {{count}}",
+      "noLines": "No transactions in this period",
+      "case": "Case #",
+      "clinic": "Clinic",
+      "stage": "Stage",
+      "product": "Product",
+      "wageType": "Wage Type",
+      "amount": "Amount",
+      "date": "Date",
+      "status": "Wage Status",
+      "summary": "Balance Summary"
+    },
+    "wageTypes": {
+      "percentage": "Percentage",
+      "fixed": "Fixed Amount"
+    },
+    "accrualStatuses": {
+      "pending": "Pending",
+      "accrued": "Accrued",
+      "reversed": "Reversed"
+    }
   },
   "workStages": {
     "title": "Work Stages",
@@ -545,6 +650,10 @@
     "never": "Never",
     "search": "Search users...",
     "empty": "No users found.",
+    "linkedEntityType": "Linked entity type",
+    "linkedEntityID": "Linked entity ID",
+    "linkedEntityNone": "Not linked",
+    "linkedEntityHint": "Link the account to a technician, dentist or clinic to scope what it can see.",
     "cannotDeleteSelf": "You cannot delete your own account.",
     "created": "User created successfully.",
     "updated": "User updated successfully.",
@@ -602,7 +711,10 @@
       "reports": "Reports",
       "users": "Users",
       "roles": "Roles",
-      "settings": "Settings"
+      "settings": "Settings",
+      "qc": "Quality Control",
+      "delivery": "Delivery",
+      "auditLogs": "Audit Logs"
     },
     "actions": {
       "view": "View",
@@ -613,7 +725,11 @@
       "receive": "Receive",
       "pay": "Pay",
       "post": "Post",
-      "settle": "Settle"
+      "settle": "Settle",
+      "assign": "Assign",
+      "approve": "Approve",
+      "steps": "Work steps",
+      "financial": "Financial data"
     }
   },
   "login": {
@@ -780,8 +896,11 @@
     "print": {
       "title": "Printing & Export Settings",
       "logo": "Laboratory Logo",
-      "logoHint": "The logo appears in the header of every printed page. Allowed: PNG, JPG, or WEBP up to 2 MB.",
+      "logoHint": "The logo appears in the header of every printed page. Allowed: PNG, JPG, or WEBP up to 5 MB.",
       "uploadLogo": "Upload Logo",
+      "logoUploaded": "Logo uploaded successfully.",
+      "logoSizeError": "Logo size exceeds the allowed limit (5 MB).",
+      "logoTypeError": "Unsupported logo format. Use PNG, JPG, or WEBP.",
       "headerText": "Extra Header Text",
       "footerText": "Footer Text",
       "elements": "Elements Shown in Header & Footer",

@@ -14,6 +14,14 @@ export interface Case {
   shade: string;
   notes: string;
   steps: CaseStep[];
+  items: CaseItem[];
+}
+
+export interface CaseItem {
+  id: number;
+  productName: string;
+  toothNumbers: string;
+  quantity: number;
 }
 
 export interface CaseStep {

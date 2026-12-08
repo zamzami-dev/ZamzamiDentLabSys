@@ -262,7 +262,7 @@ export default function Suppliers() {
       />
 
       <Dialog open={Boolean(statementTarget)} onOpenChange={(open) => { if (!open) { setStatementTarget(null); setStatement(null); } }}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {t('suppliers.statementTitle')} — {statementTarget?.supplierName ?? ''}

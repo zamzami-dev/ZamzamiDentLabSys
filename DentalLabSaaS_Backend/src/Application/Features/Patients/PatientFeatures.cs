@@ -19,16 +19,37 @@ namespace Application.Features.Patients
     public class GetPatientsListQueryHandler : IRequestHandler<GetPatientsListQuery, List<PatientDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetPatientsListQueryHandler(IUnitOfWork unitOfWork)
+        public GetPatientsListQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<List<PatientDto>> Handle(GetPatientsListQuery request, CancellationToken cancellationToken)
         {
             var patients = (await _unitOfWork.Repository<Patient>()
                 .FindAsync(p => p.LabID == request.LabID)).ToList();
+
+            // Linked users only see patients that belong to their clinic.
+            var linkedType = _currentUser.LinkedEntityType;
+            var linkedId = _currentUser.LinkedEntityId;
+            if (linkedId.HasValue)
+            {
+                if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
+                {
+                    patients = patients.Where(p => p.ClinicID == linkedId.Value).ToList();
+                }
+                else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
+                {
+                    var dentist = await _unitOfWork.Repository<Dentist>().GetByIdAsync(linkedId.Value);
+                    if (dentist?.ClinicID == null)
+                        patients = new List<Patient>();
+                    else
+                        patients = patients.Where(p => p.ClinicID == dentist.ClinicID.Value).ToList();
+                }
+            }
 
             if (request.ClinicID.HasValue)
                 patients = patients.Where(p => p.ClinicID == request.ClinicID.Value).ToList();

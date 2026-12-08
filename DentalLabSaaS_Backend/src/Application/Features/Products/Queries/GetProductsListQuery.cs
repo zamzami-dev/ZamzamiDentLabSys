@@ -1,6 +1,7 @@
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Interfaces.Repositories;
+using Domain.Interfaces.Services;
 using MediatR;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,10 +15,12 @@ namespace Application.Features.Products.Queries
     public class GetProductsListQueryHandler : IRequestHandler<GetProductsListQuery, List<ProductDto>>
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ICurrentUserService _currentUser;
 
-        public GetProductsListQueryHandler(IUnitOfWork unitOfWork)
+        public GetProductsListQueryHandler(IUnitOfWork unitOfWork, ICurrentUserService currentUser)
         {
             _unitOfWork = unitOfWork;
+            _currentUser = currentUser;
         }
 
         public async Task<List<ProductDto>> Handle(GetProductsListQuery request, CancellationToken cancellationToken)
@@ -52,6 +55,9 @@ namespace Application.Features.Products.Queries
                     g => g.Key,
                     g => g.Sum(pm => pm.QtyPerUnit * (materials.TryGetValue(pm.MaterialID ?? 0, out var material) ? material.UnitCost : 0)));
 
+            // Prices and material costs are hidden from roles that only need the catalogue.
+            var canSeePrices = await _currentUser.HasPermissionAsync("pricing.view");
+
             return filtered.Select(p => new ProductDto
             {
                 ProductID = p.ProductID,
@@ -64,11 +70,13 @@ namespace Application.Features.Products.Queries
                 UnitID = p.UnitID,
                 UnitName = p.UnitID.HasValue && units.TryGetValue(p.UnitID.Value, out var unit) ? unit.Name : null,
                 Material = p.Material,
-                BasePrice = p.BasePrice,
+                BasePrice = canSeePrices ? p.BasePrice : 0,
                 TurnaroundDays = p.TurnaroundDays,
                 RequiresShade = p.RequiresShade,
                 IsActive = p.IsActive,
-                MaterialCost = materialCosts.TryGetValue(p.ProductID, out var cost) ? cost : 0
+                MaterialCost = canSeePrices
+                    ? (materialCosts.TryGetValue(p.ProductID, out var cost) ? cost : 0)
+                    : 0
             }).ToList();
         }
     }
