@@ -362,13 +362,14 @@ namespace Application.Features.CaseRequests
                     ? route
                     : defaultStages.Select(s => s.StageTypeID).ToList();
 
-                foreach (var stageId in stageIds)
+                for (var index = 0; index < stageIds.Count; index++)
                 {
                     caseEntity.CaseSteps.Add(new CaseStep
                     {
                         CaseItem = item,
-                        StageTypeID = stageId,
-                        Status = StepStatus.Pending
+                        StageTypeID = stageIds[index],
+                        Status = StepStatus.Pending,
+                        SortOrder = index + 1
                     });
                 }
             }

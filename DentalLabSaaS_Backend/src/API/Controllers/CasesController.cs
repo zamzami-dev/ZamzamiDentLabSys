@@ -86,7 +86,7 @@ namespace API.Controllers
             return Ok(result);
         }
 
-        [HttpPut("{id}/steps/{stepId}")]
+        [HttpPut("{id}/steps/{stepId:int}")]
         [Permission("cases.steps")]
         [ProducesResponseType(typeof(bool), 200)]
         public async Task<ActionResult<bool>> UpdateStep(int id, int stepId, [FromBody] UpdateCaseStepCommandData data)
@@ -101,6 +101,33 @@ namespace API.Controllers
                 data.IsRework,
                 data.FaultSide,
                 data.ReworkFactor));
+            return Ok(result);
+        }
+
+        [HttpPost("{id}/steps")]
+        [Permission("cases.update")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> AddStep(int id, [FromBody] AddCaseStepCommandData data)
+        {
+            var result = await _mediator.Send(new AddCaseStepCommand(id, data));
+            return Ok(result);
+        }
+
+        [HttpDelete("{id}/steps/{stepId:int}")]
+        [Permission("cases.update")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> DeleteStep(int id, int stepId)
+        {
+            var result = await _mediator.Send(new DeleteCaseStepCommand(id, stepId));
+            return Ok(result);
+        }
+
+        [HttpPut("{id}/steps/order")]
+        [Permission("cases.update")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> ReorderSteps(int id, [FromBody] ReorderCaseStepsCommandData data)
+        {
+            var result = await _mediator.Send(new ReorderCaseStepsCommand(id, data));
             return Ok(result);
         }
 

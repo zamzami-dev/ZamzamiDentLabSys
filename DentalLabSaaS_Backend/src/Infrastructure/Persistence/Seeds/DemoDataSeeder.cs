@@ -254,6 +254,7 @@ namespace Infrastructure.Persistence.Seeds
                         Case = labCase,
                         CaseItem = item,
                         StageType = stages[s],
+                        SortOrder = s + 1,
                         Technician = done ? technicians[s % technicians.Length] : null,
                         Status = done ? StepStatus.Done : StepStatus.Pending,
                         StartedAt = done ? received.AddHours(s * 3) : null,

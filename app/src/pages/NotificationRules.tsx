@@ -44,6 +44,7 @@ const NOTIFICATION_TYPES = [
   'PaymentReceived',
   'InvoiceOverdue',
   'SystemAlert',
+  'CaseAssigned',
 ] as const;
 
 const AUDIENCE_TYPES = [

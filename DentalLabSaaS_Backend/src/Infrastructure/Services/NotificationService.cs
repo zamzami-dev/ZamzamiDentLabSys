@@ -33,7 +33,8 @@ namespace Infrastructure.Services
             [NotificationType.PaymentReceived] = new[] { "invoices.view", "payments.view" },
             [NotificationType.InvoiceOverdue] = new[] { "invoices.view" },
             [NotificationType.ReworkRequest] = new[] { "cases.update" },
-            [NotificationType.SystemAlert] = new[] { "notifications.view" }
+            [NotificationType.SystemAlert] = new[] { "notifications.view" },
+            [NotificationType.CaseAssigned] = new[] { "cases.steps" }
         };
 
         public NotificationService(

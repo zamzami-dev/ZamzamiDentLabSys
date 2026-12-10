@@ -17,6 +17,8 @@ namespace Domain.Entities
         public int? ItemID { get; set; }
         public int StageTypeID { get; set; }
         public int? TechnicianID { get; set; }
+        /// <summary>ترتيب المرحلة داخل البند (1-based) لإعادة الترتيب اليدوي.</summary>
+        public int SortOrder { get; set; } = 0;
         public StepStatus Status { get; set; } = StepStatus.Pending;
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }

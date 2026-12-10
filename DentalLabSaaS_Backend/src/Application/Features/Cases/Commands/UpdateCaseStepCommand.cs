@@ -52,6 +52,13 @@ namespace Application.Features.Cases.Commands
             if (caseEntity == null || caseEntity.LabID != labId || caseEntity.IsDeleted)
                 throw new NotFoundException(nameof(Case), request.CaseID);
 
+            if (caseEntity.Status is CaseStatus.Delivered or CaseStatus.Cancelled)
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        "Status", "Delivered or cancelled cases cannot be modified.")
+                });
+
             var step = caseEntity.CaseSteps.FirstOrDefault(s => s.StepID == request.StepID);
             if (step == null)
                 throw new NotFoundException(nameof(CaseStep), request.StepID);
@@ -126,7 +133,7 @@ namespace Application.Features.Cases.Commands
                 request, cancellationToken);
 
             var previousStatus = caseEntity.Status;
-            caseEntity.Status = CalculateCaseStatus(caseEntity);
+            caseEntity.Status = CaseStatusCalculator.Calculate(caseEntity);
             caseEntity.UpdatedAt = now;
 
             await _unitOfWork.SaveChangesAsync();
@@ -140,7 +147,7 @@ namespace Application.Features.Cases.Commands
             }
 
             await NotifyStepEventsAsync(labId, caseEntity, step, technicianId,
-                request, previousStatus);
+                request, previousStatus, changingAssignment);
 
             return true;
         }
@@ -151,9 +158,42 @@ namespace Application.Features.Cases.Commands
             CaseStep step,
             int? technicianId,
             UpdateCaseStepCommand request,
-            CaseStatus previousStatus)
+            CaseStatus previousStatus,
+            bool assignmentChanged)
         {
             var isRework = request.IsRework || request.QCPassed == false;
+
+            // إشعار الفني عند إسناد المرحلة إليه أو تغيير المسؤول عنها.
+            if (assignmentChanged && technicianId.HasValue)
+            {
+                var assignedUser = (await _unitOfWork.Repository<User>()
+                        .FindAsync(u => u.LabID == labId &&
+                                        !u.IsDeleted &&
+                                        u.IsActive &&
+                                        u.LinkedEntityType == "Technician" &&
+                                        u.LinkedEntityID == technicianId.Value))
+                    .FirstOrDefault();
+
+                if (assignedUser != null)
+                {
+                    await _notification.SendNotificationAsync(
+                        labId,
+                        assignedUser.Id,
+                        NotificationType.CaseAssigned,
+                        "تم إسناد مرحلة",
+                        $"تم إسناد مرحلة {step.StageType?.StageName ?? "غير محددة"} في الحالة {caseEntity.CaseNumber} إليك.",
+                        "Case",
+                        caseEntity.CaseID,
+                        templateKey: "caseAssigned",
+                        templateData: System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            caseNumber = caseEntity.CaseNumber,
+                            stageName = step.StageType?.StageName,
+                            technicianName = assignedUser.FullName
+                        }));
+                }
+            }
+
             if (isRework && technicianId.HasValue)
             {
                 var technicianUser = (await _unitOfWork.Repository<User>()
@@ -272,39 +312,6 @@ namespace Application.Features.Cases.Commands
             target.ReworkFactor = calculation.ReworkFactor;
             target.FinalAmount = calculation.FinalAmount;
             target.Notes = request.Remarks;
-        }
-
-        private static CaseStatus CalculateCaseStatus(Case caseEntity)
-        {
-            if (caseEntity.Status is CaseStatus.Delivered or CaseStatus.Cancelled)
-                return caseEntity.Status;
-
-            var steps = caseEntity.CaseSteps.ToList();
-            if (steps.Count == 0)
-                return caseEntity.Status;
-
-            var qcSteps = steps.Where(s => s.StageType?.IsQCStage == true).ToList();
-            if (qcSteps.Any(s => s.QCPassed == false))
-                return CaseStatus.Rework;
-
-            if (steps.Any(s => s.Status == StepStatus.InProgress))
-            {
-                return steps.Any(s => s.Status == StepStatus.InProgress && s.StageType?.IsQCStage == true)
-                    ? CaseStatus.QC
-                    : CaseStatus.InProgress;
-            }
-
-            if (steps.All(s => s.Status is StepStatus.Done or StepStatus.Skipped))
-            {
-                if (qcSteps.Count == 0 || qcSteps.All(s => s.QCPassed == true))
-                    return CaseStatus.Ready;
-                return CaseStatus.QC;
-            }
-
-            if (steps.Any(s => s.Status is StepStatus.Done or StepStatus.Skipped))
-                return CaseStatus.InProgress;
-
-            return CaseStatus.Received;
         }
     }
 }

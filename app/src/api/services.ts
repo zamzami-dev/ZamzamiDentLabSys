@@ -51,6 +51,8 @@ import type {
   SalaryPaymentDto,
   SalaryEmployeeDto,
   ShadeDto,
+  AddCaseStepPayload,
+  ReorderCaseStepsPayload,
   StockAlertDto,
   SupplierDto,
   SupplierLookupDto,
@@ -142,6 +144,12 @@ export const casesService = {
     data(api.put<boolean>(`/Cases/${id}/status`, { status, remarks })),
   updateStep: (caseId: number, stepId: number, payload: UpdateCaseStepPayload) =>
     data(api.put<boolean>(`/Cases/${caseId}/steps/${stepId}`, payload)),
+  addStep: (caseId: number, payload: AddCaseStepPayload) =>
+    data(api.post<boolean>(`/Cases/${caseId}/steps`, payload)),
+  deleteStep: (caseId: number, stepId: number) =>
+    data(api.delete<boolean>(`/Cases/${caseId}/steps/${stepId}`)),
+  reorderSteps: (caseId: number, payload: ReorderCaseStepsPayload) =>
+    data(api.put<boolean>(`/Cases/${caseId}/steps/order`, payload)),
   delete: (id: number) => data(api.delete<boolean>(`/Cases/${id}`)),
 };
 

@@ -109,14 +109,20 @@ namespace Application.Features.Cases.Queries
                     LineTotal = canSeePrices ? i.LineTotal : 0,
                     Notes = i.Notes
                 }).ToList(),
-                Steps = caseEntity.CaseSteps.Select(s => new CaseStepDto
+                Steps = caseEntity.CaseSteps
+                    .OrderBy(s => s.ItemID)
+                    .ThenBy(s => s.SortOrder)
+                    .ThenBy(s => s.StepID)
+                    .Select(s => new CaseStepDto
                 {
                     StepID = s.StepID,
                     ItemID = s.ItemID,
+                    StageTypeID = s.StageTypeID,
                     ProductName = s.CaseItem?.Product?.ProductName,
                     ProductNameAr = s.CaseItem?.Product?.ProductNameAr,
                     StageName = s.StageType?.StageName ?? "",
                     StageNameAr = s.StageType?.StageNameAr,
+                    SortOrder = s.SortOrder,
                     TechnicianID = s.TechnicianID,
                     TechnicianName = s.Technician != null ? $"{s.Technician.FirstName} {s.Technician.LastName}" : null,
                     TechnicianNameAr = s.Technician != null ? $"{s.Technician.FirstNameAr} {s.Technician.LastNameAr}".Trim() : null,

@@ -106,10 +106,12 @@ export interface CaseItemDto {
 export interface CaseStepDto {
   stepID: number;
   itemID?: number | null;
+  stageTypeID: number;
   productName?: string | null;
   productNameAr?: string | null;
   stageName: string;
   stageNameAr?: string | null;
+  sortOrder: number;
   technicianID?: number | null;
   technicianName?: string | null;
   technicianNameAr?: string | null;
@@ -1083,6 +1085,16 @@ export interface UpdateCaseStepPayload {
   isRework?: boolean;
   faultSide?: number | null;
   reworkFactor?: number | null;
+}
+
+export interface AddCaseStepPayload {
+  itemID?: number | null;
+  stageTypeID: number;
+}
+
+export interface ReorderCaseStepsPayload {
+  itemID?: number | null;
+  stepIDs: number[];
 }
 
 export interface ExpenseDto {

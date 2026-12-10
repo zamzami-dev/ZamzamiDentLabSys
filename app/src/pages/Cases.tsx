@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/auth/AuthContext';
-import { casesService, techniciansService } from '@/api/services';
+import { casesService, techniciansService, workStagesService } from '@/api/services';
 import { mapCase, mapTechnician } from '@/api/mappers';
 import { CASE_STATUS_NUM } from '@/api/mappers';
 import { hasPermission } from '@/auth/access';
 import { getErrorMessage } from '@/api/client';
 import type { Case, CaseStatus, Technician } from '@/types';
+import type { WorkStageDto } from '@/api/types';
 import { CaseFormDialog, CaseDetailsDialog, CasesList } from './cases-components';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -16,6 +17,7 @@ export default function Cases() {
   const labId = user?.labID ?? 1;
   const canUpdateSteps = hasPermission(user, 'cases.steps');
   const canUpdateCases = hasPermission(user, 'cases.update');
+  const canAssignSteps = hasPermission(user, 'cases.assign');
 
   const [formDialogOpen, setFormDialogOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -24,6 +26,7 @@ export default function Cases() {
   const [detailsCase, setDetailsCase] = useState<Case | null>(null);
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [technicians, setTechnicians] = useState<Technician[]>([]);
+  const [workStages, setWorkStages] = useState<WorkStageDto[]>([]);
 
   // Load technicians for step assignment
   useEffect(() => {
@@ -34,6 +37,19 @@ export default function Cases() {
       })
       .catch((error) => {
         console.error('Failed to load technicians:', error);
+      });
+    return () => { mounted = false; };
+  }, [labId]);
+
+  // Load the lab stage catalogue for adding stages to an item.
+  useEffect(() => {
+    let mounted = true;
+    workStagesService.list(labId)
+      .then((stages) => {
+        if (mounted) setWorkStages(stages);
+      })
+      .catch((error) => {
+        console.error('Failed to load work stages:', error);
       });
     return () => { mounted = false; };
   }, [labId]);
@@ -176,7 +192,9 @@ export default function Cases() {
             <CaseDetailsDialog
               caseData={detailsCase}
               technicians={technicians}
+              workStages={workStages}
               canUpdate={canUpdateSteps}
+              canAssign={canAssignSteps}
               canEdit={canEditDetails}
               onEdit={handleEditCase}
               onUpdated={handleDetailsUpdated}

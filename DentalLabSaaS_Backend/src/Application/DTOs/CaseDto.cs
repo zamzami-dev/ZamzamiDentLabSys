@@ -66,6 +66,7 @@ namespace Application.DTOs
     {
         public int StepID { get; set; }
         public int? ItemID { get; set; }
+        public int StageTypeID { get; set; }
         public string? ProductName { get; set; }
         public string? ProductNameAr { get; set; }
         public string StageName { get; set; } = string.Empty;
@@ -73,6 +74,7 @@ namespace Application.DTOs
         public int? TechnicianID { get; set; }
         public string? TechnicianName { get; set; }
         public string? TechnicianNameAr { get; set; }
+        public int SortOrder { get; set; }
         public string Status { get; set; } = string.Empty;
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }

@@ -8,6 +8,7 @@ namespace Domain.Enums
         ReworkRequest = 4,
         PaymentReceived = 5,
         InvoiceOverdue = 6,
-        SystemAlert = 7
+        SystemAlert = 7,
+        CaseAssigned = 8
     }
 }

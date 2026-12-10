@@ -581,6 +581,9 @@ namespace Infrastructure.Migrations
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
                     b.Property<int>("StageTypeID")
                         .HasColumnType("int");
 

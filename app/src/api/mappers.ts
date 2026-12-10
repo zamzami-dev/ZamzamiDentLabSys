@@ -62,7 +62,7 @@ const STEP_STATUS_MAP: Record<string, CaseStep['status']> = {
   Done: 'completed',
   InProgress: 'in_progress',
   Pending: 'pending',
-  Skipped: 'pending',
+  Skipped: 'skipped',
 };
 
 const INVOICE_STATUS_MAP: Record<string, Invoice['status']> = {
@@ -239,8 +239,10 @@ function mapCaseStep(dto: CaseStepDto): CaseStep {
   return {
     id: dto.stepID,
     itemID: dto.itemID ?? null,
+    stageTypeID: dto.stageTypeID,
     productName: dto.productName ?? null,
     name: dto.stageName,
+    sortOrder: dto.sortOrder,
     status: STEP_STATUS_MAP[dto.status] ?? 'pending',
     technicianID: dto.technicianID ?? null,
     technician: dto.technicianName ?? '',

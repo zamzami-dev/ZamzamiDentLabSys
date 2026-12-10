@@ -253,6 +253,12 @@
       "completed": "مكتملة",
       "skipped": "متجاوزة"
     },
+    "addStage": "إضافة مرحلة",
+    "selectStage": "اختر مرحلة",
+    "removeStage": "حذف المرحلة",
+    "moveStageUp": "تحريك لأعلى",
+    "moveStageDown": "تحريك لأسفل",
+    "confirmRemoveStage": "هل تريد حذف هذه المرحلة؟ لا يمكن حذف مرحلة بدأت بالفعل.",
     "technician": "الفني",
     "qcResult": "نتيجة فحص الجودة",
     "qcPass": "ناجح",
@@ -852,7 +858,8 @@
       "ReworkRequest": "طلب إعادة عمل",
       "PaymentReceived": "دفعة مستلمة",
       "InvoiceOverdue": "فاتورة متأخرة",
-      "SystemAlert": "تنبيه نظام"
+      "SystemAlert": "تنبيه نظام",
+      "CaseAssigned": "إسناد مرحلة"
     },
     "audiences": {
       "all": "كل المستخدمين",
@@ -890,6 +897,10 @@
       "reworkRequest": {
         "title": "طلب إعادة عمل",
         "body": "الحالة {{caseNumber}} تحتاج إعادة عمل في مرحلة {{stageName}}."
+      },
+      "caseAssigned": {
+        "title": "تم إسناد مرحلة",
+        "body": "تم إسناد مرحلة {{stageName}} في الحالة {{caseNumber}} إليك."
       },
       "test": {
         "title": "إشعار تجريبي",
@@ -962,7 +973,8 @@
       "ReworkRequest": "طلب إعادة عمل",
       "PaymentReceived": "تم استلام دفعة",
       "InvoiceOverdue": "فاتورة متأخرة",
-      "SystemAlert": "تنبيه نظام"
+      "SystemAlert": "تنبيه نظام",
+      "CaseAssigned": "إسناد مرحلة"
     },
     "changePassword": "تغيير كلمة المرور",
     "currentPassword": "كلمة المرور الحالية",

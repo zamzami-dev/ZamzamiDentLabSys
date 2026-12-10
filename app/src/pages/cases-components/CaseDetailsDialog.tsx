@@ -9,16 +9,21 @@ import { cn } from '@/lib/utils';
 import { casesService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { localizedText } from '@/api/mappers';
-import { CheckCircle, Pencil, Save } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import { ToothStatusChart } from '@/components/common/ToothPicker';
 import { parseTeeth, type ToothState } from '@/lib/teeth';
 import type { Case, CaseStep, Technician } from '@/types';
+import type { WorkStageDto } from '@/api/types';
 
 interface CaseDetailsDialogProps {
   caseData: Case | null;
   technicians: Technician[];
+  /** Lab stage catalogue, used to add stages to an item. */
+  workStages: WorkStageDto[];
   canUpdate: boolean;
-  /** Header data/items may be edited (cases.update and not delivered/cancelled). */
+  /** May reassign a stage to another technician. */
+  canAssign: boolean;
+  /** Header data/items/stages may be managed (cases.update and not delivered/cancelled). */
   canEdit?: boolean;
   onEdit?: () => void;
   onUpdated: () => void;
@@ -58,7 +63,10 @@ function deriveCaseToothStates(caseData: Case): Record<number, ToothState> {
       state = 'excluded';
     } else if (steps.some((step) => step.isQcStage && step.qcPassed === false)) {
       state = 'rework';
-    } else if (steps.length > 0 && steps.every((step) => step.status === 'completed')) {
+    } else if (
+      steps.length > 0 &&
+      steps.every((step) => step.status === 'completed' || step.status === 'skipped')
+    ) {
       state = 'completed';
     } else if (steps.some((step) => step.status === 'in_progress')) {
       state = 'inProgress';
@@ -78,7 +86,14 @@ function StepRow({
   index,
   technicians,
   canUpdate,
+  canAssign,
   canApproveQc,
+  canManage,
+  canMoveUp,
+  canMoveDown,
+  onMoveUp,
+  onMoveDown,
+  onRemove,
   onUpdated,
 }: {
   caseId: number;
@@ -86,13 +101,20 @@ function StepRow({
   index: number;
   technicians: Technician[];
   canUpdate: boolean;
+  canAssign: boolean;
   canApproveQc: boolean;
+  canManage: boolean;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onRemove: () => void;
   onUpdated: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const { date } = useFormat();
   const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed' | 'skipped'>(
-    step.status === 'completed' ? 'completed' : step.status
+    step.status
   );
   const [technicianId, setTechnicianId] = useState(() => {
     // Prefer the id from the API; fall back to a name match for older payloads.
@@ -134,6 +156,8 @@ function StepRow({
     }
   };
 
+  const isRemovable = canManage && step.status === 'pending';
+
   return (
     <div
       className={cn(
@@ -141,6 +165,7 @@ function StepRow({
         step.status === 'completed' && 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800',
         step.status === 'in_progress' && 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
         step.status === 'pending' && 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700',
+        step.status === 'skipped' && 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 opacity-75',
       )}
     >
       <div className="flex items-center gap-3">
@@ -150,12 +175,15 @@ function StepRow({
             step.status === 'completed' && 'bg-green-500 text-white',
             step.status === 'in_progress' && 'bg-amber-500 text-white',
             step.status === 'pending' && 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400',
+            step.status === 'skipped' && 'bg-slate-400 text-white',
           )}
         >
           {step.status === 'completed' ? <CheckCircle className="w-4 h-4" /> : index + 1}
         </div>
         <div className="flex-1">
-          <p className="font-medium text-sm">{step.name}</p>
+          <p className={cn('font-medium text-sm', step.status === 'skipped' && 'line-through')}>
+            {step.name}
+          </p>
           {step.technician && <p className="text-xs text-muted-foreground">{step.technician}</p>}
         </div>
         {step.startedAt && (
@@ -163,11 +191,45 @@ function StepRow({
             {step.completedAt ? `${date(step.startedAt)} → ${date(step.completedAt)}` : date(step.startedAt)}
           </div>
         )}
+        {canManage && (
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={!canMoveUp}
+              onClick={onMoveUp}
+              title={t('cases.moveStageUp')}
+            >
+              <ArrowUp className="w-3.5 h-3.5" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={!canMoveDown}
+              onClick={onMoveDown}
+              title={t('cases.moveStageDown')}
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="ghost"
+              disabled={!isRemovable}
+              onClick={onRemove}
+              title={t('cases.removeStage')}
+            >
+              <Trash2 className="w-3.5 h-3.5 text-destructive" />
+            </Button>
+          </div>
+        )}
       </div>
 
       {canUpdate && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+          <div className={cn('grid grid-cols-1 gap-2', canAssign ? 'md:grid-cols-4' : 'md:grid-cols-3')}>
             <select
               className="h-8 rounded-md border border-input bg-background px-2 text-xs"
               value={status}
@@ -178,18 +240,20 @@ function StepRow({
               <option value="completed">{t('cases.stepStatuses.completed')}</option>
               <option value="skipped">{t('cases.stepStatuses.skipped')}</option>
             </select>
-            <select
-              className="h-8 rounded-md border border-input bg-background px-2 text-xs"
-              value={technicianId}
-              onChange={(event) => setTechnicianId(event.target.value)}
-            >
-              <option value="">{t('cases.technician')}</option>
-              {technicians.map((technician) => (
-                <option key={technician.id} value={technician.id}>
-                  {localizedText(i18n.language, technician.name, technician.nameAr)}
-                </option>
-              ))}
-            </select>
+            {canAssign && (
+              <select
+                className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                value={technicianId}
+                onChange={(event) => setTechnicianId(event.target.value)}
+              >
+                <option value="">{t('cases.technician')}</option>
+                {technicians.map((technician) => (
+                  <option key={technician.id} value={technician.id}>
+                    {localizedText(i18n.language, technician.name, technician.nameAr)}
+                  </option>
+                ))}
+              </select>
+            )}
             {step.isQcStage && canApproveQc ? (
               <select
                 className="h-8 rounded-md border border-input bg-background px-2 text-xs"
@@ -252,7 +316,7 @@ function StepRow({
         </>
       )}
 
-      {step.isQcStage && canUpdate && (
+      {step.isQcStage && canUpdate && canApproveQc && (
         <Input
           className="h-8 text-xs"
           value={remarks}
@@ -266,15 +330,93 @@ function StepRow({
   );
 }
 
-export function CaseDetailsDialog({ caseData, technicians, canUpdate, canEdit, onEdit, onUpdated }: CaseDetailsDialogProps) {
+function StageAdder({
+  caseId,
+  itemId,
+  workStages,
+  existingStageIds,
+  onUpdated,
+}: {
+  caseId: number;
+  itemId: number;
+  workStages: WorkStageDto[];
+  existingStageIds: number[];
+  onUpdated: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const [stageTypeId, setStageTypeId] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const available = workStages.filter((stage) => !existingStageIds.includes(stage.stageTypeID));
+  if (available.length === 0) return null;
+
+  const add = async () => {
+    if (!stageTypeId) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await casesService.addStep(caseId, {
+        itemID: itemId,
+        stageTypeID: Number(stageTypeId),
+      });
+      setStageTypeId('');
+      onUpdated();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <select
+        className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+        value={stageTypeId}
+        onChange={(event) => setStageTypeId(event.target.value)}
+      >
+        <option value="">{t('cases.selectStage')}</option>
+        {available.map((stage) => (
+          <option key={stage.stageTypeID} value={stage.stageTypeID}>
+            {localizedText(i18n.language, stage.stageName, stage.stageNameAr)}
+          </option>
+        ))}
+      </select>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        disabled={!stageTypeId || saving}
+        onClick={() => void add()}
+      >
+        <Plus className="w-3.5 h-3.5 me-1" />
+        {t('cases.addStage')}
+      </Button>
+      {error && <span className="text-xs text-destructive">{error}</span>}
+    </div>
+  );
+}
+
+export function CaseDetailsDialog({
+  caseData,
+  technicians,
+  workStages,
+  canUpdate,
+  canAssign,
+  canEdit,
+  onEdit,
+  onUpdated,
+}: CaseDetailsDialogProps) {
   const { t, i18n } = useTranslation();
   const { date } = useFormat();
   const { user } = useAuth();
   const canApproveQc = hasPermission(user, 'qc.approve');
+  const [actionError, setActionError] = useState<string | null>(null);
 
   if (!caseData) return null;
 
-  // Group steps by case item
+  // Group steps by case item, keeping the backend sort order inside each group.
   const stepGroups = caseData.steps.reduce<{ key: string; label: string; steps: CaseStep[] }[]>(
     (groups, step) => {
       const key = step.itemID ? `item-${step.itemID}` : 'general';
@@ -290,8 +432,43 @@ export function CaseDetailsDialog({ caseData, technicians, canUpdate, canEdit, o
     []
   );
 
+  stepGroups.forEach((group) => {
+    group.steps.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.id - b.id);
+  });
+
   const toothStates = deriveCaseToothStates(caseData);
   const hasTeeth = Object.keys(toothStates).length > 0;
+
+  const moveStep = async (steps: CaseStep[], index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= steps.length) return;
+
+    const reordered = [...steps];
+    [reordered[index], reordered[target]] = [reordered[target], reordered[index]];
+
+    const itemId = steps.find((step) => step.itemID != null)?.itemID ?? null;
+    try {
+      setActionError(null);
+      await casesService.reorderSteps(caseData.id, {
+        itemID: itemId,
+        stepIDs: reordered.map((step) => step.id),
+      });
+      onUpdated();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    }
+  };
+
+  const removeStep = async (step: CaseStep) => {
+    if (!window.confirm(t('cases.confirmRemoveStage'))) return;
+    try {
+      setActionError(null);
+      await casesService.deleteStep(caseData.id, step.id);
+      onUpdated();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -364,28 +541,55 @@ export function CaseDetailsDialog({ caseData, technicians, canUpdate, canEdit, o
 
       <div>
         <h3 className="font-medium mb-3">{t('cases.steps')}</h3>
+        {actionError && <p className="text-xs text-destructive mb-2">{actionError}</p>}
         <div className="space-y-5">
-          {stepGroups.map((group) => (
-            <div key={group.key} className="space-y-3">
-              {group.label && (
-                <h4 className="text-sm font-semibold text-muted-foreground border-b border-border pb-1">
-                  {group.label}
-                </h4>
-              )}
-              {group.steps.map((step, index) => (
-                <StepRow
-                  key={`${step.id}-${step.status}-${String(step.qcPassed)}`}
-                  caseId={caseData.id}
-                  step={step}
-                  index={index}
-                  technicians={technicians}
-                  canUpdate={canUpdate}
-                  canApproveQc={canApproveQc}
-                  onUpdated={onUpdated}
-                />
-              ))}
-            </div>
-          ))}
+          {stepGroups.map((group) => {
+            // Older cases may have steps without an item id; a single-item case
+            // still resolves to that item for add/reorder operations.
+            const groupItemId =
+              group.steps.find((step) => step.itemID != null)?.itemID ??
+              (caseData.items.length === 1 ? caseData.items[0].id : null);
+            const canManageGroup = Boolean(canEdit && groupItemId);
+            const existingStageIds = group.steps.map((step) => step.stageTypeID).filter((id): id is number => id != null);
+
+            return (
+              <div key={group.key} className="space-y-3">
+                {group.label && (
+                  <h4 className="text-sm font-semibold text-muted-foreground border-b border-border pb-1">
+                    {group.label}
+                  </h4>
+                )}
+                {group.steps.map((step, index) => (
+                  <StepRow
+                    key={`${step.id}-${step.status}-${String(step.qcPassed)}`}
+                    caseId={caseData.id}
+                    step={step}
+                    index={index}
+                    technicians={technicians}
+                    canUpdate={canUpdate}
+                    canAssign={canAssign}
+                    canApproveQc={canApproveQc}
+                    canManage={canManageGroup}
+                    canMoveUp={canManageGroup && index > 0}
+                    canMoveDown={canManageGroup && index < group.steps.length - 1}
+                    onMoveUp={() => void moveStep(group.steps, index, -1)}
+                    onMoveDown={() => void moveStep(group.steps, index, 1)}
+                    onRemove={() => void removeStep(step)}
+                    onUpdated={onUpdated}
+                  />
+                ))}
+                {canManageGroup && groupItemId != null && (
+                  <StageAdder
+                    caseId={caseData.id}
+                    itemId={groupItemId}
+                    workStages={workStages}
+                    existingStageIds={existingStageIds}
+                    onUpdated={onUpdated}
+                  />
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

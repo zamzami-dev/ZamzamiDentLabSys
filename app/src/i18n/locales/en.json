@@ -253,6 +253,12 @@
       "completed": "Completed",
       "skipped": "Skipped"
     },
+    "addStage": "Add Stage",
+    "selectStage": "Select a stage",
+    "removeStage": "Remove Stage",
+    "moveStageUp": "Move Up",
+    "moveStageDown": "Move Down",
+    "confirmRemoveStage": "Remove this stage? A stage that already started cannot be removed.",
     "technician": "Technician",
     "qcResult": "QC Result",
     "qcPass": "Passed",
@@ -852,7 +858,8 @@
       "ReworkRequest": "Rework request",
       "PaymentReceived": "Payment received",
       "InvoiceOverdue": "Invoice overdue",
-      "SystemAlert": "System alert"
+      "SystemAlert": "System alert",
+      "CaseAssigned": "Stage assigned"
     },
     "audiences": {
       "all": "All users",
@@ -890,6 +897,10 @@
       "reworkRequest": {
         "title": "Rework requested",
         "body": "Case {{caseNumber}} needs rework at stage {{stageName}}."
+      },
+      "caseAssigned": {
+        "title": "Stage assigned",
+        "body": "Stage {{stageName}} of case {{caseNumber}} was assigned to you."
       },
       "test": {
         "title": "Test notification",
@@ -962,7 +973,8 @@
       "ReworkRequest": "Rework request",
       "PaymentReceived": "Payment received",
       "InvoiceOverdue": "Invoice overdue",
-      "SystemAlert": "System alert"
+      "SystemAlert": "System alert",
+      "CaseAssigned": "Stage assigned"
     },
     "changePassword": "Change Password",
     "currentPassword": "Current Password",
