@@ -68,6 +68,7 @@ namespace Application.Features.Technicians
                         Specialization = t.Specialization,
                         HourlyRate = t.HourlyRate,
                         MonthlySalary = t.MonthlySalary,
+                        DailyCapacity = t.DailyCapacity,
                         Phone = t.Phone,
                         Email = t.Email,
                         IsActive = t.IsActive,
@@ -90,6 +91,7 @@ namespace Application.Features.Technicians
         public string? Specialization { get; set; }
         public decimal HourlyRate { get; set; }
         public decimal MonthlySalary { get; set; }
+        public int DailyCapacity { get; set; } = 8;
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public DateTime? HiredAt { get; set; }
@@ -124,6 +126,7 @@ namespace Application.Features.Technicians
                 Specialization = data.Specialization,
                 HourlyRate = data.HourlyRate,
                 MonthlySalary = data.MonthlySalary,
+                DailyCapacity = data.DailyCapacity > 0 ? data.DailyCapacity : 8,
                 Phone = data.Phone,
                 Email = data.Email,
                 HiredAt = data.HiredAt,
@@ -172,6 +175,7 @@ namespace Application.Features.Technicians
             technician.Specialization = data.Specialization;
             technician.HourlyRate = data.HourlyRate;
             technician.MonthlySalary = data.MonthlySalary;
+            technician.DailyCapacity = data.DailyCapacity > 0 ? data.DailyCapacity : 8;
             technician.Phone = data.Phone;
             technician.Email = data.Email;
             technician.HiredAt = data.HiredAt;

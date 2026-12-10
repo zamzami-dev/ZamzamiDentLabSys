@@ -199,6 +199,7 @@ export interface Technician {
   email: string;
   hourlyRate: number;
   monthlySalary: number;
+  dailyCapacity: number;
   hiredAt: string;
   status: 'active' | 'inactive';
   activeCases: number;

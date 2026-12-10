@@ -13,12 +13,19 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useAuth } from '@/auth/AuthContext';
+import { hasPermission, isAdmin } from '@/auth/access';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useFormat } from '@/hooks/useFormat';
 import { reportsService, balancesService } from '@/api/services';
 import { LoadingState, ErrorState, EmptyState } from '@/components/common/AsyncState';
 import { ExportButtons } from '@/features/printing/ExportButtons';
 import type { PrintColumn } from '@/features/printing/types';
+import { CaseAgingReportTab } from '@/features/reports/CaseAgingReportTab';
+import { ArAgingReportTab } from '@/features/reports/ArAgingReportTab';
+import { ReworkReportTab } from '@/features/reports/ReworkReportTab';
+import { QcReportTab } from '@/features/reports/QcReportTab';
+import { WorkloadReportTab } from '@/features/reports/WorkloadReportTab';
+import { OpsKpiReportTab } from '@/features/reports/OpsKpiReportTab';
 
 function startOfYear(): string {
   return `${new Date().getFullYear()}-01-01`;
@@ -33,6 +40,9 @@ export default function Reports() {
   const { money, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
+  const canSeeFinancials = isAdmin(user) || hasPermission(user, 'reports.financial');
+  const canSeeOperations = isAdmin(user) || hasPermission(user, 'reports.operations');
+  const defaultTab = canSeeFinancials ? 'revenue' : canSeeOperations ? 'caseAging' : 'technicians';
 
   const [from, setFrom] = useState(startOfYear());
   const [to, setTo] = useState(today());
@@ -134,14 +144,21 @@ export default function Reports() {
         <p className="text-sm text-muted-foreground mt-1">{t('reports.subtitle')}</p>
       </div>
 
-      <Tabs defaultValue="revenue" className="space-y-3">
+      <Tabs defaultValue={defaultTab} className="space-y-3">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="revenue">{t('reports.tabs.revenue')}</TabsTrigger>
-          <TabsTrigger value="clinicAR">{t('reports.tabs.clinicAR')}</TabsTrigger>
+          {canSeeFinancials && <TabsTrigger value="revenue">{t('reports.tabs.revenue')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="clinicAR">{t('reports.tabs.clinicAR')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="caseAging">{t('reports.tabs.caseAging')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="arAging">{t('reports.tabs.arAging')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="rework">{t('reports.tabs.rework')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="qc">{t('reports.tabs.qc')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="workload">{t('reports.tabs.workload')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="opsKpi">{t('reports.tabs.opsKpi')}</TabsTrigger>}
           <TabsTrigger value="technicians">{t('reports.tabs.technicians')}</TabsTrigger>
           <TabsTrigger value="balances">{t('reports.tabs.balances')}</TabsTrigger>
         </TabsList>
 
+        {canSeeFinancials && (
         <TabsContent value="revenue" className="space-y-3">
           <Card>
             <CardContent className="p-4">
@@ -212,7 +229,9 @@ export default function Reports() {
             </Card>
           )}
         </TabsContent>
+        )}
 
+        {canSeeFinancials && (
         <TabsContent value="clinicAR" className="space-y-3">
           <div className="flex justify-end">
             <ExportButtons
@@ -255,6 +274,43 @@ export default function Reports() {
             </Card>
           )}
         </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="caseAging" className="space-y-3">
+            <CaseAgingReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="arAging" className="space-y-3">
+            <ArAgingReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="rework" className="space-y-3">
+            <ReworkReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="qc" className="space-y-3">
+            <QcReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="workload" className="space-y-3">
+            <WorkloadReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="opsKpi" className="space-y-3">
+            <OpsKpiReportTab labId={labId} />
+          </TabsContent>
+        )}
 
         <TabsContent value="technicians" className="space-y-3">
           <div className="flex justify-end">

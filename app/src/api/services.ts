@@ -13,6 +13,12 @@ import type {
   ClinicPayload,
   ClinicARReportDto,
   TechnicianPerformanceDto,
+  CaseAgingReportDto,
+  ArAgingReportDto,
+  ReworkReportDto,
+  QcReportDto,
+  WorkloadReportDto,
+  OpsKpiReportDto,
   CreateCasePayload,
   CreateUserPayload,
   DashboardReportDto,
@@ -476,6 +482,38 @@ export const reportsService = {
     data(api.get<ClinicARReportDto[]>(`/Reports/clinic-ar/${labId}`)),
   technicianPerformance: (labId: number) =>
     data(api.get<TechnicianPerformanceDto[]>(`/Reports/technician-performance/${labId}`)),
+  caseAging: (
+    labId: number,
+    params: {
+      from?: string;
+      to?: string;
+      clinicId?: number;
+      technicianId?: number;
+      status?: string;
+      overdueOnly?: boolean;
+    } = {},
+  ) => data(api.get<CaseAgingReportDto>(`/Reports/case-aging/${labId}`, { params })),
+  arAging: (labId: number, asOf?: string) =>
+    data(api.get<ArAgingReportDto>(`/Reports/ar-aging/${labId}`, { params: { asOf } })),
+  rework: (
+    labId: number,
+    params: {
+      from?: string;
+      to?: string;
+      clinicId?: number;
+      technicianId?: number;
+      reason?: string;
+      groupBy?: string;
+    } = {},
+  ) => data(api.get<ReworkReportDto>(`/Reports/rework/${labId}`, { params })),
+  qc: (
+    labId: number,
+    params: { from?: string; to?: string; technicianId?: number; groupBy?: string } = {},
+  ) => data(api.get<QcReportDto>(`/Reports/qc/${labId}`, { params })),
+  workload: (labId: number, asOf?: string) =>
+    data(api.get<WorkloadReportDto>(`/Reports/workload/${labId}`, { params: { asOf } })),
+  opsKpi: (labId: number, params: { from?: string; to?: string; groupBy?: string } = {}) =>
+    data(api.get<OpsKpiReportDto>(`/Reports/ops-kpi/${labId}`, { params })),
 };
 
 export const custodyService = {

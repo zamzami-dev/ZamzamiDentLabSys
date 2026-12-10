@@ -110,6 +110,7 @@ export default function Technicians() {
     { name: 'specialization', label: t('technicians.specialty'), type: 'text', maxLength: 100 },
     { name: 'hourlyRate', label: t('common.hourlyRate'), type: 'number', min: 0 },
     { name: 'monthlySalary', label: t('common.monthlySalary'), type: 'number', min: 0, step: '0.01' },
+    { name: 'dailyCapacity', label: t('technicians.dailyCapacity'), type: 'number', min: 1, max: 100, step: '1' },
     { name: 'phone', label: t('technicians.phone'), type: 'text', phone: true },
     { name: 'email', label: t('technicians.email'), type: 'text', email: true },
     { name: 'hiredAt', label: t('common.hiredAt'), type: 'date', dateNotFuture: true },
@@ -128,6 +129,7 @@ export default function Technicians() {
         specialization: editing.specialty,
         hourlyRate: editing.hourlyRate,
         monthlySalary: editing.monthlySalary,
+        dailyCapacity: editing.dailyCapacity,
         phone: editing.phone,
         email: editing.email,
         hiredAt: editing.hiredAt,
@@ -141,6 +143,7 @@ export default function Technicians() {
         specialization: '',
         hourlyRate: 0,
         monthlySalary: 0,
+        dailyCapacity: 8,
         phone: '',
         email: '',
         hiredAt: '',
@@ -163,6 +166,7 @@ export default function Technicians() {
         specialization: values.specialization ? String(values.specialization) : null,
         hourlyRate: Number(values.hourlyRate ?? 0),
         monthlySalary: Number(values.monthlySalary ?? 0),
+        dailyCapacity: Number(values.dailyCapacity ?? 8),
         phone: values.phone ? String(values.phone) : null,
         email: values.email ? String(values.email) : null,
         hiredAt: values.hiredAt ? String(values.hiredAt) : null,
@@ -302,9 +306,9 @@ export default function Technicians() {
                           <span className="text-sm text-muted-foreground flex items-center gap-1">
                             <Briefcase className="w-3 h-3" /> {t('cases.title')}
                           </span>
-                          <span className="font-semibold">{tech.activeCases}</span>
+                          <span className="font-semibold">{tech.activeCases} / {tech.dailyCapacity}</span>
                         </div>
-                        <Progress value={Math.min(100, tech.activeCases * 5)} className="h-2" />
+                        <Progress value={Math.min(100, (tech.activeCases / Math.max(1, tech.dailyCapacity)) * 100)} className="h-2" />
                       </div>
                     )}
                     <div className="flex items-center gap-2 mt-3">

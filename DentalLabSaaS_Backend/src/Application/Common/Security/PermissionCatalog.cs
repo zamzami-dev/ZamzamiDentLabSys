@@ -52,7 +52,7 @@ namespace Application.Common.Security
             ["notifications"] = new[] { "view", "update", "manage" },
             ["backups"] = new[] { "view", "create", "delete" },
             ["audit"] = new[] { "view" },
-            ["reports"] = new[] { "view", "financial" },
+            ["reports"] = new[] { "view", "financial", "operations" },
             ["users"] = new[] { "view", "create", "update", "delete" },
             ["roles"] = new[] { "view", "create", "update", "delete" },
             ["settings"] = new[] { "view", "update" }

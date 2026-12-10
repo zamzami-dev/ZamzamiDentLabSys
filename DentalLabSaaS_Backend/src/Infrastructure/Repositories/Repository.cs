@@ -20,6 +20,8 @@ namespace Infrastructure.Repositories
             _dbSet = context.Set<T>();
         }
 
+        public virtual IQueryable<T> Query() => _dbSet.AsQueryable();
+
         public virtual async Task<T?> GetByIdAsync(int id)
         {
             return await _dbSet.FindAsync(id);

@@ -19,15 +19,18 @@ namespace Application.Features.Reports.Queries
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDateTimeService _dateTime;
         private readonly ICurrentUserService _currentUser;
+        private readonly Application.Common.Security.ICaseVisibilityService _caseVisibility;
 
         public GetDashboardReportQueryHandler(
             IUnitOfWork unitOfWork,
             IDateTimeService dateTime,
-            ICurrentUserService currentUser)
+            ICurrentUserService currentUser,
+            Application.Common.Security.ICaseVisibilityService caseVisibility)
         {
             _unitOfWork = unitOfWork;
             _dateTime = dateTime;
             _currentUser = currentUser;
+            _caseVisibility = caseVisibility;
         }
 
         public async Task<DashboardReportDto> Handle(GetDashboardReportQuery request, CancellationToken cancellationToken)
@@ -39,7 +42,7 @@ namespace Application.Features.Reports.Queries
             var linkedType = _currentUser.LinkedEntityType;
             var isScoped = linkedId.HasValue;
 
-            var cases = ApplyCaseScope(
+            var cases = _caseVisibility.Apply(
                 (await _unitOfWork.Cases.GetByLabAsync(request.LabID)).Where(c => !c.IsDeleted)).ToList();
 
             var canViewInvoices = await _currentUser.HasPermissionAsync("invoices.view");
@@ -154,28 +157,6 @@ namespace Application.Features.Reports.Queries
                     CreatedAt = a.CreatedAt
                 }).ToList()
             };
-        }
-
-        /// <summary>
-        /// Row-level scope: technicians only see cases they have a step on, and clinic/dentist
-        /// portal users only see their own cases.
-        /// </summary>
-        private IEnumerable<Case> ApplyCaseScope(IEnumerable<Case> cases)
-        {
-            var linkedType = _currentUser.LinkedEntityType;
-            var linkedId = _currentUser.LinkedEntityId;
-            if (!linkedId.HasValue) return cases;
-
-            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
-                return cases.Where(c => c.CaseSteps.Any(s => s.TechnicianID == linkedId.Value));
-
-            if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
-                return cases.Where(c => c.ClinicID == linkedId.Value);
-
-            if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
-                return cases.Where(c => c.DentistID == linkedId.Value);
-
-            return cases;
         }
     }
 }

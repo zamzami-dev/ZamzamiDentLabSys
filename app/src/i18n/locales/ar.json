@@ -594,6 +594,7 @@
       "balances": "الأرصدة وكشوف الحساب"
     },
     "balancesTitle": "أرصدة الفنيين",
+    "dailyCapacity": "الطاقة اليومية",
     "balanceHint": "تُحتسب الأرصدة من أجور مراحل الحالات المنفذة (نسب مئوية أو مبالغ ثابتة).",
     "columns": {
       "technician": "الفني",
@@ -1179,11 +1180,21 @@
       "day": "يومي",
       "week": "أسبوعي",
       "month": "شهري",
-      "year": "سنوي"
+      "year": "سنوي",
+      "reason": "حسب السبب",
+      "clinic": "حسب العيادة",
+      "technician": "حسب الفني",
+      "product": "حسب المنتج"
     },
     "tabs": {
       "revenue": "الإيرادات",
       "clinicAR": "أعمار ديون العيادات",
+      "caseAging": "أعمار الحالات / اتفاقية الخدمة",
+      "arAging": "أعمار الذمم المدينة",
+      "rework": "إعادة العمل",
+      "qc": "ضبط الجودة",
+      "workload": "عبء العمل",
+      "opsKpi": "مؤشرات التشغيل",
       "technicians": "أداء الفنيين",
       "balances": "ملخص الأرصدة"
     },
@@ -1215,7 +1226,186 @@
       "failedQC": "لم يجتز الفحص",
       "qcPassRate": "نسبة الاجتياز",
       "balanceItem": "البند",
-      "amount": "المبلغ"
+      "amount": "المبلغ",
+      "caseNumber": "رقم الحالة",
+      "dentist": "الطبيب",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "currentStage": "المرحلة الحالية",
+      "receivedDate": "تاريخ الاستلام",
+      "dueDate": "تاريخ الاستحقاق",
+      "daysInPipeline": "أيام في المسار",
+      "daysOverdue": "أيام التأخير",
+      "requestDate": "تاريخ الطلب"
+    },
+    "filters": {
+      "allStatuses": "كل الحالات",
+      "allClinics": "كل العيادات",
+      "allTechnicians": "كل الفنيين",
+      "overdueOnly": "المتأخرة فقط"
+    },
+    "units": {
+      "days": "يوم",
+      "hours": "ساعة"
+    },
+    "priorities": {
+      "low": "منخفضة",
+      "normal": "عادية",
+      "high": "عالية",
+      "urgent": "عاجلة"
+    },
+    "caseAging": {
+      "title": "أعمار الحالات / اتفاقية الخدمة",
+      "kpis": {
+        "total": "إجمالي الحالات",
+        "wip": "قيد التنفيذ",
+        "overdue": "متأخرة",
+        "dueToday": "تستحق اليوم",
+        "delivered": "تم التسليم",
+        "avgAge": "متوسط العمر",
+        "avgOverdue": "متوسط التأخير",
+        "onTimeRate": "نسبة التسليم في الموعد"
+      },
+      "bucketsTitle": "توزيع أعمار المسار",
+      "buckets": {
+        "0to3": "0-3 أيام",
+        "4to7": "4-7 أيام",
+        "8to14": "8-14 يوم",
+        "15to30": "15-30 يوم",
+        "over30": "أكثر من 30 يوم"
+      },
+      "statuses": {
+        "Received": "مستلمة",
+        "InProgress": "قيد التنفيذ",
+        "QC": "فحص الجودة",
+        "Ready": "جاهزة",
+        "Rework": "إعادة عمل"
+      }
+    },
+    "arAging": {
+      "title": "أعمار الذمم المدينة",
+      "asOf": "كما في تاريخ",
+      "kpis": {
+        "totalOutstanding": "إجمالي المستحق",
+        "overdue": "المبلغ المتأخر",
+        "over90": "أكثر من 90 يوم",
+        "clinics": "عيادات عليها رصيد",
+        "overdueShare": "نسبة التأخير"
+      },
+      "columns": {
+        "current": "غير مستحق",
+        "days1To30": "1-30 يوم",
+        "days31To60": "31-60 يوم",
+        "days61To90": "61-90 يوم",
+        "over90": "أكثر من 90 يوم",
+        "total": "إجمالي المستحق",
+        "oldestDue": "أقدم استحقاق"
+      }
+    },
+    "rework": {
+      "title": "تحليل إعادة العمل",
+      "kpis": {
+        "total": "إجمالي إعادة العمل",
+        "rate": "نسبة إعادة العمل",
+        "pending": "قيد الانتظار",
+        "totalCost": "إجمالي تكلفة إعادة العمل",
+        "warrantyCost": "التكلفة المشمولة بالضمان"
+      },
+      "groupsTitle": "توزيع إعادة العمل",
+      "rowsTitle": "تفاصيل إعادة العمل",
+      "warrantyCovered": "ضمان",
+      "columns": {
+        "group": "المجموعة",
+        "count": "العدد",
+        "share": "النسبة",
+        "reason": "السبب",
+        "faultSide": "الجهة المسؤولة",
+        "cost": "تكلفة إعادة العمل",
+        "warranty": "الضمان"
+      },
+      "reasons": {
+        "LabError": "خطأ من المختبر",
+        "PatientChange": "تغيير من المريض",
+        "ShadeIssue": "مشكلة في اللون",
+        "FitIssue": "مشكلة في المقاس",
+        "Fracture": "كسر",
+        "Other": "أخرى"
+      },
+      "faultSides": {
+        "Lab": "المختبر",
+        "Clinic": "العيادة",
+        "Patient": "المريض",
+        "Unknown": "غير معروف"
+      },
+      "statuses": {
+        "Pending": "قيد الانتظار",
+        "Approved": "معتمدة",
+        "InProgress": "قيد التنفيذ",
+        "Completed": "مكتملة",
+        "Rejected": "مرفوضة"
+      }
+    },
+    "qc": {
+      "title": "ضبط الجودة",
+      "rowsTitle": "نتائج الفحص حسب الفني",
+      "trendTitle": "اتجاه الفحص",
+      "kpis": {
+        "inspected": "تم فحصها",
+        "passed": "اجتازت",
+        "failed": "لم تجتز",
+        "passRate": "نسبة الاجتياز",
+        "avgDuration": "متوسط المدة"
+      },
+      "columns": {
+        "inspected": "تم فحصها",
+        "passed": "اجتازت",
+        "failed": "لم تجتز",
+        "passRate": "نسبة الاجتياز",
+        "avgDuration": "متوسط المدة (ساعة)",
+        "lastFailure": "آخر إخفاق"
+      }
+    },
+    "workload": {
+      "title": "عبء العمل",
+      "asOf": "كما في تاريخ",
+      "kpis": {
+        "technicians": "الفنيون النشطون",
+        "openSteps": "الخطوات المفتوحة",
+        "overdueSteps": "الخطوات المتأخرة",
+        "overloaded": "فوق الطاقة"
+      },
+      "columns": {
+        "capacity": "الطاقة",
+        "openSteps": "الخطوات المفتوحة",
+        "overdueSteps": "المتأخرة",
+        "dueToday": "تستحق اليوم",
+        "avgOpenDays": "متوسط أيام الفتح",
+        "oldestOpenDays": "أقدم خطوة مفتوحة",
+        "utilization": "الاستغلال"
+      }
+    },
+    "opsKpi": {
+      "title": "مؤشرات التشغيل",
+      "trendTitle": "اتجاه التشغيل",
+      "kpis": {
+        "received": "المستلمة",
+        "delivered": "المسلّمة",
+        "wip": "قيد التنفيذ",
+        "cancelled": "الملغاة",
+        "onTimeRate": "نسبة الالتزام بالموعد",
+        "onTimeDelivered": "تسليم في الموعد",
+        "lateDelivered": "تسليم متأخر",
+        "avgTurnaround": "متوسط زمن الإنجاز",
+        "reworkRate": "نسبة إعادة العمل",
+        "qcPassRate": "نسبة اجتياز الفحص",
+        "cancellationRate": "نسبة الإلغاء"
+      },
+      "columns": {
+        "received": "المستلمة",
+        "delivered": "المسلّمة",
+        "onTimeRate": "نسبة الالتزام بالموعد",
+        "avgTurnaround": "متوسط الإنجاز (يوم)"
+      }
     }
   },
   "auditLogs": {

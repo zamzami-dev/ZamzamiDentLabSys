@@ -594,6 +594,7 @@
       "balances": "Balances & Statements"
     },
     "balancesTitle": "Technician Balances",
+    "dailyCapacity": "Daily Capacity",
     "balanceHint": "Balances are derived from the wages of executed case stages (percentage or fixed amounts).",
     "columns": {
       "technician": "Technician",
@@ -1179,11 +1180,21 @@
       "day": "Daily",
       "week": "Weekly",
       "month": "Monthly",
-      "year": "Yearly"
+      "year": "Yearly",
+      "reason": "By Reason",
+      "clinic": "By Clinic",
+      "technician": "By Technician",
+      "product": "By Product"
     },
     "tabs": {
       "revenue": "Revenue",
       "clinicAR": "Clinic Receivables Aging",
+      "caseAging": "Case Aging / SLA",
+      "arAging": "Receivables Aging",
+      "rework": "Rework",
+      "qc": "Quality Control",
+      "workload": "Workload",
+      "opsKpi": "Operations KPIs",
       "technicians": "Technician Performance",
       "balances": "Balances Summary"
     },
@@ -1215,7 +1226,186 @@
       "failedQC": "Failed QC",
       "qcPassRate": "QC Pass Rate",
       "balanceItem": "Item",
-      "amount": "Amount"
+      "amount": "Amount",
+      "caseNumber": "Case No.",
+      "dentist": "Dentist",
+      "status": "Status",
+      "priority": "Priority",
+      "currentStage": "Current Stage",
+      "receivedDate": "Received",
+      "dueDate": "Due",
+      "daysInPipeline": "Days in Pipeline",
+      "daysOverdue": "Days Overdue",
+      "requestDate": "Request Date"
+    },
+    "filters": {
+      "allStatuses": "All statuses",
+      "allClinics": "All clinics",
+      "allTechnicians": "All technicians",
+      "overdueOnly": "Overdue only"
+    },
+    "units": {
+      "days": "days",
+      "hours": "hours"
+    },
+    "priorities": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "caseAging": {
+      "title": "Case Aging / SLA",
+      "kpis": {
+        "total": "Total Cases",
+        "wip": "Work in Progress",
+        "overdue": "Overdue",
+        "dueToday": "Due Today",
+        "delivered": "Delivered",
+        "avgAge": "Avg Age",
+        "avgOverdue": "Avg Overdue",
+        "onTimeRate": "On-Time Rate"
+      },
+      "bucketsTitle": "Pipeline Age Distribution",
+      "buckets": {
+        "0to3": "0-3 days",
+        "4to7": "4-7 days",
+        "8to14": "8-14 days",
+        "15to30": "15-30 days",
+        "over30": "Over 30 days"
+      },
+      "statuses": {
+        "Received": "Received",
+        "InProgress": "In Progress",
+        "QC": "Quality Check",
+        "Ready": "Ready",
+        "Rework": "Rework"
+      }
+    },
+    "arAging": {
+      "title": "Receivables Aging",
+      "asOf": "As of",
+      "kpis": {
+        "totalOutstanding": "Total Outstanding",
+        "overdue": "Overdue Amount",
+        "over90": "Over 90 Days",
+        "clinics": "Clinics with Balance",
+        "overdueShare": "Overdue Share"
+      },
+      "columns": {
+        "current": "Current",
+        "days1To30": "1-30 days",
+        "days31To60": "31-60 days",
+        "days61To90": "61-90 days",
+        "over90": "Over 90 days",
+        "total": "Total Outstanding",
+        "oldestDue": "Oldest Due"
+      }
+    },
+    "rework": {
+      "title": "Rework Analysis",
+      "kpis": {
+        "total": "Total Reworks",
+        "rate": "Rework Rate",
+        "pending": "Pending Reworks",
+        "totalCost": "Total Rework Cost",
+        "warrantyCost": "Warranty-Covered Cost"
+      },
+      "groupsTitle": "Rework Breakdown",
+      "rowsTitle": "Rework Details",
+      "warrantyCovered": "Warranty",
+      "columns": {
+        "group": "Group",
+        "count": "Count",
+        "share": "Share",
+        "reason": "Reason",
+        "faultSide": "Fault Side",
+        "cost": "Rework Cost",
+        "warranty": "Warranty"
+      },
+      "reasons": {
+        "LabError": "Lab Error",
+        "PatientChange": "Patient Change",
+        "ShadeIssue": "Shade Issue",
+        "FitIssue": "Fit Issue",
+        "Fracture": "Fracture",
+        "Other": "Other"
+      },
+      "faultSides": {
+        "Lab": "Lab",
+        "Clinic": "Clinic",
+        "Patient": "Patient",
+        "Unknown": "Unknown"
+      },
+      "statuses": {
+        "Pending": "Pending",
+        "Approved": "Approved",
+        "InProgress": "In Progress",
+        "Completed": "Completed",
+        "Rejected": "Rejected"
+      }
+    },
+    "qc": {
+      "title": "Quality Control",
+      "rowsTitle": "QC Results by Technician",
+      "trendTitle": "QC Trend",
+      "kpis": {
+        "inspected": "Inspected",
+        "passed": "Passed",
+        "failed": "Failed",
+        "passRate": "Pass Rate",
+        "avgDuration": "Avg Duration"
+      },
+      "columns": {
+        "inspected": "Inspected",
+        "passed": "Passed",
+        "failed": "Failed",
+        "passRate": "Pass Rate",
+        "avgDuration": "Avg Duration (h)",
+        "lastFailure": "Last Failure"
+      }
+    },
+    "workload": {
+      "title": "Workload",
+      "asOf": "As of",
+      "kpis": {
+        "technicians": "Active Technicians",
+        "openSteps": "Open Steps",
+        "overdueSteps": "Overdue Steps",
+        "overloaded": "Over Capacity"
+      },
+      "columns": {
+        "capacity": "Capacity",
+        "openSteps": "Open Steps",
+        "overdueSteps": "Overdue",
+        "dueToday": "Due Today",
+        "avgOpenDays": "Avg Open Days",
+        "oldestOpenDays": "Oldest Open Days",
+        "utilization": "Utilization"
+      }
+    },
+    "opsKpi": {
+      "title": "Operations KPIs",
+      "trendTitle": "Operations Trend",
+      "kpis": {
+        "received": "Received",
+        "delivered": "Delivered",
+        "wip": "WIP",
+        "cancelled": "Cancelled",
+        "onTimeRate": "On-Time Rate",
+        "onTimeDelivered": "On-Time Delivered",
+        "lateDelivered": "Late Delivered",
+        "avgTurnaround": "Avg Turnaround",
+        "reworkRate": "Rework Rate",
+        "qcPassRate": "QC Pass Rate",
+        "cancellationRate": "Cancellation Rate"
+      },
+      "columns": {
+        "received": "Received",
+        "delivered": "Delivered",
+        "onTimeRate": "On-Time Rate",
+        "avgTurnaround": "Avg Turnaround (days)"
+      }
     }
   },
   "auditLogs": {

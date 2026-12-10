@@ -659,6 +659,7 @@ export interface TechnicianDto {
   specialization?: string | null;
   hourlyRate: number;
   monthlySalary: number;
+  dailyCapacity: number;
   phone?: string | null;
   email?: string | null;
   isActive: boolean;
@@ -675,6 +676,7 @@ export interface TechnicianPayload {
   specialization?: string | null;
   hourlyRate: number;
   monthlySalary: number;
+  dailyCapacity: number;
   phone?: string | null;
   email?: string | null;
   hiredAt?: string | null;
@@ -881,6 +883,184 @@ export interface TechnicianPerformanceDto {
   passedQC: number;
   failedQC: number;
   qcPassRate: number;
+}
+
+// ---- P0 monitoring reports ----
+
+export interface CaseAgingKpisDto {
+  totalCases: number;
+  wip: number;
+  overdue: number;
+  dueToday: number;
+  delivered: number;
+  avgAgeDays: number;
+  avgOverdueDays: number;
+  onTimeRate: number;
+}
+
+export interface AgingBucketDto {
+  key: string;
+  count: number;
+}
+
+export interface CaseAgingRowDto {
+  caseID: number;
+  caseNumber: string;
+  clinicName: string;
+  dentistName: string;
+  status: string;
+  priority: string;
+  currentStage: string;
+  currentTechnician: string;
+  receivedDate: string;
+  dueDate: string;
+  deliveredDate?: string | null;
+  daysInPipeline: number;
+  daysOverdue: number;
+}
+
+export interface CaseAgingReportDto {
+  kpis: CaseAgingKpisDto;
+  buckets: AgingBucketDto[];
+  rows: CaseAgingRowDto[];
+}
+
+export interface ArAgingKpisDto {
+  totalOutstanding: number;
+  overdueAmount: number;
+  over90Amount: number;
+  clinicsWithBalance: number;
+  overdueShare: number;
+}
+
+export interface ArAgingRowDto {
+  clinicID: number;
+  clinicName: string;
+  current: number;
+  days1To30: number;
+  days31To60: number;
+  days61To90: number;
+  over90: number;
+  totalOutstanding: number;
+  overdueAmount: number;
+  oldestDueDate?: string | null;
+}
+
+export interface ArAgingReportDto {
+  kpis: ArAgingKpisDto;
+  rows: ArAgingRowDto[];
+}
+
+export interface ReworkKpisDto {
+  totalReworks: number;
+  reworkRate: number;
+  totalCost: number;
+  warrantyCoveredCost: number;
+  pendingReworks: number;
+}
+
+export interface ReworkGroupRowDto {
+  groupKey: string;
+  count: number;
+  cost: number;
+  share: number;
+}
+
+export interface ReworkRowDto {
+  reworkID: number;
+  caseID: number;
+  caseNumber: string;
+  clinicName: string;
+  technicianName: string;
+  reason: string;
+  faultSide: string;
+  requestDate: string;
+  status: string;
+  reworkCost: number;
+  isCoveredByWarranty: boolean;
+}
+
+export interface ReworkReportDto {
+  kpis: ReworkKpisDto;
+  groups: ReworkGroupRowDto[];
+  rows: ReworkRowDto[];
+}
+
+export interface QcKpisDto {
+  inspected: number;
+  passed: number;
+  failed: number;
+  passRate: number;
+  avgDurationHours: number;
+}
+
+export interface QcTechnicianRowDto {
+  technicianID?: number | null;
+  technicianName: string;
+  inspected: number;
+  passed: number;
+  failed: number;
+  passRate: number;
+  avgDurationHours: number;
+  lastFailureAt?: string | null;
+}
+
+export interface QcTrendDto {
+  period: string;
+  inspected: number;
+  passed: number;
+  failed: number;
+  passRate: number;
+}
+
+export interface QcReportDto {
+  kpis: QcKpisDto;
+  rows: QcTechnicianRowDto[];
+  trend: QcTrendDto[];
+}
+
+export interface WorkloadRowDto {
+  technicianID: number;
+  technicianName: string;
+  specialization: string;
+  dailyCapacity: number;
+  openSteps: number;
+  overdueSteps: number;
+  dueToday: number;
+  avgOpenDays: number;
+  oldestOpenDays: number;
+  utilization: number;
+}
+
+export interface WorkloadReportDto {
+  totalOpenSteps: number;
+  totalOverdueSteps: number;
+  rows: WorkloadRowDto[];
+}
+
+export interface OpsKpiTrendDto {
+  period: string;
+  received: number;
+  delivered: number;
+  onTimeRate: number;
+  avgTurnaroundDays: number;
+}
+
+export interface OpsKpiReportDto {
+  from: string;
+  to: string;
+  received: number;
+  delivered: number;
+  cancelled: number;
+  wip: number;
+  onTimeDelivered: number;
+  lateDelivered: number;
+  onTimeRate: number;
+  avgTurnaroundDays: number;
+  reworkRate: number;
+  qcPassRate: number;
+  cancellationRate: number;
+  trend: OpsKpiTrendDto[];
 }
 
 // ---- User management / roles / permissions ----

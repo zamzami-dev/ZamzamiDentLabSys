@@ -21,6 +21,11 @@ namespace Domain.Entities
         public string? Specialization { get; set; }
         public decimal HourlyRate { get; set; } = 0;
         public decimal MonthlySalary { get; set; } = 0;
+        /// <summary>
+        /// أقصى عدد خطوات مفتوحة يُتوقع أن يعمل عليها الفني في وقت واحد.
+        /// يُستخدم في تقرير عبء العمل لاحتساب نسبة الاستغلال.
+        /// </summary>
+        public int DailyCapacity { get; set; } = 8;
         public string? Phone { get; set; }
         public string? Email { get; set; }
         public bool IsActive { get; set; } = true;

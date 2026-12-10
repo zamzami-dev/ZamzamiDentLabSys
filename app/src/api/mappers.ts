@@ -430,6 +430,7 @@ export function mapTechnician(dto: TechnicianDto): Technician {
     email: dto.email ?? '',
     hourlyRate: dto.hourlyRate,
     monthlySalary: dto.monthlySalary ?? 0,
+    dailyCapacity: dto.dailyCapacity ?? 8,
     hiredAt: formatDate(dto.hiredAt),
     status: dto.isActive ? 'active' : 'inactive',
     activeCases: dto.activeCases,

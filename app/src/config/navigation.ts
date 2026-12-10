@@ -42,7 +42,7 @@ export interface NavItem {
   path: string;
   icon: LucideIcon;
   labelKey: string;
-  permission?: string;
+  permission?: string | string[];
   adminOnly?: boolean;
 }
 
@@ -145,7 +145,7 @@ export const navGroups: NavGroup[] = [
         key: 'analytics',
         titleKey: 'nav.groups.analytics',
         items: [
-          { path: '/reports', icon: BarChart3, labelKey: 'nav.reports', permission: 'reports.view' },
+          { path: '/reports', icon: BarChart3, labelKey: 'nav.reports', permission: ['reports.view', 'reports.operations'] },
         ],
       },
     ],
@@ -190,7 +190,11 @@ export const appLogoIcon = FlaskConical;
 
 function canSeeItem(item: NavItem, user: UserDto | null | undefined): boolean {
   if (item.adminOnly && !isAdmin(user)) return false;
-  if (item.permission && !isAdmin(user) && !hasPermission(user, item.permission)) return false;
+  if (item.permission) {
+    if (isAdmin(user)) return true;
+    const required = Array.isArray(item.permission) ? item.permission : [item.permission];
+    if (!required.some((permission) => hasPermission(user, permission))) return false;
+  }
   return true;
 }
 

@@ -14,6 +14,8 @@ namespace Application
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
             services.AddScoped<Application.Common.Pricing.ITechnicianPricingService,
                 Application.Common.Pricing.TechnicianPricingService>();
+            services.AddScoped<Application.Common.Security.ICaseVisibilityService,
+                Application.Common.Security.CaseVisibilityService>();
 
             // Pipeline Behaviors
             services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
