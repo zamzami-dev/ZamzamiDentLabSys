@@ -64,6 +64,13 @@ namespace API.Middlewares
                     response.Detail = exception.Message;
                     break;
 
+                case UnauthorizedException:
+                    context.Response.StatusCode = (int)HttpStatusCode.Unauthorized;
+                    response.Status = (int)HttpStatusCode.Unauthorized;
+                    response.Title = "Unauthorized";
+                    response.Detail = exception.Message;
+                    break;
+
                 case ForbiddenAccessException:
                     context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                     response.Status = (int)HttpStatusCode.Forbidden;

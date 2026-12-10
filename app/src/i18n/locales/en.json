@@ -757,6 +757,7 @@
     "labId": "Lab ID",
     "signIn": "Sign in",
     "signingIn": "Signing in...",
+    "invalidCredentials": "Incorrect username or password.",
     "validationError": "Please fill in all fields with a valid lab ID."
   },
   "pricing": {
