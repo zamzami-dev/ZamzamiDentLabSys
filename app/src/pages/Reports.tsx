@@ -26,6 +26,13 @@ import { ReworkReportTab } from '@/features/reports/ReworkReportTab';
 import { QcReportTab } from '@/features/reports/QcReportTab';
 import { WorkloadReportTab } from '@/features/reports/WorkloadReportTab';
 import { OpsKpiReportTab } from '@/features/reports/OpsKpiReportTab';
+import { ProfitabilityReportTab } from '@/features/reports/ProfitabilityReportTab';
+import { ObligationsReportTab } from '@/features/reports/ObligationsReportTab';
+import { InventoryUsageReportTab } from '@/features/reports/InventoryUsageReportTab';
+import { ProcurementReportTab } from '@/features/reports/ProcurementReportTab';
+import { CollectionsReportTab } from '@/features/reports/CollectionsReportTab';
+import { CaseRequestsReportTab } from '@/features/reports/CaseRequestsReportTab';
+import { CustodyReportTab } from '@/features/reports/CustodyReportTab';
 
 function startOfYear(): string {
   return `${new Date().getFullYear()}-01-01`;
@@ -42,6 +49,7 @@ export default function Reports() {
   const labId = user?.labID ?? 1;
   const canSeeFinancials = isAdmin(user) || hasPermission(user, 'reports.financial');
   const canSeeOperations = isAdmin(user) || hasPermission(user, 'reports.operations');
+  const canSeeView = isAdmin(user) || hasPermission(user, 'reports.view');
   const defaultTab = canSeeFinancials ? 'revenue' : canSeeOperations ? 'caseAging' : 'technicians';
 
   const [from, setFrom] = useState(startOfYear());
@@ -154,6 +162,13 @@ export default function Reports() {
           {canSeeOperations && <TabsTrigger value="qc">{t('reports.tabs.qc')}</TabsTrigger>}
           {canSeeOperations && <TabsTrigger value="workload">{t('reports.tabs.workload')}</TabsTrigger>}
           {canSeeOperations && <TabsTrigger value="opsKpi">{t('reports.tabs.opsKpi')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="profitability">{t('reports.tabs.profitability')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="obligations">{t('reports.tabs.obligations')}</TabsTrigger>}
+          {canSeeView && <TabsTrigger value="inventoryUsage">{t('reports.tabs.inventoryUsage')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="procurement">{t('reports.tabs.procurement')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="collections">{t('reports.tabs.collections')}</TabsTrigger>}
+          {canSeeView && <TabsTrigger value="caseRequests">{t('reports.tabs.caseRequests')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="custody">{t('reports.tabs.custody')}</TabsTrigger>}
           <TabsTrigger value="technicians">{t('reports.tabs.technicians')}</TabsTrigger>
           <TabsTrigger value="balances">{t('reports.tabs.balances')}</TabsTrigger>
         </TabsList>
@@ -309,6 +324,48 @@ export default function Reports() {
         {canSeeOperations && (
           <TabsContent value="opsKpi" className="space-y-3">
             <OpsKpiReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="profitability" className="space-y-3">
+            <ProfitabilityReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="obligations" className="space-y-3">
+            <ObligationsReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeView && (
+          <TabsContent value="inventoryUsage" className="space-y-3">
+            <InventoryUsageReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="procurement" className="space-y-3">
+            <ProcurementReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="collections" className="space-y-3">
+            <CollectionsReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeView && (
+          <TabsContent value="caseRequests" className="space-y-3">
+            <CaseRequestsReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="custody" className="space-y-3">
+            <CustodyReportTab labId={labId} />
           </TabsContent>
         )}
 

@@ -270,4 +270,308 @@ namespace Application.DTOs
         public double OnTimeRate { get; set; }
         public double AvgTurnaroundDays { get; set; }
     }
+
+    // ---- P1 financial & operational reports ----
+
+    public class ProfitabilityReportDto
+    {
+        public ProfitabilityKpisDto Kpis { get; set; } = new();
+        public List<ProfitabilityGroupRowDto> Groups { get; set; } = new();
+        public List<CaseProfitReportDto> Rows { get; set; } = new();
+    }
+
+    public class ProfitabilityKpisDto
+    {
+        public int CaseCount { get; set; }
+        public decimal Revenue { get; set; }
+        public decimal MaterialCost { get; set; }
+        public decimal LaborCost { get; set; }
+        public decimal TotalCost { get; set; }
+        public decimal Profit { get; set; }
+        public double Margin { get; set; }
+    }
+
+    public class ProfitabilityGroupRowDto
+    {
+        public string GroupKey { get; set; } = string.Empty;
+        public int CaseCount { get; set; }
+        public decimal Revenue { get; set; }
+        public decimal MaterialCost { get; set; }
+        public decimal LaborCost { get; set; }
+        public decimal TotalCost { get; set; }
+        public decimal Profit { get; set; }
+        public double Margin { get; set; }
+    }
+
+    public class ObligationsReportDto
+    {
+        public DateTime AsOf { get; set; }
+        public ObligationsKpisDto Kpis { get; set; } = new();
+        public List<ObligationCategoryDto> Categories { get; set; } = new();
+        public List<ObligationBucketDto> Buckets { get; set; } = new();
+        public List<ObligationRowDto> Rows { get; set; } = new();
+    }
+
+    public class ObligationsKpisDto
+    {
+        public decimal TotalPayables { get; set; }
+        public decimal TotalReceivables { get; set; }
+        public decimal OverduePayables { get; set; }
+        public decimal OverdueReceivables { get; set; }
+        public decimal DueNext30Days { get; set; }
+    }
+
+    public class ObligationCategoryDto
+    {
+        public string Category { get; set; } = string.Empty;
+        public string Direction { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public int Count { get; set; }
+    }
+
+    public class ObligationBucketDto
+    {
+        public string Key { get; set; } = string.Empty;
+        public decimal Payables { get; set; }
+        public decimal Receivables { get; set; }
+    }
+
+    public class ObligationRowDto
+    {
+        public string Category { get; set; } = string.Empty;
+        public string Direction { get; set; } = string.Empty;
+        public string Reference { get; set; } = string.Empty;
+        public string PartyName { get; set; } = string.Empty;
+        public DateTime? DueDate { get; set; }
+        public int DaysOverdue { get; set; }
+        public string Bucket { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class InventoryUsageReportDto
+    {
+        public InventoryUsageKpisDto Kpis { get; set; } = new();
+        public List<InventoryUsageRowDto> Rows { get; set; } = new();
+        public List<InventoryUsageTrendDto> Trend { get; set; } = new();
+    }
+
+    public class InventoryUsageKpisDto
+    {
+        public decimal TotalConsumedCost { get; set; }
+        public decimal TotalInQty { get; set; }
+        public decimal TotalOutQty { get; set; }
+        public int MaterialsTracked { get; set; }
+        public int LowStockCount { get; set; }
+        public decimal StockValue { get; set; }
+    }
+
+    public class InventoryUsageRowDto
+    {
+        public int MaterialID { get; set; }
+        public string MaterialName { get; set; } = string.Empty;
+        public string Unit { get; set; } = string.Empty;
+        public decimal InQty { get; set; }
+        public decimal OutQty { get; set; }
+        public decimal ReturnQty { get; set; }
+        public decimal ScrapQty { get; set; }
+        public decimal AdjustQty { get; set; }
+        public decimal ConsumptionCost { get; set; }
+        public decimal CurrentQty { get; set; }
+        public decimal MinStockLevel { get; set; }
+        public bool IsLow { get; set; }
+    }
+
+    public class InventoryUsageTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public decimal ConsumptionCost { get; set; }
+        public decimal OutQty { get; set; }
+    }
+
+    public class ProcurementReportDto
+    {
+        public ProcurementKpisDto Kpis { get; set; } = new();
+        public List<ProcurementSupplierRowDto> Suppliers { get; set; } = new();
+        public List<ProcurementTrendDto> Trend { get; set; } = new();
+        public List<ProcurementPurchaseRowDto> Rows { get; set; } = new();
+    }
+
+    public class ProcurementKpisDto
+    {
+        public int PurchaseCount { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal Outstanding { get; set; }
+        public int OpenCount { get; set; }
+        public int OverdueCount { get; set; }
+        public double AvgLeadTimeDays { get; set; }
+    }
+
+    public class ProcurementSupplierRowDto
+    {
+        public int SupplierID { get; set; }
+        public string SupplierName { get; set; } = string.Empty;
+        public int PurchaseCount { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal Outstanding { get; set; }
+        public int OpenCount { get; set; }
+        public int OverdueCount { get; set; }
+        public double AvgLeadTimeDays { get; set; }
+    }
+
+    public class ProcurementTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public decimal TotalAmount { get; set; }
+        public int Count { get; set; }
+    }
+
+    public class ProcurementPurchaseRowDto
+    {
+        public int PurchaseID { get; set; }
+        public string PurchaseNumber { get; set; } = string.Empty;
+        public string SupplierName { get; set; } = string.Empty;
+        public DateTime PurchaseDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal AmountPaid { get; set; }
+        public decimal Balance { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string PaymentStatus { get; set; } = string.Empty;
+        public DateTime? ReceivedAt { get; set; }
+        public int? LeadTimeDays { get; set; }
+        public bool IsOverdue { get; set; }
+    }
+
+    public class CollectionsReportDto
+    {
+        public DateTime From { get; set; }
+        public DateTime To { get; set; }
+        public CollectionsKpisDto Kpis { get; set; } = new();
+        public List<CollectionsMethodRowDto> Methods { get; set; } = new();
+        public List<CollectionsClinicRowDto> Clinics { get; set; } = new();
+        public List<CollectionsTrendDto> Trend { get; set; } = new();
+        public List<CollectionRowDto> Rows { get; set; } = new();
+    }
+
+    public class CollectionsKpisDto
+    {
+        public decimal TotalCollected { get; set; }
+        public int PaymentCount { get; set; }
+        public decimal AvgPayment { get; set; }
+        public int ClinicsPaid { get; set; }
+        public int MethodsUsed { get; set; }
+    }
+
+    public class CollectionsMethodRowDto
+    {
+        public string Method { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public decimal Amount { get; set; }
+        public double Share { get; set; }
+    }
+
+    public class CollectionsClinicRowDto
+    {
+        public int ClinicID { get; set; }
+        public string ClinicName { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public decimal Amount { get; set; }
+    }
+
+    public class CollectionsTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public decimal Amount { get; set; }
+    }
+
+    public class CollectionRowDto
+    {
+        public int PaymentID { get; set; }
+        public DateTime PaymentDate { get; set; }
+        public string ClinicName { get; set; } = string.Empty;
+        public string InvoiceNumber { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public string Method { get; set; } = string.Empty;
+        public string? Reference { get; set; }
+    }
+
+    public class CaseRequestsReportDto
+    {
+        public CaseRequestsKpisDto Kpis { get; set; } = new();
+        public List<CaseRequestTrendDto> Trend { get; set; } = new();
+        public List<CaseRequestRowDto> Rows { get; set; } = new();
+    }
+
+    public class CaseRequestsKpisDto
+    {
+        public int TotalRequests { get; set; }
+        public int Pending { get; set; }
+        public int Accepted { get; set; }
+        public int Rejected { get; set; }
+        public int Cancelled { get; set; }
+        public int Converted { get; set; }
+        public double ConversionRate { get; set; }
+        public double AvgResponseHours { get; set; }
+    }
+
+    public class CaseRequestTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public int Submitted { get; set; }
+        public int Accepted { get; set; }
+        public int Rejected { get; set; }
+    }
+
+    public class CaseRequestRowDto
+    {
+        public int CaseRequestID { get; set; }
+        public string RequestNumber { get; set; } = string.Empty;
+        public string ClinicName { get; set; } = string.Empty;
+        public string DentistName { get; set; } = string.Empty;
+        public DateTime SubmittedAt { get; set; }
+        public DateTime DueDate { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public DateTime? ReviewedAt { get; set; }
+        public double? ResponseHours { get; set; }
+        public bool Converted { get; set; }
+        public string? CaseNumber { get; set; }
+        public string? RejectionReason { get; set; }
+    }
+
+    public class CustodyReportDto
+    {
+        public DateTime AsOf { get; set; }
+        public CustodyKpisDto Kpis { get; set; } = new();
+        public List<CustodyRowDto> Rows { get; set; } = new();
+    }
+
+    public class CustodyKpisDto
+    {
+        public int TotalCustodies { get; set; }
+        public int OpenCustodies { get; set; }
+        public int OverdueSettlements { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal SettledAmount { get; set; }
+        public decimal Outstanding { get; set; }
+        public decimal OverSettled { get; set; }
+    }
+
+    public class CustodyRowDto
+    {
+        public int CustodyID { get; set; }
+        public string CustodyNumber { get; set; } = string.Empty;
+        public string HolderName { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public decimal Amount { get; set; }
+        public decimal SettledAmount { get; set; }
+        public decimal Outstanding { get; set; }
+        public DateTime CustodyDate { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public int DaysOpen { get; set; }
+        public DateTime? LastSettlementDate { get; set; }
+    }
 }

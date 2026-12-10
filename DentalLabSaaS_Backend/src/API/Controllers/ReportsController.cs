@@ -154,5 +154,101 @@ namespace API.Controllers
             var effectiveFrom = (from ?? effectiveTo.AddDays(-30)).Date;
             return Ok(await _mediator.Send(new GetOpsKpiReportQuery(id, effectiveFrom, effectiveTo, groupBy)));
         }
+
+        // ---- P1 financial & operational reports ----
+
+        [HttpGet("profitability/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(ProfitabilityReportDto), 200)]
+        public async Task<ActionResult<ProfitabilityReportDto>> GetProfitability(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            [FromQuery] string groupBy = "case",
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddMonths(-3)).Date;
+            return Ok(await _mediator.Send(
+                new GetProfitabilityReportQuery(id, effectiveFrom, effectiveTo, groupBy)));
+        }
+
+        [HttpGet("obligations/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(ObligationsReportDto), 200)]
+        public async Task<ActionResult<ObligationsReportDto>> GetObligations(
+            [FromQuery] DateTime? asOf = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetObligationsReportQuery(id, asOf)));
+        }
+
+        [HttpGet("inventory-usage/{labId?}")]
+        [Permission("reports.view")]
+        [ProducesResponseType(typeof(InventoryUsageReportDto), 200)]
+        public async Task<ActionResult<InventoryUsageReportDto>> GetInventoryUsage(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddDays(-30)).Date;
+            return Ok(await _mediator.Send(new GetInventoryUsageReportQuery(id, effectiveFrom, effectiveTo)));
+        }
+
+        [HttpGet("procurement/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(ProcurementReportDto), 200)]
+        public async Task<ActionResult<ProcurementReportDto>> GetProcurement(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddMonths(-3)).Date;
+            return Ok(await _mediator.Send(new GetProcurementReportQuery(id, effectiveFrom, effectiveTo)));
+        }
+
+        [HttpGet("collections/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(CollectionsReportDto), 200)]
+        public async Task<ActionResult<CollectionsReportDto>> GetCollections(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddDays(-30)).Date;
+            return Ok(await _mediator.Send(new GetCollectionsReportQuery(id, effectiveFrom, effectiveTo)));
+        }
+
+        [HttpGet("case-requests/{labId?}")]
+        [Permission("reports.view")]
+        [ProducesResponseType(typeof(CaseRequestsReportDto), 200)]
+        public async Task<ActionResult<CaseRequestsReportDto>> GetCaseRequests(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddDays(-30)).Date;
+            return Ok(await _mediator.Send(new GetCaseRequestsReportQuery(id, effectiveFrom, effectiveTo)));
+        }
+
+        [HttpGet("custody/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(CustodyReportDto), 200)]
+        public async Task<ActionResult<CustodyReportDto>> GetCustody(
+            [FromQuery] DateTime? asOf = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetCustodyReportQuery(id, asOf)));
+        }
     }
 }

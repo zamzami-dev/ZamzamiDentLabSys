@@ -19,6 +19,13 @@ import type {
   QcReportDto,
   WorkloadReportDto,
   OpsKpiReportDto,
+  ProfitabilityReportDto,
+  ObligationsReportDto,
+  InventoryUsageReportDto,
+  ProcurementReportDto,
+  CollectionsReportDto,
+  CaseRequestsReportDto,
+  CustodyReportDto,
   CreateCasePayload,
   CreateUserPayload,
   DashboardReportDto,
@@ -514,6 +521,22 @@ export const reportsService = {
     data(api.get<WorkloadReportDto>(`/Reports/workload/${labId}`, { params: { asOf } })),
   opsKpi: (labId: number, params: { from?: string; to?: string; groupBy?: string } = {}) =>
     data(api.get<OpsKpiReportDto>(`/Reports/ops-kpi/${labId}`, { params })),
+  profitability: (
+    labId: number,
+    params: { from?: string; to?: string; groupBy?: string } = {},
+  ) => data(api.get<ProfitabilityReportDto>(`/Reports/profitability/${labId}`, { params })),
+  obligations: (labId: number, asOf?: string) =>
+    data(api.get<ObligationsReportDto>(`/Reports/obligations/${labId}`, { params: { asOf } })),
+  inventoryUsage: (labId: number, params: { from?: string; to?: string } = {}) =>
+    data(api.get<InventoryUsageReportDto>(`/Reports/inventory-usage/${labId}`, { params })),
+  procurement: (labId: number, params: { from?: string; to?: string } = {}) =>
+    data(api.get<ProcurementReportDto>(`/Reports/procurement/${labId}`, { params })),
+  collections: (labId: number, params: { from?: string; to?: string } = {}) =>
+    data(api.get<CollectionsReportDto>(`/Reports/collections/${labId}`, { params })),
+  caseRequests: (labId: number, params: { from?: string; to?: string } = {}) =>
+    data(api.get<CaseRequestsReportDto>(`/Reports/case-requests/${labId}`, { params })),
+  custody: (labId: number, asOf?: string) =>
+    data(api.get<CustodyReportDto>(`/Reports/custody/${labId}`, { params: { asOf } })),
 };
 
 export const custodyService = {

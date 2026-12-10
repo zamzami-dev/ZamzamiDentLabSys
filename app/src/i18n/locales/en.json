@@ -1195,6 +1195,13 @@
       "qc": "Quality Control",
       "workload": "Workload",
       "opsKpi": "Operations KPIs",
+      "profitability": "Profitability",
+      "obligations": "Cash Flow & Obligations",
+      "inventoryUsage": "Inventory Usage",
+      "procurement": "Purchasing & Suppliers",
+      "collections": "Collections",
+      "caseRequests": "Case Requests",
+      "custody": "Custody",
       "technicians": "Technician Performance",
       "balances": "Balances Summary"
     },
@@ -1405,6 +1412,252 @@
         "delivered": "Delivered",
         "onTimeRate": "On-Time Rate",
         "avgTurnaround": "Avg Turnaround (days)"
+      }
+    },
+    "profitability": {
+      "title": "Profitability",
+      "groupByOptions": {
+        "case": "By Case",
+        "clinic": "By Clinic",
+        "product": "By Product"
+      },
+      "groupsTitle": "Profitability Breakdown",
+      "rowsTitle": "Case Profitability",
+      "kpis": {
+        "caseCount": "Cases",
+        "revenue": "Revenue",
+        "materialCost": "Material Cost",
+        "laborCost": "Labor Cost",
+        "totalCost": "Total Cost",
+        "profit": "Profit",
+        "margin": "Margin"
+      },
+      "columns": {
+        "group": "Group",
+        "cases": "Cases",
+        "materialCost": "Material Cost",
+        "laborCost": "Labor Cost",
+        "totalCost": "Total Cost",
+        "price": "Price"
+      }
+    },
+    "obligations": {
+      "title": "Cash Flow & Obligations",
+      "asOf": "As of",
+      "categoriesTitle": "Obligation Categories",
+      "bucketsTitle": "Aging Buckets",
+      "rowsTitle": "Obligation Details",
+      "kpis": {
+        "payables": "Total Payables",
+        "receivables": "Total Receivables",
+        "overduePayables": "Overdue Payables",
+        "overdueReceivables": "Overdue Receivables",
+        "dueNext30": "Due Next 30 Days"
+      },
+      "buckets": {
+        "current": "Current",
+        "1to30": "1-30 days",
+        "31to60": "31-60 days",
+        "61to90": "61-90 days",
+        "over90": "Over 90 days"
+      },
+      "directions": {
+        "Payable": "Payable",
+        "Receivable": "Receivable"
+      },
+      "columns": {
+        "category": "Category",
+        "direction": "Direction",
+        "reference": "Reference",
+        "party": "Party",
+        "daysOverdue": "Days Overdue",
+        "bucket": "Bucket"
+      }
+    },
+    "inventoryUsage": {
+      "title": "Inventory Usage",
+      "rowsTitle": "Material Movement",
+      "trendTitle": "Consumption Trend",
+      "kpis": {
+        "consumedCost": "Consumption Cost",
+        "inQty": "Total In",
+        "outQty": "Total Out",
+        "materials": "Materials Tracked",
+        "lowStock": "Low Stock",
+        "stockValue": "Stock Value"
+      },
+      "columns": {
+        "material": "Material",
+        "unit": "Unit",
+        "in": "In",
+        "out": "Out",
+        "returns": "Returns",
+        "scrap": "Scrap",
+        "adjust": "Adjust",
+        "consumption": "Consumption Cost",
+        "currentQty": "On Hand",
+        "minStock": "Min Stock",
+        "low": "Low"
+      },
+      "trendColumns": {
+        "period": "Period",
+        "consumption": "Consumption Cost",
+        "outQty": "Out Qty"
+      }
+    },
+    "procurement": {
+      "title": "Purchasing & Suppliers",
+      "suppliersTitle": "Supplier Performance",
+      "rowsTitle": "Purchase Orders",
+      "trendTitle": "Purchasing Trend",
+      "kpis": {
+        "purchases": "Purchases",
+        "total": "Total Amount",
+        "paid": "Paid",
+        "outstanding": "Outstanding",
+        "open": "Open Orders",
+        "overdue": "Overdue",
+        "leadTime": "Avg Lead Time"
+      },
+      "supplierColumns": {
+        "supplier": "Supplier",
+        "purchases": "Orders",
+        "total": "Total",
+        "paid": "Paid",
+        "outstanding": "Outstanding",
+        "open": "Open",
+        "overdue": "Overdue",
+        "leadTime": "Avg Lead Time (days)"
+      },
+      "columns": {
+        "number": "Purchase No.",
+        "supplier": "Supplier",
+        "purchaseDate": "Purchase Date",
+        "dueDate": "Due",
+        "total": "Total",
+        "paid": "Paid",
+        "balance": "Balance",
+        "paymentStatus": "Payment Status",
+        "leadTime": "Lead Time (days)",
+        "overdue": "Overdue"
+      },
+      "trendColumns": {
+        "period": "Period",
+        "total": "Total Amount",
+        "count": "Orders"
+      }
+    },
+    "collections": {
+      "title": "Collections & Payments",
+      "methodsTitle": "By Payment Method",
+      "clinicsTitle": "By Clinic",
+      "trendTitle": "Collection Trend",
+      "rowsTitle": "Payment Details",
+      "kpis": {
+        "collected": "Total Collected",
+        "payments": "Payments",
+        "avg": "Average Payment",
+        "clinics": "Clinics Paid",
+        "methods": "Methods Used"
+      },
+      "columns": {
+        "date": "Payment Date",
+        "clinic": "Clinic",
+        "invoice": "Invoice",
+        "amount": "Amount",
+        "method": "Method",
+        "reference": "Reference"
+      },
+      "methodColumns": {
+        "method": "Method",
+        "count": "Count",
+        "amount": "Amount",
+        "share": "Share"
+      },
+      "clinicColumns": {
+        "clinic": "Clinic",
+        "count": "Payments",
+        "amount": "Amount"
+      },
+      "trendColumns": {
+        "period": "Period",
+        "count": "Payments",
+        "amount": "Amount"
+      }
+    },
+    "caseRequests": {
+      "title": "Clinic Case Requests",
+      "trendTitle": "Request Trend",
+      "rowsTitle": "Request Details",
+      "kpis": {
+        "total": "Total Requests",
+        "pending": "Pending",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "converted": "Converted",
+        "conversionRate": "Conversion Rate",
+        "avgResponse": "Avg Response"
+      },
+      "columns": {
+        "number": "Request No.",
+        "clinic": "Clinic",
+        "dentist": "Dentist",
+        "submitted": "Submitted",
+        "dueDate": "Due",
+        "reviewed": "Reviewed",
+        "responseHours": "Response (h)",
+        "converted": "Converted",
+        "caseNumber": "Case No.",
+        "rejectionReason": "Rejection Reason"
+      },
+      "convertedYes": "Yes",
+      "convertedNo": "No",
+      "statuses": {
+        "Submitted": "Submitted",
+        "Accepted": "Accepted",
+        "Rejected": "Rejected",
+        "Cancelled": "Cancelled"
+      },
+      "trendColumns": {
+        "period": "Period",
+        "submitted": "Submitted",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      }
+    },
+    "custody": {
+      "title": "Custody & Settlements",
+      "asOf": "As of",
+      "rowsTitle": "Custody Details",
+      "kpis": {
+        "total": "Total Custodies",
+        "open": "Open",
+        "overdue": "Overdue Settlements",
+        "amount": "Total Amount",
+        "settled": "Settled",
+        "outstanding": "Outstanding",
+        "overSettled": "Over-Settled"
+      },
+      "columns": {
+        "number": "Custody No.",
+        "holder": "Holder",
+        "type": "Type",
+        "amount": "Amount",
+        "settled": "Settled",
+        "outstanding": "Outstanding",
+        "custodyDate": "Custody Date",
+        "daysOpen": "Days Open",
+        "lastSettlement": "Last Settlement"
+      },
+      "types": {
+        "Cash": "Cash",
+        "Materials": "Materials",
+        "Equipment": "Equipment"
+      },
+      "statuses": {
+        "Open": "Open",
+        "PartiallySettled": "Partially Settled",
+        "Closed": "Closed"
       }
     }
   },

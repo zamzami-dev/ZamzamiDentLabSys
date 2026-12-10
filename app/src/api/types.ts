@@ -1063,6 +1063,295 @@ export interface OpsKpiReportDto {
   trend: OpsKpiTrendDto[];
 }
 
+// ---- P1 financial & operational reports ----
+
+export interface CaseProfitReportDto {
+  caseID: number;
+  caseNumber: string;
+  clinicName: string;
+  dentistName: string;
+  status: string;
+  receivedDate: string;
+  dueDate: string;
+  totalPrice: number;
+  materialCost: number;
+  laborCost: number;
+  totalCost: number;
+  profitMargin: number;
+}
+
+export interface ProfitabilityKpisDto {
+  caseCount: number;
+  revenue: number;
+  materialCost: number;
+  laborCost: number;
+  totalCost: number;
+  profit: number;
+  margin: number;
+}
+
+export interface ProfitabilityGroupRowDto {
+  groupKey: string;
+  caseCount: number;
+  revenue: number;
+  materialCost: number;
+  laborCost: number;
+  totalCost: number;
+  profit: number;
+  margin: number;
+}
+
+export interface ProfitabilityReportDto {
+  kpis: ProfitabilityKpisDto;
+  groups: ProfitabilityGroupRowDto[];
+  rows: CaseProfitReportDto[];
+}
+
+export interface ObligationsKpisDto {
+  totalPayables: number;
+  totalReceivables: number;
+  overduePayables: number;
+  overdueReceivables: number;
+  dueNext30Days: number;
+}
+
+export interface ObligationCategoryDto {
+  category: string;
+  direction: string;
+  amount: number;
+  count: number;
+}
+
+export interface ObligationBucketDto {
+  key: string;
+  payables: number;
+  receivables: number;
+}
+
+export interface ObligationRowDto {
+  category: string;
+  direction: string;
+  reference: string;
+  partyName: string;
+  dueDate?: string | null;
+  daysOverdue: number;
+  bucket: string;
+  amount: number;
+  status: string;
+}
+
+export interface ObligationsReportDto {
+  asOf: string;
+  kpis: ObligationsKpisDto;
+  categories: ObligationCategoryDto[];
+  buckets: ObligationBucketDto[];
+  rows: ObligationRowDto[];
+}
+
+export interface InventoryUsageKpisDto {
+  totalConsumedCost: number;
+  totalInQty: number;
+  totalOutQty: number;
+  materialsTracked: number;
+  lowStockCount: number;
+  stockValue: number;
+}
+
+export interface InventoryUsageRowDto {
+  materialID: number;
+  materialName: string;
+  unit: string;
+  inQty: number;
+  outQty: number;
+  returnQty: number;
+  scrapQty: number;
+  adjustQty: number;
+  consumptionCost: number;
+  currentQty: number;
+  minStockLevel: number;
+  isLow: boolean;
+}
+
+export interface InventoryUsageTrendDto {
+  period: string;
+  consumptionCost: number;
+  outQty: number;
+}
+
+export interface InventoryUsageReportDto {
+  kpis: InventoryUsageKpisDto;
+  rows: InventoryUsageRowDto[];
+  trend: InventoryUsageTrendDto[];
+}
+
+export interface ProcurementKpisDto {
+  purchaseCount: number;
+  totalAmount: number;
+  paidAmount: number;
+  outstanding: number;
+  openCount: number;
+  overdueCount: number;
+  avgLeadTimeDays: number;
+}
+
+export interface ProcurementSupplierRowDto {
+  supplierID: number;
+  supplierName: string;
+  purchaseCount: number;
+  totalAmount: number;
+  paidAmount: number;
+  outstanding: number;
+  openCount: number;
+  overdueCount: number;
+  avgLeadTimeDays: number;
+}
+
+export interface ProcurementTrendDto {
+  period: string;
+  totalAmount: number;
+  count: number;
+}
+
+export interface ProcurementPurchaseRowDto {
+  purchaseID: number;
+  purchaseNumber: string;
+  supplierName: string;
+  purchaseDate: string;
+  dueDate?: string | null;
+  totalAmount: number;
+  amountPaid: number;
+  balance: number;
+  status: string;
+  paymentStatus: string;
+  receivedAt?: string | null;
+  leadTimeDays?: number | null;
+  isOverdue: boolean;
+}
+
+export interface ProcurementReportDto {
+  kpis: ProcurementKpisDto;
+  suppliers: ProcurementSupplierRowDto[];
+  trend: ProcurementTrendDto[];
+  rows: ProcurementPurchaseRowDto[];
+}
+
+export interface CollectionsKpisDto {
+  totalCollected: number;
+  paymentCount: number;
+  avgPayment: number;
+  clinicsPaid: number;
+  methodsUsed: number;
+}
+
+export interface CollectionsMethodRowDto {
+  method: string;
+  count: number;
+  amount: number;
+  share: number;
+}
+
+export interface CollectionsClinicRowDto {
+  clinicID: number;
+  clinicName: string;
+  count: number;
+  amount: number;
+}
+
+export interface CollectionsTrendDto {
+  period: string;
+  count: number;
+  amount: number;
+}
+
+export interface CollectionRowDto {
+  paymentID: number;
+  paymentDate: string;
+  clinicName: string;
+  invoiceNumber: string;
+  amount: number;
+  method: string;
+  reference?: string | null;
+}
+
+export interface CollectionsReportDto {
+  from: string;
+  to: string;
+  kpis: CollectionsKpisDto;
+  methods: CollectionsMethodRowDto[];
+  clinics: CollectionsClinicRowDto[];
+  trend: CollectionsTrendDto[];
+  rows: CollectionRowDto[];
+}
+
+export interface CaseRequestsKpisDto {
+  totalRequests: number;
+  pending: number;
+  accepted: number;
+  rejected: number;
+  cancelled: number;
+  converted: number;
+  conversionRate: number;
+  avgResponseHours: number;
+}
+
+export interface CaseRequestTrendDto {
+  period: string;
+  submitted: number;
+  accepted: number;
+  rejected: number;
+}
+
+export interface CaseRequestRowDto {
+  caseRequestID: number;
+  requestNumber: string;
+  clinicName: string;
+  dentistName: string;
+  submittedAt: string;
+  dueDate: string;
+  status: string;
+  reviewedAt?: string | null;
+  responseHours?: number | null;
+  converted: boolean;
+  caseNumber?: string | null;
+  rejectionReason?: string | null;
+}
+
+export interface CaseRequestsReportDto {
+  kpis: CaseRequestsKpisDto;
+  trend: CaseRequestTrendDto[];
+  rows: CaseRequestRowDto[];
+}
+
+export interface CustodyKpisDto {
+  totalCustodies: number;
+  openCustodies: number;
+  overdueSettlements: number;
+  totalAmount: number;
+  settledAmount: number;
+  outstanding: number;
+  overSettled: number;
+}
+
+export interface CustodyRowDto {
+  custodyID: number;
+  custodyNumber: string;
+  holderName: string;
+  type: string;
+  amount: number;
+  settledAmount: number;
+  outstanding: number;
+  custodyDate: string;
+  status: string;
+  daysOpen: number;
+  lastSettlementDate?: string | null;
+}
+
+export interface CustodyReportDto {
+  asOf: string;
+  kpis: CustodyKpisDto;
+  rows: CustodyRowDto[];
+}
+
 // ---- User management / roles / permissions ----
 
 export interface UserListDto {

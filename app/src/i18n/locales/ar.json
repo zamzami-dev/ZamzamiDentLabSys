@@ -1195,6 +1195,13 @@
       "qc": "ضبط الجودة",
       "workload": "عبء العمل",
       "opsKpi": "مؤشرات التشغيل",
+      "profitability": "الربحية",
+      "obligations": "التدفق النقدي والالتزامات",
+      "inventoryUsage": "حركة المخزون",
+      "procurement": "المشتريات والموردون",
+      "collections": "التحصيل والمدفوعات",
+      "caseRequests": "طلبات العيادات",
+      "custody": "العهد والتسويات",
       "technicians": "أداء الفنيين",
       "balances": "ملخص الأرصدة"
     },
@@ -1405,6 +1412,252 @@
         "delivered": "المسلّمة",
         "onTimeRate": "نسبة الالتزام بالموعد",
         "avgTurnaround": "متوسط الإنجاز (يوم)"
+      }
+    },
+    "profitability": {
+      "title": "الربحية",
+      "groupByOptions": {
+        "case": "حسب الحالة",
+        "clinic": "حسب العيادة",
+        "product": "حسب المنتج"
+      },
+      "groupsTitle": "تحليل الربحية",
+      "rowsTitle": "ربحية الحالات",
+      "kpis": {
+        "caseCount": "الحالات",
+        "revenue": "الإيراد",
+        "materialCost": "تكلفة المواد",
+        "laborCost": "تكلفة العمالة",
+        "totalCost": "التكلفة الإجمالية",
+        "profit": "الربح",
+        "margin": "الهامش"
+      },
+      "columns": {
+        "group": "المجموعة",
+        "cases": "الحالات",
+        "materialCost": "تكلفة المواد",
+        "laborCost": "تكلفة العمالة",
+        "totalCost": "التكلفة الإجمالية",
+        "price": "السعر"
+      }
+    },
+    "obligations": {
+      "title": "التدفق النقدي والالتزامات",
+      "asOf": "حتى تاريخ",
+      "categoriesTitle": "تصنيفات الالتزامات",
+      "bucketsTitle": "فترات الاستحقاق",
+      "rowsTitle": "تفاصيل الالتزامات",
+      "kpis": {
+        "payables": "إجمالي المستحقات علينا",
+        "receivables": "إجمالي المستحقات لنا",
+        "overduePayables": "مستحقات متأخرة علينا",
+        "overdueReceivables": "مستحقات متأخرة لنا",
+        "dueNext30": "تستحق خلال 30 يوماً"
+      },
+      "buckets": {
+        "current": "الحالية",
+        "1to30": "1-30 يوم",
+        "31to60": "31-60 يوم",
+        "61to90": "61-90 يوم",
+        "over90": "أكثر من 90 يوم"
+      },
+      "directions": {
+        "Payable": "مستحق علينا",
+        "Receivable": "مستحق لنا"
+      },
+      "columns": {
+        "category": "التصنيف",
+        "direction": "الاتجاه",
+        "reference": "المرجع",
+        "party": "الطرف",
+        "daysOverdue": "أيام التأخير",
+        "bucket": "الفترة"
+      }
+    },
+    "inventoryUsage": {
+      "title": "حركة واستهلاك المخزون",
+      "rowsTitle": "حركة المواد",
+      "trendTitle": "اتجاه الاستهلاك",
+      "kpis": {
+        "consumedCost": "تكلفة الاستهلاك",
+        "inQty": "إجمالي الوارد",
+        "outQty": "إجمالي الصادر",
+        "materials": "المواد المتتبعة",
+        "lowStock": "مخزون منخفض",
+        "stockValue": "قيمة المخزون"
+      },
+      "columns": {
+        "material": "المادة",
+        "unit": "الوحدة",
+        "in": "وارد",
+        "out": "صادر",
+        "returns": "مرتجع",
+        "scrap": "تالف",
+        "adjust": "تسوية",
+        "consumption": "تكلفة الاستهلاك",
+        "currentQty": "المتاح",
+        "minStock": "الحد الأدنى",
+        "low": "منخفض"
+      },
+      "trendColumns": {
+        "period": "الفترة",
+        "consumption": "تكلفة الاستهلاك",
+        "outQty": "كمية الصادر"
+      }
+    },
+    "procurement": {
+      "title": "المشتريات والموردون",
+      "suppliersTitle": "أداء الموردين",
+      "rowsTitle": "أوامر الشراء",
+      "trendTitle": "اتجاه المشتريات",
+      "kpis": {
+        "purchases": "المشتريات",
+        "total": "الإجمالي",
+        "paid": "المدفوع",
+        "outstanding": "المتبقي",
+        "open": "أوامر مفتوحة",
+        "overdue": "متأخرة",
+        "leadTime": "متوسط زمن التوريد"
+      },
+      "supplierColumns": {
+        "supplier": "المورد",
+        "purchases": "الأوامر",
+        "total": "الإجمالي",
+        "paid": "المدفوع",
+        "outstanding": "المتبقي",
+        "open": "مفتوحة",
+        "overdue": "متأخرة",
+        "leadTime": "متوسط التوريد (يوم)"
+      },
+      "columns": {
+        "number": "رقم الشراء",
+        "supplier": "المورد",
+        "purchaseDate": "تاريخ الشراء",
+        "dueDate": "الاستحقاق",
+        "total": "الإجمالي",
+        "paid": "المدفوع",
+        "balance": "الرصيد",
+        "paymentStatus": "حالة الدفع",
+        "leadTime": "زمن التوريد (يوم)",
+        "overdue": "متأخر"
+      },
+      "trendColumns": {
+        "period": "الفترة",
+        "total": "الإجمالي",
+        "count": "الأوامر"
+      }
+    },
+    "collections": {
+      "title": "التحصيل والمدفوعات",
+      "methodsTitle": "حسب طريقة الدفع",
+      "clinicsTitle": "حسب العيادة",
+      "trendTitle": "اتجاه التحصيل",
+      "rowsTitle": "تفاصيل المدفوعات",
+      "kpis": {
+        "collected": "إجمالي المحصل",
+        "payments": "عدد المدفوعات",
+        "avg": "متوسط الدفعة",
+        "clinics": "العيادات الدافعة",
+        "methods": "طرق الدفع"
+      },
+      "columns": {
+        "date": "تاريخ الدفع",
+        "clinic": "العيادة",
+        "invoice": "الفاتورة",
+        "amount": "المبلغ",
+        "method": "الطريقة",
+        "reference": "المرجع"
+      },
+      "methodColumns": {
+        "method": "الطريقة",
+        "count": "العدد",
+        "amount": "المبلغ",
+        "share": "النسبة"
+      },
+      "clinicColumns": {
+        "clinic": "العيادة",
+        "count": "المدفوعات",
+        "amount": "المبلغ"
+      },
+      "trendColumns": {
+        "period": "الفترة",
+        "count": "المدفوعات",
+        "amount": "المبلغ"
+      }
+    },
+    "caseRequests": {
+      "title": "طلبات العيادات",
+      "trendTitle": "اتجاه الطلبات",
+      "rowsTitle": "تفاصيل الطلبات",
+      "kpis": {
+        "total": "إجمالي الطلبات",
+        "pending": "قيد المراجعة",
+        "accepted": "مقبولة",
+        "rejected": "مرفوضة",
+        "converted": "محوّلة",
+        "conversionRate": "نسبة التحويل",
+        "avgResponse": "متوسط الاستجابة"
+      },
+      "columns": {
+        "number": "رقم الطلب",
+        "clinic": "العيادة",
+        "dentist": "الطبيب",
+        "submitted": "تاريخ التقديم",
+        "dueDate": "الاستحقاق",
+        "reviewed": "تاريخ المراجعة",
+        "responseHours": "الاستجابة (ساعة)",
+        "converted": "محوّل",
+        "caseNumber": "رقم الحالة",
+        "rejectionReason": "سبب الرفض"
+      },
+      "convertedYes": "نعم",
+      "convertedNo": "لا",
+      "statuses": {
+        "Submitted": "مقدّم",
+        "Accepted": "مقبول",
+        "Rejected": "مرفوض",
+        "Cancelled": "ملغي"
+      },
+      "trendColumns": {
+        "period": "الفترة",
+        "submitted": "مقدّمة",
+        "accepted": "مقبولة",
+        "rejected": "مرفوضة"
+      }
+    },
+    "custody": {
+      "title": "العهد والتسويات",
+      "asOf": "حتى تاريخ",
+      "rowsTitle": "تفاصيل العهد",
+      "kpis": {
+        "total": "إجمالي العهد",
+        "open": "مفتوحة",
+        "overdue": "تسويات متأخرة",
+        "amount": "إجمالي المبلغ",
+        "settled": "المسوّى",
+        "outstanding": "المتبقي",
+        "overSettled": "مسوّى بالزيادة"
+      },
+      "columns": {
+        "number": "رقم العهدة",
+        "holder": "المستلم",
+        "type": "النوع",
+        "amount": "المبلغ",
+        "settled": "المسوّى",
+        "outstanding": "المتبقي",
+        "custodyDate": "تاريخ العهدة",
+        "daysOpen": "أيام الفتح",
+        "lastSettlement": "آخر تسوية"
+      },
+      "types": {
+        "Cash": "نقدية",
+        "Materials": "مواد",
+        "Equipment": "معدات"
+      },
+      "statuses": {
+        "Open": "مفتوحة",
+        "PartiallySettled": "مسوّاة جزئياً",
+        "Closed": "مغلقة"
       }
     }
   },
