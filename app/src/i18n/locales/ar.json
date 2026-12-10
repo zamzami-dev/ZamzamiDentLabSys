@@ -1202,6 +1202,12 @@
       "collections": "التحصيل والمدفوعات",
       "caseRequests": "طلبات العيادات",
       "custody": "العهد والتسويات",
+      "audit": "سجل التدقيق",
+      "userActivity": "نشاط المستخدمين",
+      "notificationHealth": "صحة الإشعارات",
+      "dataQuality": "جودة البيانات",
+      "salaryAccrual": "استحقاق الأجور",
+      "warrantyImpact": "أثر الضمان",
       "technicians": "أداء الفنيين",
       "balances": "ملخص الأرصدة"
     },
@@ -1659,6 +1665,270 @@
         "PartiallySettled": "مسوّاة جزئياً",
         "Closed": "مغلقة"
       }
+    },
+    "audit": {
+      "title": "سجل التدقيق",
+      "allTables": "كل الجداول",
+      "allActions": "كل العمليات",
+      "allUsers": "كل المستخدمين",
+      "searchPlaceholder": "بحث في محتوى التغيير...",
+      "kpis": {
+        "total": "إجمالي التغييرات",
+        "inserts": "إضافات",
+        "updates": "تعديلات",
+        "deletes": "حذف",
+        "priceChanges": "تغييرات الأسعار",
+        "users": "المستخدمون",
+        "tables": "الجداول"
+      },
+      "tablesTitle": "التغييرات حسب الجدول",
+      "actionsTitle": "التغييرات حسب العملية",
+      "usersTitle": "التغييرات حسب المستخدم",
+      "trendTitle": "اتجاه التغييرات",
+      "rowsTitle": "قيود التدقيق",
+      "columns": {
+        "time": "الوقت",
+        "table": "الجدول",
+        "record": "السجل",
+        "action": "العملية",
+        "user": "المستخدم",
+        "fields": "الحقول المتغيرة",
+        "flags": "تنبيهات"
+      },
+      "actionsList": {
+        "INSERT": "إضافة",
+        "UPDATE": "تعديل",
+        "DELETE": "حذف"
+      },
+      "flags": {
+        "price": "سعر",
+        "delete": "حذف"
+      },
+      "trendColumns": {
+        "period": "الفترة",
+        "inserts": "إضافات",
+        "updates": "تعديلات",
+        "deletes": "حذف"
+      }
+    },
+    "userActivity": {
+      "title": "نشاط المستخدمين",
+      "rolesTitle": "حسب الدور",
+      "trendTitle": "اتجاه النشاط",
+      "rowsTitle": "نشاط المستخدمين",
+      "kpis": {
+        "total": "إجمالي المستخدمين",
+        "active": "مستخدمون نشطون",
+        "inactive": "مستخدمون معطّلون",
+        "never": "لم يسجلوا الدخول",
+        "loggedIn": "سجلوا الدخول (الفترة)",
+        "withActivity": "لديهم نشاط",
+        "dormant": "خاملون (30+ يوم)",
+        "events": "أحداث التدقيق"
+      },
+      "statuses": {
+        "Active": "نشط",
+        "Dormant": "خامل",
+        "Never": "لم يدخل",
+        "Disabled": "معطّل"
+      },
+      "columns": {
+        "user": "المستخدم",
+        "username": "اسم الدخول",
+        "role": "الدور",
+        "active": "مفعّل",
+        "lastLogin": "آخر دخول",
+        "lastActivity": "آخر نشاط",
+        "events": "أحداث التدقيق",
+        "sessions": "الجلسات",
+        "daysSince": "أيام منذ الدخول",
+        "status": "الحالة"
+      },
+      "roleColumns": {
+        "role": "الدور",
+        "users": "المستخدمون",
+        "active": "المفعّلون",
+        "events": "أحداث التدقيق"
+      },
+      "trendColumns": {
+        "period": "التاريخ",
+        "events": "أحداث التدقيق",
+        "users": "المستخدمون النشطون"
+      },
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "notificationHealth": {
+      "title": "صحة الإشعارات",
+      "generatedAt": "تاريخ التوليد",
+      "refresh": "تحديث",
+      "kpis": {
+        "total": "إجمالي الإشعارات",
+        "unread": "غير مقروءة",
+        "read": "مقروءة",
+        "unreadRate": "نسبة غير المقروء",
+        "last30": "آخر 30 يوماً",
+        "staleUnread": "غير مقروءة قديمة (7+ أيام)",
+        "activeRules": "قواعد مفعّلة",
+        "inactiveRules": "قواعد معطّلة",
+        "noTargets": "قواعد بلا أهداف"
+      },
+      "typesTitle": "حسب نوع الإشعار",
+      "rulesTitle": "قواعد الإشعارات",
+      "trendTitle": "الحجم الأسبوعي",
+      "columns": {
+        "type": "النوع",
+        "total": "الإجمالي",
+        "unread": "غير مقروءة",
+        "read": "مقروءة",
+        "lastSent": "آخر إرسال"
+      },
+      "ruleColumns": {
+        "rule": "القاعدة",
+        "type": "النوع",
+        "active": "مفعّلة",
+        "critical": "حرجة",
+        "channels": "القنوات",
+        "targets": "الأهداف",
+        "notifications": "الإشعارات",
+        "unread": "غير مقروءة",
+        "lastSent": "آخر إرسال"
+      },
+      "trendColumns": {
+        "period": "الأسبوع",
+        "sent": "المرسلة",
+        "read": "المقروءة"
+      },
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "dataQuality": {
+      "title": "جودة البيانات",
+      "generatedAt": "تاريخ التوليد",
+      "refresh": "تحديث",
+      "kpis": {
+        "total": "إجمالي المشاكل",
+        "critical": "حرجة",
+        "warning": "تحذيرات",
+        "info": "معلومات",
+        "passed": "فحوص ناجحة",
+        "checks": "إجمالي الفحوص"
+      },
+      "checksTitle": "الفحوص",
+      "rowsTitle": "المشاكل",
+      "checkColumns": {
+        "check": "الفحص",
+        "severity": "الخطورة",
+        "count": "المشاكل"
+      },
+      "columns": {
+        "area": "المجال",
+        "entity": "الكيان",
+        "reference": "المرجع",
+        "description": "الوصف",
+        "detected": "تاريخ الاكتشاف"
+      },
+      "severities": {
+        "critical": "حرج",
+        "warning": "تحذير",
+        "info": "معلومة"
+      },
+      "checks": {
+        "caseNoTechnician": "حالة مفتوحة بلا فني مسند",
+        "caseNoItems": "حالة بلا بنود منتجات",
+        "caseZeroPrice": "حالة بسعر صفر",
+        "caseDueBeforeReceived": "تاريخ الاستحقاق قبل تاريخ الاستلام",
+        "openStepNoTechnician": "خطوة مفتوحة بلا فني",
+        "itemZeroPrice": "بند حالة بسعر وحدة صفر",
+        "duplicateCaseNumbers": "أرقام حالات مكررة",
+        "invoiceOverpaid": "فاتورة مدفوعة بأكثر من إجماليها",
+        "materialNegativeStock": "مخزون مادة سالب",
+        "materialBelowMin": "مادة عند الحد الأدنى أو أقل",
+        "technicianNoRate": "فني بلا أجر محدد",
+        "clinicNoContact": "عيادة بلا بيانات تواصل",
+        "inactiveClinicInUse": "عيادة معطّلة لها حالات مفتوحة",
+        "stalePendingRequests": "طلب معلّق أكثر من 7 أيام",
+        "requestNoItems": "طلب بلا بنود"
+      }
+    },
+    "salaryAccrual": {
+      "title": "استحقاق الأجور",
+      "year": "السنة",
+      "month": "الشهر",
+      "techniciansTitle": "استحقاق الفنيين مقابل المدفوعات",
+      "trendTitle": "الاستحقاق والمدفوعات السنوية",
+      "kpis": {
+        "logs": "سجلات المراحل",
+        "pendingLogs": "سجلات معلّقة",
+        "accruedLogs": "سجلات مستحقة",
+        "pendingAmount": "استحقاق معلّق",
+        "accruedAmount": "المبلغ المستحق",
+        "total": "إجمالي الاستحقاق",
+        "paid": "الراتب المدفوع",
+        "outstanding": "المتبقي",
+        "technicians": "الفنيون"
+      },
+      "columns": {
+        "technician": "الفني",
+        "logs": "السجلات",
+        "pendingLogs": "معلّقة",
+        "pending": "معلّق",
+        "accrued": "مستحق",
+        "total": "الإجمالي",
+        "paid": "مدفوع",
+        "variance": "الفرق"
+      },
+      "trendColumns": {
+        "period": "الشهر",
+        "accrued": "مستحق",
+        "paid": "مدفوع",
+        "logs": "السجلات"
+      }
+    },
+    "warrantyImpact": {
+      "title": "أثر الضمان",
+      "kpis": {
+        "policies": "السياسات",
+        "covered": "إعادة عمل مشمولة",
+        "uncovered": "إعادة عمل مدفوعة",
+        "coverageRate": "نسبة التغطية",
+        "coveredCost": "التكلفة المشمولة",
+        "uncoveredCost": "التكلفة المفوترة",
+        "totalCost": "إجمالي تكلفة إعادة العمل",
+        "cases": "الحالات المتأثرة"
+      },
+      "policiesTitle": "سياسات الضمان",
+      "trendTitle": "اتجاه إعادة العمل",
+      "rowsTitle": "تفاصيل إعادة العمل",
+      "policyColumns": {
+        "policy": "السياسة",
+        "product": "المنتج",
+        "months": "الأشهر",
+        "reworks": "إعادة العمل",
+        "covered": "المشمول",
+        "coveredCost": "التكلفة المشمولة",
+        "uncoveredCost": "التكلفة المفوترة"
+      },
+      "columns": {
+        "case": "الحالة",
+        "clinic": "العيادة",
+        "product": "المنتج",
+        "date": "تاريخ الطلب",
+        "reason": "السبب",
+        "faultSide": "الطرف المخطئ",
+        "covered": "مشمول",
+        "cost": "التكلفة",
+        "status": "الحالة",
+        "months": "الضمان (أشهر)"
+      },
+      "trendColumns": {
+        "period": "الفترة",
+        "covered": "مشمول",
+        "uncovered": "غير مشمول",
+        "coveredCost": "التكلفة المشمولة"
+      },
+      "yes": "نعم",
+      "no": "لا"
     }
   },
   "auditLogs": {

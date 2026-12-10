@@ -250,5 +250,86 @@ namespace API.Controllers
             if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
             return Ok(await _mediator.Send(new GetCustodyReportQuery(id, asOf)));
         }
+
+        // ---- P2 compliance & audit reports ----
+
+        [HttpGet("audit/{labId?}")]
+        [Permission("reports.operations")]
+        [ProducesResponseType(typeof(AuditReportDto), 200)]
+        public async Task<ActionResult<AuditReportDto>> GetAudit(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            [FromQuery] string? table = null,
+            [FromQuery] string? action = null,
+            [FromQuery] int? userId = null,
+            [FromQuery] string? search = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddDays(-30)).Date;
+            return Ok(await _mediator.Send(
+                new GetAuditReportQuery(id, effectiveFrom, effectiveTo, table, action, userId, search)));
+        }
+
+        [HttpGet("user-activity/{labId?}")]
+        [Permission("reports.operations")]
+        [ProducesResponseType(typeof(UserActivityReportDto), 200)]
+        public async Task<ActionResult<UserActivityReportDto>> GetUserActivity(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddDays(-30)).Date;
+            return Ok(await _mediator.Send(
+                new GetUserActivityReportQuery(id, effectiveFrom, effectiveTo)));
+        }
+
+        [HttpGet("notification-health/{labId?}")]
+        [Permission("reports.operations")]
+        [ProducesResponseType(typeof(NotificationHealthReportDto), 200)]
+        public async Task<ActionResult<NotificationHealthReportDto>> GetNotificationHealth(int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetNotificationHealthReportQuery(id)));
+        }
+
+        [HttpGet("data-quality/{labId?}")]
+        [Permission("reports.operations")]
+        [ProducesResponseType(typeof(DataQualityReportDto), 200)]
+        public async Task<ActionResult<DataQualityReportDto>> GetDataQuality(int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetDataQualityReportQuery(id)));
+        }
+
+        [HttpGet("salary-accrual/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(SalaryAccrualReportDto), 200)]
+        public async Task<ActionResult<SalaryAccrualReportDto>> GetSalaryAccrual(
+            [FromQuery] int? year = null,
+            [FromQuery] int? month = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            return Ok(await _mediator.Send(new GetSalaryAccrualReportQuery(id, year, month)));
+        }
+
+        [HttpGet("warranty-impact/{labId?}")]
+        [Permission("reports.financial")]
+        [ProducesResponseType(typeof(WarrantyImpactReportDto), 200)]
+        public async Task<ActionResult<WarrantyImpactReportDto>> GetWarrantyImpact(
+            [FromQuery] DateTime? from = null,
+            [FromQuery] DateTime? to = null,
+            int? labId = null)
+        {
+            if (!_currentUser.TryResolveLabId(labId, out var id)) return Forbid();
+            var effectiveTo = (to ?? DateTime.Today).Date;
+            var effectiveFrom = (from ?? effectiveTo.AddMonths(-3)).Date;
+            return Ok(await _mediator.Send(
+                new GetWarrantyImpactReportQuery(id, effectiveFrom, effectiveTo)));
+        }
     }
 }

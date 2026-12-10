@@ -1202,6 +1202,12 @@
       "collections": "Collections",
       "caseRequests": "Case Requests",
       "custody": "Custody",
+      "audit": "Audit Trail",
+      "userActivity": "User Activity",
+      "notificationHealth": "Notification Health",
+      "dataQuality": "Data Quality",
+      "salaryAccrual": "Salary Accrual",
+      "warrantyImpact": "Warranty Impact",
       "technicians": "Technician Performance",
       "balances": "Balances Summary"
     },
@@ -1659,6 +1665,270 @@
         "PartiallySettled": "Partially Settled",
         "Closed": "Closed"
       }
+    },
+    "audit": {
+      "title": "Audit Trail",
+      "allTables": "All tables",
+      "allActions": "All actions",
+      "allUsers": "All users",
+      "searchPlaceholder": "Search payload...",
+      "kpis": {
+        "total": "Total Changes",
+        "inserts": "Inserts",
+        "updates": "Updates",
+        "deletes": "Deletes",
+        "priceChanges": "Price Changes",
+        "users": "Users",
+        "tables": "Tables"
+      },
+      "tablesTitle": "Changes by Table",
+      "actionsTitle": "Changes by Action",
+      "usersTitle": "Changes by User",
+      "trendTitle": "Change Trend",
+      "rowsTitle": "Audit Entries",
+      "columns": {
+        "time": "Time",
+        "table": "Table",
+        "record": "Record",
+        "action": "Action",
+        "user": "User",
+        "fields": "Changed Fields",
+        "flags": "Flags"
+      },
+      "actionsList": {
+        "INSERT": "Insert",
+        "UPDATE": "Update",
+        "DELETE": "Delete"
+      },
+      "flags": {
+        "price": "Price",
+        "delete": "Delete"
+      },
+      "trendColumns": {
+        "period": "Period",
+        "inserts": "Inserts",
+        "updates": "Updates",
+        "deletes": "Deletes"
+      }
+    },
+    "userActivity": {
+      "title": "User Activity",
+      "rolesTitle": "By Role",
+      "trendTitle": "Activity Trend",
+      "rowsTitle": "User Activity",
+      "kpis": {
+        "total": "Total Users",
+        "active": "Active Users",
+        "inactive": "Disabled Users",
+        "never": "Never Logged In",
+        "loggedIn": "Logged In (period)",
+        "withActivity": "Users With Activity",
+        "dormant": "Dormant (30+ days)",
+        "events": "Audit Events"
+      },
+      "statuses": {
+        "Active": "Active",
+        "Dormant": "Dormant",
+        "Never": "Never",
+        "Disabled": "Disabled"
+      },
+      "columns": {
+        "user": "User",
+        "username": "Username",
+        "role": "Role",
+        "active": "Enabled",
+        "lastLogin": "Last Login",
+        "lastActivity": "Last Activity",
+        "events": "Audit Events",
+        "sessions": "Sessions",
+        "daysSince": "Days Since Login",
+        "status": "Status"
+      },
+      "roleColumns": {
+        "role": "Role",
+        "users": "Users",
+        "active": "Active",
+        "events": "Audit Events"
+      },
+      "trendColumns": {
+        "period": "Date",
+        "events": "Audit Events",
+        "users": "Active Users"
+      },
+      "yes": "Yes",
+      "no": "No"
+    },
+    "notificationHealth": {
+      "title": "Notification Health",
+      "generatedAt": "Generated",
+      "refresh": "Refresh",
+      "kpis": {
+        "total": "Total Notifications",
+        "unread": "Unread",
+        "read": "Read",
+        "unreadRate": "Unread Rate",
+        "last30": "Last 30 Days",
+        "staleUnread": "Stale Unread (7+ days)",
+        "activeRules": "Active Rules",
+        "inactiveRules": "Inactive Rules",
+        "noTargets": "Rules Without Targets"
+      },
+      "typesTitle": "By Notification Type",
+      "rulesTitle": "Notification Rules",
+      "trendTitle": "Weekly Volume",
+      "columns": {
+        "type": "Type",
+        "total": "Total",
+        "unread": "Unread",
+        "read": "Read",
+        "lastSent": "Last Sent"
+      },
+      "ruleColumns": {
+        "rule": "Rule",
+        "type": "Type",
+        "active": "Active",
+        "critical": "Critical",
+        "channels": "Channels",
+        "targets": "Targets",
+        "notifications": "Notifications",
+        "unread": "Unread",
+        "lastSent": "Last Sent"
+      },
+      "trendColumns": {
+        "period": "Week",
+        "sent": "Sent",
+        "read": "Read"
+      },
+      "yes": "Yes",
+      "no": "No"
+    },
+    "dataQuality": {
+      "title": "Data Quality",
+      "generatedAt": "Generated",
+      "refresh": "Refresh",
+      "kpis": {
+        "total": "Total Issues",
+        "critical": "Critical",
+        "warning": "Warnings",
+        "info": "Info",
+        "passed": "Passed Checks",
+        "checks": "Total Checks"
+      },
+      "checksTitle": "Checks",
+      "rowsTitle": "Issues",
+      "checkColumns": {
+        "check": "Check",
+        "severity": "Severity",
+        "count": "Issues"
+      },
+      "columns": {
+        "area": "Area",
+        "entity": "Entity",
+        "reference": "Reference",
+        "description": "Description",
+        "detected": "Detected"
+      },
+      "severities": {
+        "critical": "Critical",
+        "warning": "Warning",
+        "info": "Info"
+      },
+      "checks": {
+        "caseNoTechnician": "Open case without an assigned technician",
+        "caseNoItems": "Case without product items",
+        "caseZeroPrice": "Case with zero price",
+        "caseDueBeforeReceived": "Due date before received date",
+        "openStepNoTechnician": "Open step without a technician",
+        "itemZeroPrice": "Case item with zero unit price",
+        "duplicateCaseNumbers": "Duplicate case numbers",
+        "invoiceOverpaid": "Invoice paid above total",
+        "materialNegativeStock": "Negative material stock",
+        "materialBelowMin": "Material at or below minimum stock",
+        "technicianNoRate": "Technician without pay rate",
+        "clinicNoContact": "Clinic without contact details",
+        "inactiveClinicInUse": "Inactive clinic with open cases",
+        "stalePendingRequests": "Case request pending over 7 days",
+        "requestNoItems": "Case request without items"
+      }
+    },
+    "salaryAccrual": {
+      "title": "Salary Accrual",
+      "year": "Year",
+      "month": "Month",
+      "techniciansTitle": "Technician Accrual vs Payments",
+      "trendTitle": "Yearly Accrual vs Payments",
+      "kpis": {
+        "logs": "Stage Logs",
+        "pendingLogs": "Pending Logs",
+        "accruedLogs": "Accrued Logs",
+        "pendingAmount": "Pending Accrual",
+        "accruedAmount": "Accrued Amount",
+        "total": "Total Accrual",
+        "paid": "Paid Salary",
+        "outstanding": "Outstanding",
+        "technicians": "Technicians"
+      },
+      "columns": {
+        "technician": "Technician",
+        "logs": "Logs",
+        "pendingLogs": "Pending Logs",
+        "pending": "Pending",
+        "accrued": "Accrued",
+        "total": "Total",
+        "paid": "Paid",
+        "variance": "Variance"
+      },
+      "trendColumns": {
+        "period": "Month",
+        "accrued": "Accrued",
+        "paid": "Paid",
+        "logs": "Logs"
+      }
+    },
+    "warrantyImpact": {
+      "title": "Warranty Impact",
+      "kpis": {
+        "policies": "Policies",
+        "covered": "Covered Reworks",
+        "uncovered": "Chargeable Reworks",
+        "coverageRate": "Coverage Rate",
+        "coveredCost": "Covered Cost",
+        "uncoveredCost": "Chargeable Cost",
+        "totalCost": "Total Rework Cost",
+        "cases": "Affected Cases"
+      },
+      "policiesTitle": "Warranty Policies",
+      "trendTitle": "Rework Trend",
+      "rowsTitle": "Rework Details",
+      "policyColumns": {
+        "policy": "Policy",
+        "product": "Product",
+        "months": "Months",
+        "reworks": "Reworks",
+        "covered": "Covered",
+        "coveredCost": "Covered Cost",
+        "uncoveredCost": "Chargeable Cost"
+      },
+      "columns": {
+        "case": "Case",
+        "clinic": "Clinic",
+        "product": "Product",
+        "date": "Request Date",
+        "reason": "Reason",
+        "faultSide": "Fault",
+        "covered": "Covered",
+        "cost": "Cost",
+        "status": "Status",
+        "months": "Warranty (months)"
+      },
+      "trendColumns": {
+        "period": "Period",
+        "covered": "Covered",
+        "uncovered": "Uncovered",
+        "coveredCost": "Covered Cost"
+      },
+      "yes": "Yes",
+      "no": "No"
     }
   },
   "auditLogs": {

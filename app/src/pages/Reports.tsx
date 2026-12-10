@@ -33,6 +33,12 @@ import { ProcurementReportTab } from '@/features/reports/ProcurementReportTab';
 import { CollectionsReportTab } from '@/features/reports/CollectionsReportTab';
 import { CaseRequestsReportTab } from '@/features/reports/CaseRequestsReportTab';
 import { CustodyReportTab } from '@/features/reports/CustodyReportTab';
+import { AuditReportTab } from '@/features/reports/AuditReportTab';
+import { UserActivityReportTab } from '@/features/reports/UserActivityReportTab';
+import { NotificationHealthReportTab } from '@/features/reports/NotificationHealthReportTab';
+import { DataQualityReportTab } from '@/features/reports/DataQualityReportTab';
+import { SalaryAccrualReportTab } from '@/features/reports/SalaryAccrualReportTab';
+import { WarrantyImpactReportTab } from '@/features/reports/WarrantyImpactReportTab';
 
 function startOfYear(): string {
   return `${new Date().getFullYear()}-01-01`;
@@ -169,6 +175,12 @@ export default function Reports() {
           {canSeeFinancials && <TabsTrigger value="collections">{t('reports.tabs.collections')}</TabsTrigger>}
           {canSeeView && <TabsTrigger value="caseRequests">{t('reports.tabs.caseRequests')}</TabsTrigger>}
           {canSeeFinancials && <TabsTrigger value="custody">{t('reports.tabs.custody')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="audit">{t('reports.tabs.audit')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="userActivity">{t('reports.tabs.userActivity')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="notificationHealth">{t('reports.tabs.notificationHealth')}</TabsTrigger>}
+          {canSeeOperations && <TabsTrigger value="dataQuality">{t('reports.tabs.dataQuality')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="salaryAccrual">{t('reports.tabs.salaryAccrual')}</TabsTrigger>}
+          {canSeeFinancials && <TabsTrigger value="warrantyImpact">{t('reports.tabs.warrantyImpact')}</TabsTrigger>}
           <TabsTrigger value="technicians">{t('reports.tabs.technicians')}</TabsTrigger>
           <TabsTrigger value="balances">{t('reports.tabs.balances')}</TabsTrigger>
         </TabsList>
@@ -366,6 +378,42 @@ export default function Reports() {
         {canSeeFinancials && (
           <TabsContent value="custody" className="space-y-3">
             <CustodyReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="audit" className="space-y-3">
+            <AuditReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="userActivity" className="space-y-3">
+            <UserActivityReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="notificationHealth" className="space-y-3">
+            <NotificationHealthReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeOperations && (
+          <TabsContent value="dataQuality" className="space-y-3">
+            <DataQualityReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="salaryAccrual" className="space-y-3">
+            <SalaryAccrualReportTab labId={labId} />
+          </TabsContent>
+        )}
+
+        {canSeeFinancials && (
+          <TabsContent value="warrantyImpact" className="space-y-3">
+            <WarrantyImpactReportTab labId={labId} />
           </TabsContent>
         )}
 

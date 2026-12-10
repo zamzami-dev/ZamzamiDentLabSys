@@ -26,6 +26,12 @@ import type {
   CollectionsReportDto,
   CaseRequestsReportDto,
   CustodyReportDto,
+  AuditReportDto,
+  UserActivityReportDto,
+  NotificationHealthReportDto,
+  DataQualityReportDto,
+  SalaryAccrualReportDto,
+  WarrantyImpactReportDto,
   CreateCasePayload,
   CreateUserPayload,
   DashboardReportDto,
@@ -537,6 +543,27 @@ export const reportsService = {
     data(api.get<CaseRequestsReportDto>(`/Reports/case-requests/${labId}`, { params })),
   custody: (labId: number, asOf?: string) =>
     data(api.get<CustodyReportDto>(`/Reports/custody/${labId}`, { params: { asOf } })),
+  audit: (
+    labId: number,
+    params: {
+      from?: string;
+      to?: string;
+      table?: string;
+      action?: string;
+      userId?: number;
+      search?: string;
+    } = {},
+  ) => data(api.get<AuditReportDto>(`/Reports/audit/${labId}`, { params })),
+  userActivity: (labId: number, params: { from?: string; to?: string } = {}) =>
+    data(api.get<UserActivityReportDto>(`/Reports/user-activity/${labId}`, { params })),
+  notificationHealth: (labId: number) =>
+    data(api.get<NotificationHealthReportDto>(`/Reports/notification-health/${labId}`)),
+  dataQuality: (labId: number) =>
+    data(api.get<DataQualityReportDto>(`/Reports/data-quality/${labId}`)),
+  salaryAccrual: (labId: number, params: { year?: number; month?: number } = {}) =>
+    data(api.get<SalaryAccrualReportDto>(`/Reports/salary-accrual/${labId}`, { params })),
+  warrantyImpact: (labId: number, params: { from?: string; to?: string } = {}) =>
+    data(api.get<WarrantyImpactReportDto>(`/Reports/warranty-impact/${labId}`, { params })),
 };
 
 export const custodyService = {

@@ -574,4 +574,309 @@ namespace Application.DTOs
         public int DaysOpen { get; set; }
         public DateTime? LastSettlementDate { get; set; }
     }
+
+    // ---- P2 compliance & audit reports ----
+
+    public class AuditReportDto
+    {
+        public DateTime From { get; set; }
+        public DateTime To { get; set; }
+        public AuditKpisDto Kpis { get; set; } = new();
+        public List<AuditBreakdownDto> Tables { get; set; } = new();
+        public List<AuditBreakdownDto> Actions { get; set; } = new();
+        public List<AuditUserBreakdownDto> Users { get; set; } = new();
+        public List<AuditTrendDto> Trend { get; set; } = new();
+        public List<AuditRowDto> Rows { get; set; } = new();
+    }
+
+    public class AuditKpisDto
+    {
+        public int TotalChanges { get; set; }
+        public int Inserts { get; set; }
+        public int Updates { get; set; }
+        public int Deletes { get; set; }
+        public int PriceChanges { get; set; }
+        public int DistinctUsers { get; set; }
+        public int DistinctTables { get; set; }
+    }
+
+    public class AuditBreakdownDto
+    {
+        public string Key { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public class AuditUserBreakdownDto
+    {
+        public int? UserID { get; set; }
+        public string UserName { get; set; } = string.Empty;
+        public int Count { get; set; }
+        public int Deletes { get; set; }
+    }
+
+    public class AuditTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public int Inserts { get; set; }
+        public int Updates { get; set; }
+        public int Deletes { get; set; }
+    }
+
+    public class AuditRowDto
+    {
+        public long LogID { get; set; }
+        public string TableName { get; set; } = string.Empty;
+        public int RecordID { get; set; }
+        public string Action { get; set; } = string.Empty;
+        public int? ChangedByUserID { get; set; }
+        public string? ChangedByUserName { get; set; }
+        public DateTime ChangedAt { get; set; }
+        public List<string> ChangedFields { get; set; } = new();
+        public int FieldCount { get; set; }
+        public bool IsPriceChange { get; set; }
+        public bool IsDeletion { get; set; }
+    }
+
+    public class UserActivityReportDto
+    {
+        public DateTime From { get; set; }
+        public DateTime To { get; set; }
+        public UserActivityKpisDto Kpis { get; set; } = new();
+        public List<UserActivityRoleRowDto> Roles { get; set; } = new();
+        public List<UserActivityTrendDto> Trend { get; set; } = new();
+        public List<UserActivityRowDto> Rows { get; set; } = new();
+    }
+
+    public class UserActivityKpisDto
+    {
+        public int TotalUsers { get; set; }
+        public int ActiveUsers { get; set; }
+        public int InactiveUsers { get; set; }
+        public int NeverLoggedIn { get; set; }
+        public int LoggedInInPeriod { get; set; }
+        public int UsersWithActivity { get; set; }
+        public int DormantUsers { get; set; }
+        public int AuditEvents { get; set; }
+    }
+
+    public class UserActivityRoleRowDto
+    {
+        public int RoleID { get; set; }
+        public string RoleName { get; set; } = string.Empty;
+        public int Users { get; set; }
+        public int ActiveUsers { get; set; }
+        public int AuditEvents { get; set; }
+    }
+
+    public class UserActivityTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public int AuditEvents { get; set; }
+        public int ActiveUsers { get; set; }
+    }
+
+    public class UserActivityRowDto
+    {
+        public int UserID { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string UserName { get; set; } = string.Empty;
+        public string RoleName { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+        public DateTime? LastLogin { get; set; }
+        public DateTime? LastActivityAt { get; set; }
+        public int AuditEvents { get; set; }
+        public int Sessions { get; set; }
+        public int? DaysSinceLogin { get; set; }
+        public string Status { get; set; } = string.Empty;
+    }
+
+    public class NotificationHealthReportDto
+    {
+        public DateTime GeneratedAt { get; set; }
+        public NotificationHealthKpisDto Kpis { get; set; } = new();
+        public List<NotificationTypeRowDto> Types { get; set; } = new();
+        public List<NotificationRuleRowDto> Rules { get; set; } = new();
+        public List<NotificationHealthTrendDto> Trend { get; set; } = new();
+    }
+
+    public class NotificationHealthKpisDto
+    {
+        public int TotalNotifications { get; set; }
+        public int Unread { get; set; }
+        public int Read { get; set; }
+        public double UnreadRate { get; set; }
+        public int Last30Days { get; set; }
+        public int StaleUnread { get; set; }
+        public int ActiveRules { get; set; }
+        public int InactiveRules { get; set; }
+        public int RulesWithoutTargets { get; set; }
+    }
+
+    public class NotificationTypeRowDto
+    {
+        public string Type { get; set; } = string.Empty;
+        public int Total { get; set; }
+        public int Unread { get; set; }
+        public int Read { get; set; }
+        public DateTime? LastSentAt { get; set; }
+    }
+
+    public class NotificationRuleRowDto
+    {
+        public int RuleID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Type { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+        public bool IsCritical { get; set; }
+        public string Channels { get; set; } = string.Empty;
+        public int TargetCount { get; set; }
+        public int NotificationCount { get; set; }
+        public int UnreadCount { get; set; }
+        public DateTime? LastSentAt { get; set; }
+    }
+
+    public class NotificationHealthTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public int Sent { get; set; }
+        public int Read { get; set; }
+    }
+
+    public class DataQualityReportDto
+    {
+        public DateTime GeneratedAt { get; set; }
+        public DataQualityKpisDto Kpis { get; set; } = new();
+        public List<DataQualityCheckDto> Checks { get; set; } = new();
+        public List<DataQualityIssueDto> Rows { get; set; } = new();
+    }
+
+    public class DataQualityKpisDto
+    {
+        public int TotalIssues { get; set; }
+        public int Critical { get; set; }
+        public int Warning { get; set; }
+        public int Info { get; set; }
+        public int PassedChecks { get; set; }
+        public int TotalChecks { get; set; }
+    }
+
+    public class DataQualityCheckDto
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public class DataQualityIssueDto
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Severity { get; set; } = string.Empty;
+        public string Area { get; set; } = string.Empty;
+        public string EntityType { get; set; } = string.Empty;
+        public int EntityID { get; set; }
+        public string Reference { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime? DetectedAt { get; set; }
+    }
+
+    public class SalaryAccrualReportDto
+    {
+        public int Year { get; set; }
+        public int Month { get; set; }
+        public SalaryAccrualKpisDto Kpis { get; set; } = new();
+        public List<SalaryAccrualRowDto> Technicians { get; set; } = new();
+        public List<SalaryAccrualTrendDto> Trend { get; set; } = new();
+    }
+
+    public class SalaryAccrualKpisDto
+    {
+        public int LogCount { get; set; }
+        public int PendingLogCount { get; set; }
+        public int AccruedLogCount { get; set; }
+        public decimal PendingAmount { get; set; }
+        public decimal AccruedAmount { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal Outstanding { get; set; }
+        public int TechnicianCount { get; set; }
+    }
+
+    public class SalaryAccrualRowDto
+    {
+        public int TechnicianID { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public int LogCount { get; set; }
+        public int PendingLogCount { get; set; }
+        public decimal PendingAmount { get; set; }
+        public decimal AccruedAmount { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public decimal Variance { get; set; }
+    }
+
+    public class SalaryAccrualTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public decimal AccruedAmount { get; set; }
+        public decimal PaidAmount { get; set; }
+        public int LogCount { get; set; }
+    }
+
+    public class WarrantyImpactReportDto
+    {
+        public DateTime From { get; set; }
+        public DateTime To { get; set; }
+        public WarrantyImpactKpisDto Kpis { get; set; } = new();
+        public List<WarrantyPolicyRowDto> Policies { get; set; } = new();
+        public List<WarrantyImpactTrendDto> Trend { get; set; } = new();
+        public List<WarrantyReworkRowDto> Rows { get; set; } = new();
+    }
+
+    public class WarrantyImpactKpisDto
+    {
+        public int Policies { get; set; }
+        public int CoveredReworks { get; set; }
+        public int UncoveredReworks { get; set; }
+        public double CoverageRate { get; set; }
+        public decimal CoveredCost { get; set; }
+        public decimal UncoveredCost { get; set; }
+        public decimal TotalReworkCost { get; set; }
+        public int AffectedCases { get; set; }
+    }
+
+    public class WarrantyPolicyRowDto
+    {
+        public int PolicyID { get; set; }
+        public int? ProductID { get; set; }
+        public string ProductName { get; set; } = string.Empty;
+        public byte WarrantyMonths { get; set; }
+        public string? CoverageDetails { get; set; }
+        public int ReworkCount { get; set; }
+        public int CoveredCount { get; set; }
+        public decimal CoveredCost { get; set; }
+        public decimal UncoveredCost { get; set; }
+    }
+
+    public class WarrantyImpactTrendDto
+    {
+        public string Period { get; set; } = string.Empty;
+        public int Covered { get; set; }
+        public int Uncovered { get; set; }
+        public decimal CoveredCost { get; set; }
+    }
+
+    public class WarrantyReworkRowDto
+    {
+        public int ReworkID { get; set; }
+        public string CaseNumber { get; set; } = string.Empty;
+        public string ClinicName { get; set; } = string.Empty;
+        public string? ProductName { get; set; }
+        public DateTime RequestDate { get; set; }
+        public string Reason { get; set; } = string.Empty;
+        public string? FaultSide { get; set; }
+        public bool IsCoveredByWarranty { get; set; }
+        public decimal ReworkCost { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public byte? WarrantyMonths { get; set; }
+    }
 }

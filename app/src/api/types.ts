@@ -1352,6 +1352,282 @@ export interface CustodyReportDto {
   rows: CustodyRowDto[];
 }
 
+// ---- P2 compliance & audit reports ----
+
+export interface AuditKpisDto {
+  totalChanges: number;
+  inserts: number;
+  updates: number;
+  deletes: number;
+  priceChanges: number;
+  distinctUsers: number;
+  distinctTables: number;
+}
+
+export interface AuditBreakdownDto {
+  key: string;
+  count: number;
+}
+
+export interface AuditUserBreakdownDto {
+  userID?: number | null;
+  userName: string;
+  count: number;
+  deletes: number;
+}
+
+export interface AuditTrendDto {
+  period: string;
+  inserts: number;
+  updates: number;
+  deletes: number;
+}
+
+export interface AuditRowDto {
+  logID: number;
+  tableName: string;
+  recordID: number;
+  action: string;
+  changedByUserID?: number | null;
+  changedByUserName?: string | null;
+  changedAt: string;
+  changedFields: string[];
+  fieldCount: number;
+  isPriceChange: boolean;
+  isDeletion: boolean;
+}
+
+export interface AuditReportDto {
+  from: string;
+  to: string;
+  kpis: AuditKpisDto;
+  tables: AuditBreakdownDto[];
+  actions: AuditBreakdownDto[];
+  users: AuditUserBreakdownDto[];
+  trend: AuditTrendDto[];
+  rows: AuditRowDto[];
+}
+
+export interface UserActivityKpisDto {
+  totalUsers: number;
+  activeUsers: number;
+  inactiveUsers: number;
+  neverLoggedIn: number;
+  loggedInInPeriod: number;
+  usersWithActivity: number;
+  dormantUsers: number;
+  auditEvents: number;
+}
+
+export interface UserActivityRoleRowDto {
+  roleID: number;
+  roleName: string;
+  users: number;
+  activeUsers: number;
+  auditEvents: number;
+}
+
+export interface UserActivityTrendDto {
+  period: string;
+  auditEvents: number;
+  activeUsers: number;
+}
+
+export interface UserActivityRowDto {
+  userID: number;
+  fullName: string;
+  userName: string;
+  roleName: string;
+  isActive: boolean;
+  lastLogin?: string | null;
+  lastActivityAt?: string | null;
+  auditEvents: number;
+  sessions: number;
+  daysSinceLogin?: number | null;
+  status: string;
+}
+
+export interface UserActivityReportDto {
+  from: string;
+  to: string;
+  kpis: UserActivityKpisDto;
+  roles: UserActivityRoleRowDto[];
+  trend: UserActivityTrendDto[];
+  rows: UserActivityRowDto[];
+}
+
+export interface NotificationHealthKpisDto {
+  totalNotifications: number;
+  unread: number;
+  read: number;
+  unreadRate: number;
+  last30Days: number;
+  staleUnread: number;
+  activeRules: number;
+  inactiveRules: number;
+  rulesWithoutTargets: number;
+}
+
+export interface NotificationTypeRowDto {
+  type: string;
+  total: number;
+  unread: number;
+  read: number;
+  lastSentAt?: string | null;
+}
+
+export interface NotificationRuleRowDto {
+  ruleID: number;
+  name: string;
+  type: string;
+  isActive: boolean;
+  isCritical: boolean;
+  channels: string;
+  targetCount: number;
+  notificationCount: number;
+  unreadCount: number;
+  lastSentAt?: string | null;
+}
+
+export interface NotificationHealthTrendDto {
+  period: string;
+  sent: number;
+  read: number;
+}
+
+export interface NotificationHealthReportDto {
+  generatedAt: string;
+  kpis: NotificationHealthKpisDto;
+  types: NotificationTypeRowDto[];
+  rules: NotificationRuleRowDto[];
+  trend: NotificationHealthTrendDto[];
+}
+
+export interface DataQualityKpisDto {
+  totalIssues: number;
+  critical: number;
+  warning: number;
+  info: number;
+  passedChecks: number;
+  totalChecks: number;
+}
+
+export interface DataQualityCheckDto {
+  key: string;
+  severity: string;
+  count: number;
+}
+
+export interface DataQualityIssueDto {
+  key: string;
+  severity: string;
+  area: string;
+  entityType: string;
+  entityID: number;
+  reference: string;
+  description: string;
+  detectedAt?: string | null;
+}
+
+export interface DataQualityReportDto {
+  generatedAt: string;
+  kpis: DataQualityKpisDto;
+  checks: DataQualityCheckDto[];
+  rows: DataQualityIssueDto[];
+}
+
+export interface SalaryAccrualKpisDto {
+  logCount: number;
+  pendingLogCount: number;
+  accruedLogCount: number;
+  pendingAmount: number;
+  accruedAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  outstanding: number;
+  technicianCount: number;
+}
+
+export interface SalaryAccrualRowDto {
+  technicianID: number;
+  name: string;
+  logCount: number;
+  pendingLogCount: number;
+  pendingAmount: number;
+  accruedAmount: number;
+  totalAmount: number;
+  paidAmount: number;
+  variance: number;
+}
+
+export interface SalaryAccrualTrendDto {
+  period: string;
+  accruedAmount: number;
+  paidAmount: number;
+  logCount: number;
+}
+
+export interface SalaryAccrualReportDto {
+  year: number;
+  month: number;
+  kpis: SalaryAccrualKpisDto;
+  technicians: SalaryAccrualRowDto[];
+  trend: SalaryAccrualTrendDto[];
+}
+
+export interface WarrantyImpactKpisDto {
+  policies: number;
+  coveredReworks: number;
+  uncoveredReworks: number;
+  coverageRate: number;
+  coveredCost: number;
+  uncoveredCost: number;
+  totalReworkCost: number;
+  affectedCases: number;
+}
+
+export interface WarrantyPolicyRowDto {
+  policyID: number;
+  productID?: number | null;
+  productName: string;
+  warrantyMonths: number;
+  coverageDetails?: string | null;
+  reworkCount: number;
+  coveredCount: number;
+  coveredCost: number;
+  uncoveredCost: number;
+}
+
+export interface WarrantyImpactTrendDto {
+  period: string;
+  covered: number;
+  uncovered: number;
+  coveredCost: number;
+}
+
+export interface WarrantyReworkRowDto {
+  reworkID: number;
+  caseNumber: string;
+  clinicName: string;
+  productName?: string | null;
+  requestDate: string;
+  reason: string;
+  faultSide?: string | null;
+  isCoveredByWarranty: boolean;
+  reworkCost: number;
+  status: string;
+  warrantyMonths?: number | null;
+}
+
+export interface WarrantyImpactReportDto {
+  from: string;
+  to: string;
+  kpis: WarrantyImpactKpisDto;
+  policies: WarrantyPolicyRowDto[];
+  trend: WarrantyImpactTrendDto[];
+  rows: WarrantyReworkRowDto[];
+}
+
 // ---- User management / roles / permissions ----
 
 export interface UserListDto {
