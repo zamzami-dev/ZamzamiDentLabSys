@@ -46,6 +46,7 @@ namespace Application.Features.Labs
                 City = lab.City,
                 CityAr = lab.CityAr,
                 Currency = lab.Currency,
+                TrialSlaDays = lab.TrialSlaDays,
                 LogoURL = lab.LogoURL,
                 PrintHeaderText = lab.PrintHeaderText,
                 PrintHeaderTextAr = lab.PrintHeaderTextAr,
@@ -110,6 +111,7 @@ namespace Application.Features.Labs
             lab.CityAr = request.Data.CityAr;
             if (!string.IsNullOrWhiteSpace(request.Data.Currency))
                 lab.Currency = request.Data.Currency.Trim().ToUpperInvariant();
+            lab.TrialSlaDays = request.Data.TrialSlaDays > 0 ? request.Data.TrialSlaDays : 3;
             lab.PrintHeaderText = string.IsNullOrWhiteSpace(request.Data.PrintHeaderText) ? null : request.Data.PrintHeaderText.Trim();
             lab.PrintHeaderTextAr = string.IsNullOrWhiteSpace(request.Data.PrintHeaderTextAr) ? null : request.Data.PrintHeaderTextAr.Trim();
             lab.PrintFooterText = string.IsNullOrWhiteSpace(request.Data.PrintFooterText) ? null : request.Data.PrintFooterText.Trim();

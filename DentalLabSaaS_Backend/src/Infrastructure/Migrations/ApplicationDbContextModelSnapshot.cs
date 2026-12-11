@@ -89,6 +89,11 @@ namespace Infrastructure.Migrations
                     b.Property<int?>("CreatedByUserID")
                         .HasColumnType("int");
 
+                    b.Property<int>("CurrentTrialRound")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("datetime2");
 
@@ -158,6 +163,16 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime?>("TrialDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("TrialRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TrialStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)")
+                        .HasDefaultValue("NotRequired");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -179,6 +194,75 @@ namespace Infrastructure.Migrations
                     b.HasIndex("LabID", "Status", "DueDate");
 
                     b.ToTable("Cases", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseEvent", b =>
+                {
+                    b.Property<int>("EventID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EventID"));
+
+                    b.Property<int>("CaseID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CaseStepID")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CaseTrialID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("FromStatus")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("PerformedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PerformedByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("ReworkID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToStatus")
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("EventID");
+
+                    b.HasIndex("CaseTrialID");
+
+                    b.HasIndex("LabID");
+
+                    b.HasIndex("PerformedByUserID");
+
+                    b.HasIndex("ReworkID");
+
+                    b.HasIndex("CaseID", "PerformedAt");
+
+                    b.HasIndex("CaseStepID", "PerformedAt");
+
+                    b.ToTable("CaseEvents", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.CaseItem", b =>
@@ -563,6 +647,17 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("StepID"));
 
+                    b.Property<DateTime?>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("AssignedByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttemptNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<int?>("CaseID")
                         .HasColumnType("int");
 
@@ -572,6 +667,9 @@ namespace Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DueAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("ItemID")
                         .HasColumnType("int");
 
@@ -579,7 +677,8 @@ namespace Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
@@ -601,15 +700,85 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("StepID");
 
-                    b.HasIndex("CaseID");
+                    b.HasIndex("AssignedByUserID");
 
                     b.HasIndex("ItemID");
 
                     b.HasIndex("StageTypeID");
 
-                    b.HasIndex("TechnicianID");
+                    b.HasIndex("CaseID", "ItemID", "SortOrder");
 
-                    b.ToTable("CaseSteps");
+                    b.HasIndex("TechnicianID", "Status", "DueAt");
+
+                    b.ToTable("CaseSteps", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseTrial", b =>
+                {
+                    b.Property<int>("TrialID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TrialID"));
+
+                    b.Property<int>("CaseID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DecisionAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DecisionByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DecisionNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("LabID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ResponseDueAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ReworkRequestID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RoundNumber")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SentByUserID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("nvarchar(25)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("TrialID");
+
+                    b.HasIndex("DecisionByUserID");
+
+                    b.HasIndex("LabID");
+
+                    b.HasIndex("SentByUserID");
+
+                    b.HasIndex("CaseID", "RoundNumber")
+                        .IsUnique();
+
+                    b.HasIndex("CaseID", "Status");
+
+                    b.HasIndex("Status", "ResponseDueAt");
+
+                    b.ToTable("CaseTrials", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.CaseType", b =>
@@ -1619,6 +1788,11 @@ namespace Infrastructure.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<int>("TrialSlaDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(3);
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
 
@@ -2469,7 +2643,16 @@ namespace Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReworkID"));
 
+                    b.Property<DateTime?>("ApprovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ApprovedByUserID")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DueAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("FaultSide")
@@ -2485,7 +2668,8 @@ namespace Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<int>("OriginalCaseID")
                         .HasColumnType("int");
@@ -2493,18 +2677,31 @@ namespace Infrastructure.Migrations
                     b.Property<int>("Reason")
                         .HasColumnType("int");
 
+                    b.Property<string>("RejectedReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
                     b.Property<DateTime>("RequestDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("RequestedBy")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("RequestedByUserId")
+                    b.Property<int?>("RequestedByUserID")
                         .HasColumnType("int");
 
                     b.Property<decimal>("ReworkCost")
+                        .ValueGeneratedOnAdd()
                         .HasPrecision(18, 2)
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m);
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasDefaultValue("SelectedAndLater");
+
+                    b.Property<int?>("SourceTrialID")
+                        .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -2514,15 +2711,49 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("ReworkID");
 
-                    b.HasIndex("LabID");
+                    b.HasIndex("ApprovedByUserID");
 
                     b.HasIndex("NewCaseID");
 
                     b.HasIndex("OriginalCaseID");
 
-                    b.HasIndex("RequestedByUserId");
+                    b.HasIndex("RequestedByUserID");
 
-                    b.ToTable("ReworkRequests");
+                    b.HasIndex("SourceTrialID");
+
+                    b.HasIndex("LabID", "Status", "RequestDate");
+
+                    b.ToTable("ReworkRequests", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.ReworkRequestStep", b =>
+                {
+                    b.Property<int>("ReworkRequestStepID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ReworkRequestStepID"));
+
+                    b.Property<int>("CaseStepID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ReworkID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("ReworkRequestStepID");
+
+                    b.HasIndex("CaseStepID");
+
+                    b.HasIndex("ReworkID", "CaseStepID")
+                        .IsUnique();
+
+                    b.ToTable("ReworkRequestSteps", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Role", b =>
@@ -3182,15 +3413,24 @@ namespace Infrastructure.Migrations
                     b.Property<int>("LabID")
                         .HasColumnType("int");
 
+                    b.Property<string>("Phase")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Any");
+
                     b.Property<byte>("SortOrder")
                         .HasColumnType("tinyint");
 
                     b.Property<string>("StageName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("StageNameAr")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -3199,7 +3439,7 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("LabID");
 
-                    b.ToTable("WorkStageTypes");
+                    b.ToTable("WorkStageTypes", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
@@ -3348,6 +3588,53 @@ namespace Infrastructure.Migrations
                     b.Navigation("Lab");
 
                     b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseEvent", b =>
+                {
+                    b.HasOne("Domain.Entities.Case", "Case")
+                        .WithMany("CaseEvents")
+                        .HasForeignKey("CaseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.CaseStep", "CaseStep")
+                        .WithMany()
+                        .HasForeignKey("CaseStepID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Domain.Entities.CaseTrial", "CaseTrial")
+                        .WithMany("CaseEvents")
+                        .HasForeignKey("CaseTrialID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "PerformedByUser")
+                        .WithMany()
+                        .HasForeignKey("PerformedByUserID")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Domain.Entities.ReworkRequest", "ReworkRequest")
+                        .WithMany()
+                        .HasForeignKey("ReworkID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Case");
+
+                    b.Navigation("CaseStep");
+
+                    b.Navigation("CaseTrial");
+
+                    b.Navigation("Lab");
+
+                    b.Navigation("PerformedByUser");
+
+                    b.Navigation("ReworkRequest");
                 });
 
             modelBuilder.Entity("Domain.Entities.CaseItem", b =>
@@ -3527,6 +3814,10 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.CaseStep", b =>
                 {
+                    b.HasOne("Domain.Entities.User", "AssignedByUser")
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserID");
+
                     b.HasOne("Domain.Entities.Case", "Case")
                         .WithMany("CaseSteps")
                         .HasForeignKey("CaseID");
@@ -3545,6 +3836,8 @@ namespace Infrastructure.Migrations
                         .WithMany("CaseSteps")
                         .HasForeignKey("TechnicianID");
 
+                    b.Navigation("AssignedByUser");
+
                     b.Navigation("Case");
 
                     b.Navigation("CaseItem");
@@ -3552,6 +3845,39 @@ namespace Infrastructure.Migrations
                     b.Navigation("StageType");
 
                     b.Navigation("Technician");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseTrial", b =>
+                {
+                    b.HasOne("Domain.Entities.Case", "Case")
+                        .WithMany("CaseTrials")
+                        .HasForeignKey("CaseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "DecisionByUser")
+                        .WithMany()
+                        .HasForeignKey("DecisionByUserID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Domain.Entities.Lab", "Lab")
+                        .WithMany()
+                        .HasForeignKey("LabID")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.User", "SentByUser")
+                        .WithMany()
+                        .HasForeignKey("SentByUserID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("Case");
+
+                    b.Navigation("DecisionByUser");
+
+                    b.Navigation("Lab");
+
+                    b.Navigation("SentByUser");
                 });
 
             modelBuilder.Entity("Domain.Entities.CaseType", b =>
@@ -4109,10 +4435,15 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.ReworkRequest", b =>
                 {
+                    b.HasOne("Domain.Entities.User", "ApprovedByUser")
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("Domain.Entities.Lab", "Lab")
                         .WithMany()
                         .HasForeignKey("LabID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Entities.Case", "NewCase")
@@ -4123,12 +4454,20 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.Case", "OriginalCase")
                         .WithMany()
                         .HasForeignKey("OriginalCaseID")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Entities.User", "RequestedByUser")
                         .WithMany()
-                        .HasForeignKey("RequestedByUserId");
+                        .HasForeignKey("RequestedByUserID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("Domain.Entities.CaseTrial", "SourceTrial")
+                        .WithMany()
+                        .HasForeignKey("SourceTrialID")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("ApprovedByUser");
 
                     b.Navigation("Lab");
 
@@ -4137,6 +4476,27 @@ namespace Infrastructure.Migrations
                     b.Navigation("OriginalCase");
 
                     b.Navigation("RequestedByUser");
+
+                    b.Navigation("SourceTrial");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ReworkRequestStep", b =>
+                {
+                    b.HasOne("Domain.Entities.CaseStep", "CaseStep")
+                        .WithMany("ReworkRequestSteps")
+                        .HasForeignKey("CaseStepID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.ReworkRequest", "ReworkRequest")
+                        .WithMany("Steps")
+                        .HasForeignKey("ReworkID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CaseStep");
+
+                    b.Navigation("ReworkRequest");
                 });
 
             modelBuilder.Entity("Domain.Entities.SalaryPayment", b =>
@@ -4363,9 +4723,13 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Case", b =>
                 {
+                    b.Navigation("CaseEvents");
+
                     b.Navigation("CaseItems");
 
                     b.Navigation("CaseSteps");
+
+                    b.Navigation("CaseTrials");
 
                     b.Navigation("InventoryMovements");
 
@@ -4388,7 +4752,14 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.CaseStep", b =>
                 {
+                    b.Navigation("ReworkRequestSteps");
+
                     b.Navigation("StageLogs");
+                });
+
+            modelBuilder.Entity("Domain.Entities.CaseTrial", b =>
+                {
+                    b.Navigation("CaseEvents");
                 });
 
             modelBuilder.Entity("Domain.Entities.CaseType", b =>
@@ -4506,6 +4877,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("PurchaseItems");
 
                     b.Navigation("PurchasePayments");
+                });
+
+            modelBuilder.Entity("Domain.Entities.ReworkRequest", b =>
+                {
+                    b.Navigation("Steps");
                 });
 
             modelBuilder.Entity("Domain.Entities.ShadeGuide", b =>

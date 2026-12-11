@@ -36,17 +36,19 @@ namespace Application.Common.Security
                     "requests.view", "requests.create", "requests.update", "requests.review",
                     "clinics.view", "dentists.view", "patients.view", "patients.create", "patients.update",
                     "caseTypes.view", "workStages.view", "products.view", "delivery.update",
+                    "trial.send",
                     "notifications.view", "notifications.update"
                 },
                 ["Technician"] = new[]
                 {
-                    "dashboard.view", "cases.view", "cases.update", "cases.steps",
+                    "dashboard.view", "cases.view", "cases.update", "cases.steps", "rework.request",
                     "materials.view", "inventory.view", "workStages.view",
                     "caseTypes.view", "notifications.view", "notifications.update"
                 },
                 ["QualityControl"] = new[]
                 {
-                    "dashboard.view", "cases.view", "cases.update", "cases.steps", "qc.approve",
+                    "dashboard.view", "cases.view", "cases.update", "cases.steps", "cases.return", "qc.approve",
+                    "rework.view", "rework.request", "rework.approve",
                     "workStages.view", "caseTypes.view",
                     "notifications.view", "notifications.update"
                 },
@@ -80,19 +82,21 @@ namespace Application.Common.Security
                 },
                 ["DeliveryDriver"] = new[]
                 {
-                    "dashboard.view", "cases.view", "delivery.update",
+                    "dashboard.view", "cases.view", "delivery.update", "trial.send",
                     "notifications.view", "notifications.update"
                 },
                 ["ClinicPortal"] = new[]
                 {
                     "dashboard.view", "cases.view", "invoices.view", "payments.view",
                     "requests.view", "requests.create", "requests.update",
+                    "trial.view",
                     "clinics.view", "dentists.view", "patients.view", "products.view"
                 },
                 ["DentistPortal"] = new[]
                 {
                     "dashboard.view", "cases.view",
                     "requests.view", "requests.create", "requests.update",
+                    "trial.view", "trial.approve",
                     "clinics.view", "dentists.view", "patients.view", "products.view"
                 }
             };

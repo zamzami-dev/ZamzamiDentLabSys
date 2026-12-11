@@ -91,6 +91,36 @@ namespace Application.Features.Cases.Commands
                 !await _currentUser.HasPermissionAsync("qc.approve"))
                 throw new ForbiddenAccessException();
 
+            var now = _dateTime.Now;
+            var previousStepStatus = step.Status;
+            var originalTechnicianId = step.TechnicianID;
+            var autoClaimed = false;
+
+            // A stage cannot start before the previous stage of the same item is done or skipped.
+            // `cases.assign` holders may override the order.
+            var isStarting = previousStepStatus == StepStatus.Pending &&
+                             request.Status is StepStatus.InProgress or StepStatus.Done or StepStatus.Skipped;
+            if (isStarting && !CaseStepSequence.IsPreviousDone(caseEntity, step) &&
+                !await _currentUser.HasPermissionAsync("cases.assign"))
+            {
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        "Status", "The previous stage of this item must be completed or skipped first.")
+                });
+            }
+
+            // Post-trial stages wait for the dentist trial to be approved.
+            if (isStarting && step.StageType?.Phase == StagePhase.PostTrial &&
+                caseEntity.TrialRequired && caseEntity.TrialStatus != TrialStatus.Approved)
+            {
+                throw new ValidationException(new[]
+                {
+                    new FluentValidation.Results.ValidationFailure(
+                        "Status", "The dentist trial must be approved before this post-trial stage can start.")
+                });
+            }
+
             var technicianId = step.TechnicianID;
             if (request.TechnicianID.HasValue)
             {
@@ -99,9 +129,23 @@ namespace Application.Features.Cases.Commands
                     throw new NotFoundException(nameof(Technician), request.TechnicianID.Value);
                 step.TechnicianID = technician.TechnicianID;
                 technicianId = technician.TechnicianID;
+                if (originalTechnicianId != technician.TechnicianID)
+                {
+                    step.AssignedAt = now;
+                    step.AssignedByUserID = _currentUser.UserId;
+                }
+            }
+            else if (step.TechnicianID == null && linkedTechnicianId.HasValue &&
+                     request.Status != StepStatus.Pending)
+            {
+                // A technician who starts an unassigned stage implicitly claims it.
+                step.TechnicianID = linkedTechnicianId;
+                technicianId = linkedTechnicianId;
+                step.AssignedAt = now;
+                step.AssignedByUserID = _currentUser.UserId;
+                autoClaimed = true;
             }
 
-            var now = _dateTime.Now;
             step.Status = request.Status;
 
             switch (request.Status)
@@ -132,6 +176,9 @@ namespace Application.Features.Cases.Commands
             await SyncStageLogAsync(labId, caseEntity, step, technicianId,
                 request, cancellationToken);
 
+            await AddStepEventsAsync(labId, caseEntity, step, request, previousStepStatus,
+                originalTechnicianId, autoClaimed, now);
+
             var previousStatus = caseEntity.Status;
             caseEntity.Status = CaseStatusCalculator.Calculate(caseEntity);
             caseEntity.UpdatedAt = now;
@@ -150,6 +197,64 @@ namespace Application.Features.Cases.Commands
                 request, previousStatus, changingAssignment);
 
             return true;
+        }
+
+        private async Task AddStepEventsAsync(
+            int labId,
+            Case caseEntity,
+            CaseStep step,
+            UpdateCaseStepCommand request,
+            StepStatus previousStatus,
+            int? originalTechnicianId,
+            bool autoClaimed,
+            DateTime now)
+        {
+            var events = _unitOfWork.Repository<CaseEvent>();
+
+            if (autoClaimed || originalTechnicianId != step.TechnicianID)
+            {
+                await events.AddAsync(new CaseEvent
+                {
+                    LabID = labId,
+                    CaseID = caseEntity.CaseID,
+                    CaseStepID = step.StepID,
+                    EventType = autoClaimed ? CaseEventType.Claimed : CaseEventType.Assigned,
+                    ToStatus = step.Status.ToString(),
+                    PerformedByUserID = _currentUser.UserId,
+                    PerformedAt = now,
+                    Remarks = request.Remarks
+                });
+            }
+
+            if (previousStatus == request.Status)
+                return;
+
+            var eventType = request.Status switch
+            {
+                StepStatus.InProgress => CaseEventType.Started,
+                StepStatus.Done => step.StageType?.IsQCStage == true
+                    ? (request.QCPassed == false ? CaseEventType.QcFailed : CaseEventType.QcPassed)
+                    : CaseEventType.Completed,
+                StepStatus.Skipped => CaseEventType.Skipped,
+                StepStatus.Pending => CaseEventType.Reopened,
+                _ => (CaseEventType?)null
+            };
+
+            if (!eventType.HasValue)
+                return;
+
+            await events.AddAsync(new CaseEvent
+            {
+                LabID = labId,
+                CaseID = caseEntity.CaseID,
+                CaseStepID = step.StepID,
+                EventType = eventType.Value,
+                FromStatus = previousStatus.ToString(),
+                ToStatus = request.Status.ToString(),
+                PerformedByUserID = _currentUser.UserId,
+                PerformedAt = now,
+                Remarks = request.Remarks
+            });
         }
 
         private async Task NotifyStepEventsAsync(

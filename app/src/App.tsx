@@ -11,6 +11,7 @@ import Login from '@/pages/Login';
 // loaded on demand instead of shipping the whole application up front.
 const Dashboard = lazy(() => import('@/pages/Dashboard'));
 const Cases = lazy(() => import('@/pages/Cases'));
+const MyWork = lazy(() => import('@/pages/MyWork'));
 const Requests = lazy(() => import('@/pages/Requests'));
 const Clinics = lazy(() => import('@/pages/Clinics'));
 const Dentists = lazy(() => import('@/pages/Dentists'));
@@ -49,6 +50,7 @@ export default function App() {
           <Route element={<AppLayout />}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/cases" element={<Cases />} />
+            <Route path="/my-work" element={<MyWork />} />
             <Route path="/requests" element={<Requests />} />
             <Route path="/clinics" element={<Clinics />} />
             <Route path="/dentists" element={<Dentists />} />

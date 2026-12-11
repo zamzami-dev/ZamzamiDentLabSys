@@ -54,10 +54,15 @@ namespace Infrastructure.Repositories
                 .Include(c => c.CaseItems).ThenInclude(i => i.Shade)
                 .Include(c => c.CaseSteps).ThenInclude(s => s.StageType)
                 .Include(c => c.CaseSteps).ThenInclude(s => s.Technician)
+                .Include(c => c.CaseSteps).ThenInclude(s => s.AssignedByUser)
                 .Include(c => c.CaseSteps).ThenInclude(s => s.CaseItem).ThenInclude(i => i.Product)
                 .Include(c => c.StageLogs).ThenInclude(l => l.StageType)
                 .Include(c => c.StageLogs).ThenInclude(l => l.Technician)
                 .Include(c => c.StageLogs).ThenInclude(l => l.CaseItem).ThenInclude(i => i.Product)
+                .Include(c => c.CaseTrials).ThenInclude(t => t.SentByUser)
+                .Include(c => c.CaseTrials).ThenInclude(t => t.DecisionByUser)
+                .Include(c => c.CaseEvents).ThenInclude(e => e.PerformedByUser)
+                .Include(c => c.CaseEvents).ThenInclude(e => e.CaseStep).ThenInclude(s => s.StageType)
                 .FirstOrDefaultAsync(c => c.CaseID == caseId && !c.IsDeleted);
         }
 

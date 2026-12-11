@@ -56,6 +56,25 @@ namespace API.Controllers
             return Ok(result);
         }
 
+        [HttpGet("my-work")]
+        [Permission("cases.steps")]
+        [ProducesResponseType(typeof(System.Collections.Generic.List<MyWorkItemDto>), 200)]
+        public async Task<ActionResult<System.Collections.Generic.List<MyWorkItemDto>>> GetMyWork(
+            [FromQuery] string? tab = null)
+        {
+            var result = await _mediator.Send(new GetMyWorkQuery(tab));
+            return Ok(result);
+        }
+
+        [HttpGet("{id}/events")]
+        [Permission("cases.view")]
+        [ProducesResponseType(typeof(System.Collections.Generic.List<CaseEventDto>), 200)]
+        public async Task<ActionResult<System.Collections.Generic.List<CaseEventDto>>> GetEvents(int id)
+        {
+            var result = await _mediator.Send(new GetCaseEventsQuery(id));
+            return Ok(result);
+        }
+
         [HttpPost]
         [Permission("cases.create")]
         [ProducesResponseType(typeof(int), 201)]
@@ -101,6 +120,25 @@ namespace API.Controllers
                 data.IsRework,
                 data.FaultSide,
                 data.ReworkFactor));
+            return Ok(result);
+        }
+
+        [HttpPost("{id}/steps/{stepId:int}/claim")]
+        [Permission("cases.steps")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> ClaimStep(int id, int stepId)
+        {
+            var result = await _mediator.Send(new ClaimCaseStepCommand(id, stepId));
+            return Ok(result);
+        }
+
+        [HttpPost("{id}/steps/{stepId:int}/assign")]
+        [Permission("cases.assign")]
+        [ProducesResponseType(typeof(bool), 200)]
+        public async Task<ActionResult<bool>> AssignStep(int id, int stepId, [FromBody] AssignCaseStepCommandData data)
+        {
+            var result = await _mediator.Send(new AssignCaseStepCommand(
+                id, stepId, data.TechnicianID, data.DueAt, data.Remarks));
             return Ok(result);
         }
 

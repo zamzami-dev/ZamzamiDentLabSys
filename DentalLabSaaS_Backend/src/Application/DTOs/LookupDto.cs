@@ -10,6 +10,7 @@ namespace Application.DTOs
         public short? DefaultDuration { get; set; }
         public byte SortOrder { get; set; }
         public bool IsQCStage { get; set; }
+        public string Phase { get; set; } = string.Empty;
     }
 
     public class PaymentListDto
@@ -44,6 +45,7 @@ namespace Application.DTOs
         public string? City { get; set; }
         public string? CityAr { get; set; }
         public string Currency { get; set; } = "YER";
+        public int TrialSlaDays { get; set; } = 3;
         public string? LogoURL { get; set; }
         public string? PrintHeaderText { get; set; }
         public string? PrintHeaderTextAr { get; set; }
@@ -79,6 +81,7 @@ namespace Application.DTOs
         public string? City { get; set; }
         public string? CityAr { get; set; }
         public string? Currency { get; set; }
+        public int TrialSlaDays { get; set; } = 3;
         public string? PrintHeaderText { get; set; }
         public string? PrintHeaderTextAr { get; set; }
         public string? PrintFooterText { get; set; }

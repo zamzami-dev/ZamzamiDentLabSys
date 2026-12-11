@@ -7,6 +7,7 @@ import {
   Settings2,
   Briefcase,
   ClipboardList,
+  ListChecks,
   Building2,
   Stethoscope,
   Users,
@@ -88,6 +89,7 @@ export const navGroups: NavGroup[] = [
         titleKey: 'nav.groups.production',
         items: [
           { path: '/cases', icon: Briefcase, labelKey: 'nav.cases', permission: 'cases.view' },
+          { path: '/my-work', icon: ListChecks, labelKey: 'nav.myWork', permission: 'cases.steps' },
         ],
       },
     ],

@@ -36,11 +36,16 @@ namespace Application.DTOs
         public decimal? TechnicianWageCap { get; set; }
         public decimal TechnicianWageTotal { get; set; }
         public decimal TechnicianWageAccrued { get; set; }
+        public bool TrialRequired { get; set; }
+        public string TrialStatus { get; set; } = string.Empty;
+        public int CurrentTrialRound { get; set; }
         public int? CaseRequestID { get; set; }
         public string? RequestNumber { get; set; }
         public List<CaseItemDto> Items { get; set; } = new();
         public List<CaseStepDto> Steps { get; set; } = new();
         public List<CaseStageLogDto> StageLogs { get; set; } = new();
+        public List<CaseTrialDto> Trials { get; set; } = new();
+        public List<CaseEventDto> Events { get; set; } = new();
     }
 
     public class CaseItemDto
@@ -74,8 +79,14 @@ namespace Application.DTOs
         public int? TechnicianID { get; set; }
         public string? TechnicianName { get; set; }
         public string? TechnicianNameAr { get; set; }
+        public DateTime? AssignedAt { get; set; }
+        public int? AssignedByUserID { get; set; }
+        public string? AssignedByName { get; set; }
+        public DateTime? DueAt { get; set; }
+        public int AttemptNumber { get; set; }
         public int SortOrder { get; set; }
         public string Status { get; set; } = string.Empty;
+        public string Phase { get; set; } = string.Empty;
         public DateTime? StartedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
         public int? DurationMinutes { get; set; }

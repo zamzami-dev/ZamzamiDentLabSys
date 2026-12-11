@@ -24,7 +24,7 @@ namespace Application.Common.Security
         {
             ["dashboard"] = new[] { "view" },
             ["requests"] = new[] { "view", "create", "update", "review" },
-            ["cases"] = new[] { "view", "create", "update", "delete", "assign", "steps" },
+            ["cases"] = new[] { "view", "create", "update", "delete", "assign", "steps", "return" },
             ["clinics"] = new[] { "view", "create", "update", "delete" },
             ["dentists"] = new[] { "view", "create", "update", "delete" },
             ["patients"] = new[] { "view", "create", "update", "delete" },
@@ -48,6 +48,8 @@ namespace Application.Common.Security
             ["pricing"] = new[] { "view", "create", "update", "delete" },
             ["qc"] = new[] { "approve" },
             ["delivery"] = new[] { "update" },
+            ["rework"] = new[] { "view", "request", "approve" },
+            ["trial"] = new[] { "view", "send", "approve" },
             ["auditLogs"] = new[] { "view" },
             ["notifications"] = new[] { "view", "update", "manage" },
             ["backups"] = new[] { "view", "create", "delete" },

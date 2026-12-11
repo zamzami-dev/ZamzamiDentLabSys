@@ -5,11 +5,12 @@ import { useAuth } from '@/auth/AuthContext';
 import { hasPermission } from '@/auth/access';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { casesService } from '@/api/services';
 import { getErrorMessage } from '@/api/client';
 import { localizedText } from '@/api/mappers';
-import { ArrowDown, ArrowUp, CheckCircle, Pencil, Plus, Save, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle, Hand, Lock, Pencil, Plus, Save, Trash2 } from 'lucide-react';
 import { ToothStatusChart } from '@/components/common/ToothPicker';
 import { parseTeeth, type ToothState } from '@/lib/teeth';
 import type { Case, CaseStep, Technician } from '@/types';
@@ -85,6 +86,7 @@ function StepRow({
   step,
   index,
   technicians,
+  currentTechnicianId,
   canUpdate,
   canAssign,
   canApproveQc,
@@ -100,6 +102,7 @@ function StepRow({
   step: CaseStep;
   index: number;
   technicians: Technician[];
+  currentTechnicianId: number | null;
   canUpdate: boolean;
   canAssign: boolean;
   canApproveQc: boolean;
@@ -113,6 +116,11 @@ function StepRow({
 }) {
   const { t, i18n } = useTranslation();
   const { date } = useFormat();
+  const isTechnician = currentTechnicianId != null;
+  const isMine = isTechnician && step.technicianID === currentTechnicianId;
+  const isUnassigned = step.technicianID == null;
+  // A technician may only touch their own stage, or an unassigned one they can claim.
+  const stepEditable = canUpdate && (!isTechnician || isMine || isUnassigned);
   const [status, setStatus] = useState<'pending' | 'in_progress' | 'completed' | 'skipped'>(
     step.status
   );
@@ -156,6 +164,19 @@ function StepRow({
     }
   };
 
+  const claim = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      await casesService.claimStep(caseId, step.id);
+      onUpdated();
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const isRemovable = canManage && step.status === 'pending';
 
   return (
@@ -180,11 +201,43 @@ function StepRow({
         >
           {step.status === 'completed' ? <CheckCircle className="w-4 h-4" /> : index + 1}
         </div>
-        <div className="flex-1">
-          <p className={cn('font-medium text-sm', step.status === 'skipped' && 'line-through')}>
-            {step.name}
-          </p>
-          {step.technician && <p className="text-xs text-muted-foreground">{step.technician}</p>}
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className={cn('font-medium text-sm', step.status === 'skipped' && 'line-through')}>
+              {step.name}
+            </p>
+            {step.phase && step.phase !== 'Any' && (
+              <Badge variant="outline">
+                {t(`workStages.phases.${step.phase === 'PreTrial' ? 'preTrial' : 'postTrial'}`)}
+              </Badge>
+            )}
+            {step.isQcStage && (
+              <Badge
+                variant={step.qcPassed === false ? 'destructive' : 'secondary'}
+              >
+                {step.qcPassed === true
+                  ? t('cases.qcPass')
+                  : step.qcPassed === false
+                    ? t('cases.qcFail')
+                    : t('common.qcStage')}
+              </Badge>
+            )}
+            {step.attemptNumber && step.attemptNumber > 1 && (
+              <Badge variant="secondary">#{step.attemptNumber}</Badge>
+            )}
+            {isTechnician && !isMine && !isUnassigned && (
+              <Badge variant="outline" className="gap-1">
+                <Lock className="w-3 h-3" />
+                {t('myWork.locked')}
+              </Badge>
+            )}
+          </div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+            {(step.technician || isUnassigned) && (
+              <span>{step.technician || t('myWork.unassigned')}</span>
+            )}
+            {step.dueAt && <span>{date(step.dueAt)}</span>}
+          </div>
         </div>
         {step.startedAt && (
           <div className="text-xs text-muted-foreground">
@@ -227,7 +280,16 @@ function StepRow({
         )}
       </div>
 
-      {canUpdate && (
+      {isTechnician && isUnassigned && step.status === 'pending' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => void claim()} disabled={saving}>
+            <Hand className="w-3.5 h-3.5 me-1" />
+            {saving ? t('common.saving') : t('myWork.actions.claim')}
+          </Button>
+        </div>
+      )}
+
+      {stepEditable && (
         <>
           <div className={cn('grid grid-cols-1 gap-2', canAssign ? 'md:grid-cols-4' : 'md:grid-cols-3')}>
             <select
@@ -316,7 +378,7 @@ function StepRow({
         </>
       )}
 
-      {step.isQcStage && canUpdate && canApproveQc && (
+      {step.isQcStage && stepEditable && canApproveQc && (
         <Input
           className="h-8 text-xs"
           value={remarks}
@@ -412,6 +474,8 @@ export function CaseDetailsDialog({
   const { date } = useFormat();
   const { user } = useAuth();
   const canApproveQc = hasPermission(user, 'qc.approve');
+  const currentTechnicianId =
+    user?.linkedEntityType?.toLowerCase() === 'technician' ? user.linkedEntityID ?? null : null;
   const [actionError, setActionError] = useState<string | null>(null);
 
   if (!caseData) return null;
@@ -566,6 +630,7 @@ export function CaseDetailsDialog({
                     step={step}
                     index={index}
                     technicians={technicians}
+                    currentTechnicianId={currentTechnicianId}
                     canUpdate={canUpdate}
                     canAssign={canAssign}
                     canApproveQc={canApproveQc}

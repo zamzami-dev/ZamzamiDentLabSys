@@ -35,6 +35,12 @@ namespace Domain.Entities
         public int? CaseTypeID { get; set; }
         /// <summary>سقف أقصى لتراكم أجور الفنيين على هذه الحالة (اختياري).</summary>
         public decimal? TechnicianWageCap { get; set; }
+        /// <summary>Whether this case needs a dentist trial before final delivery.</summary>
+        public bool TrialRequired { get; set; } = false;
+        /// <summary>Current trial lifecycle state; remains NotRequired for legacy cases.</summary>
+        public TrialStatus TrialStatus { get; set; } = TrialStatus.NotRequired;
+        /// <summary>Highest trial round number created for this case (0 = none yet).</summary>
+        public int CurrentTrialRound { get; set; } = 0;
         public decimal ProfitMargin => TotalPrice > 0 ? Math.Round((TotalPrice - TotalCost) / TotalPrice * 100, 2) : 0;
         public int? CreatedByUserID { get; set; }
         public bool IsDeleted { get; set; } = false;
@@ -52,5 +58,7 @@ namespace Domain.Entities
         public ICollection<CaseStageLog> StageLogs { get; set; } = new List<CaseStageLog>();
         public ICollection<InventoryMovement> InventoryMovements { get; set; } = new List<InventoryMovement>();
         public ICollection<ReworkRequest> ReworkRequests { get; set; } = new List<ReworkRequest>();
+        public ICollection<CaseTrial> CaseTrials { get; set; } = new List<CaseTrial>();
+        public ICollection<CaseEvent> CaseEvents { get; set; } = new List<CaseEvent>();
     }
 }

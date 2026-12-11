@@ -9,6 +9,11 @@ namespace Domain.Enums
         PaymentReceived = 5,
         InvoiceOverdue = 6,
         SystemAlert = 7,
-        CaseAssigned = 8
+        CaseAssigned = 8,
+        StageDue = 9,
+        StageReturned = 10,
+        TrialReady = 11,
+        TrialDecision = 12,
+        TrialOverdue = 13
     }
 }

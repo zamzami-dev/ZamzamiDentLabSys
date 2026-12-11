@@ -59,6 +59,7 @@ export default function Settings() {
     city: '',
     cityAr: '',
     currency: DEFAULT_CURRENCY,
+    trialSlaDays: 3,
     printHeaderText: '',
     printHeaderTextAr: '',
     printFooterText: '',
@@ -119,6 +120,7 @@ export default function Settings() {
         city: lab.city ?? '',
         cityAr: lab.cityAr ?? '',
         currency: lab.currency || DEFAULT_CURRENCY,
+        trialSlaDays: lab.trialSlaDays ?? 3,
         printHeaderText: lab.printHeaderText ?? '',
         printHeaderTextAr: lab.printHeaderTextAr ?? '',
         printFooterText: lab.printFooterText ?? '',
@@ -575,6 +577,21 @@ export default function Settings() {
                     ))}
                   </select>
                   <p className="text-xs text-muted-foreground">{t('settings.currencyHint')}</p>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="lab-trialSlaDays">{t('settings.trialSlaDays')}</Label>
+                  <Input
+                    id="lab-trialSlaDays"
+                    type="number"
+                    min={1}
+                    max={60}
+                    value={labForm.trialSlaDays}
+                    onChange={(e) => setLabForm({
+                      ...labForm,
+                      trialSlaDays: e.target.value === '' ? 3 : Number(e.target.value),
+                    })}
+                  />
+                  <p className="text-xs text-muted-foreground">{t('settings.trialSlaDaysHint')}</p>
                 </div>
               </div>
               <div className="flex justify-end">

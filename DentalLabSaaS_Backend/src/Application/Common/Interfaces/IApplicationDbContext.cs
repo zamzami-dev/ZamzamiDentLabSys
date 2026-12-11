@@ -31,6 +31,9 @@ namespace Application.Common.Interfaces
         DbSet<Notification> Notifications { get; set; }
         DbSet<ShadeGuide> ShadeGuides { get; set; }
         DbSet<ReworkRequest> ReworkRequests { get; set; }
+        DbSet<ReworkRequestStep> ReworkRequestSteps { get; set; }
+        DbSet<CaseTrial> CaseTrials { get; set; }
+        DbSet<CaseEvent> CaseEvents { get; set; }
         DbSet<WarrantyPolicy> WarrantyPolicies { get; set; }
         DbSet<AuditLog> AuditLogs { get; set; }
 

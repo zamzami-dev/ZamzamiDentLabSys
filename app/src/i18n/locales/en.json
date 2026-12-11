@@ -41,6 +41,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "cases": "Cases",
+    "myWork": "My Work",
     "requests": "Requests",
     "clinics": "Clinics",
     "dentists": "Dentists",
@@ -92,6 +93,30 @@
     "quickSearch": "Quick search",
     "quickSearchHint": "Jump to a page or search for an action",
     "quickSearchEmpty": "No results"
+  },
+  "myWork": {
+    "title": "My Work",
+    "subtitle": "Your assigned production stages and stages available to claim.",
+    "empty": "No stages match this tab.",
+    "overdue": "Overdue",
+    "attempt": "Attempt #{{number}}",
+    "unassigned": "Unassigned",
+    "locked": "Read only",
+    "waitingFor": "Waiting for the previous stage: {{stage}}",
+    "tabs": {
+      "all": "Active",
+      "assigned": "Assigned",
+      "inProgress": "In Progress",
+      "overdue": "Overdue",
+      "available": "Available",
+      "completed": "Completed"
+    },
+    "actions": {
+      "claim": "Claim",
+      "start": "Start",
+      "pause": "Pause",
+      "finish": "Finish"
+    }
   },
   "profile": {
     "subtitle": "Your account details and system permissions.",
@@ -646,7 +671,13 @@
     "qcDescription": "Inspect and verify quality",
     "description": "Description",
     "order": "Order",
-    "color": "Color"
+    "color": "Color",
+    "phase": "Trial Phase",
+    "phases": {
+      "any": "Any",
+      "preTrial": "Before Trial",
+      "postTrial": "After Trial"
+    }
   },
   "users": {
     "title": "User Management",
@@ -987,7 +1018,9 @@
     "currentDirection": "Current direction: {{direction}}",
     "rtl": "RTL (Right to Left)",
     "ltr": "LTR (Left to Right)",
-    "currencyHint": "This currency is used to display every amount in the system."
+    "currencyHint": "This currency is used to display every amount in the system.",
+    "trialSlaDays": "Trial response SLA (days)",
+    "trialSlaDaysHint": "How many days the dentist has to approve or request changes for a trial."
   },
   "vouchers": {
     "title": "Vouchers",

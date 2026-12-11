@@ -89,6 +89,9 @@ namespace Application.Features.Cases.Queries
                         .Where(l => l.AccrualStatus == WageAccrualStatus.Accrued)
                         .Sum(l => l.FinalAmount)
                     : 0,
+                TrialRequired = caseEntity.TrialRequired,
+                TrialStatus = caseEntity.TrialStatus.ToString(),
+                CurrentTrialRound = caseEntity.CurrentTrialRound,
                 CaseRequestID = sourceRequest?.CaseRequestID,
                 RequestNumber = sourceRequest?.RequestNumber,
                 Items = caseEntity.CaseItems.Select(i => new CaseItemDto
@@ -126,7 +129,13 @@ namespace Application.Features.Cases.Queries
                     TechnicianID = s.TechnicianID,
                     TechnicianName = s.Technician != null ? $"{s.Technician.FirstName} {s.Technician.LastName}" : null,
                     TechnicianNameAr = s.Technician != null ? $"{s.Technician.FirstNameAr} {s.Technician.LastNameAr}".Trim() : null,
+                    AssignedAt = s.AssignedAt,
+                    AssignedByUserID = s.AssignedByUserID,
+                    AssignedByName = s.AssignedByUser?.FullName,
+                    DueAt = s.DueAt,
+                    AttemptNumber = s.AttemptNumber,
                     Status = s.Status.ToString(),
+                    Phase = s.StageType?.Phase.ToString() ?? "Any",
                     StartedAt = s.StartedAt,
                     CompletedAt = s.CompletedAt,
                     DurationMinutes = s.DurationMinutes,
@@ -165,7 +174,68 @@ namespace Application.Features.Cases.Queries
                         AccrualStatus = l.AccrualStatus.ToString(),
                         AccruedAt = l.AccruedAt
                     }).ToList()
-                    : new List<CaseStageLogDto>()
+                    : new List<CaseStageLogDto>(),
+                Trials = caseEntity.CaseTrials
+                    .OrderByDescending(t => t.RoundNumber)
+                    .Select(t => new CaseTrialDto
+                    {
+                        TrialID = t.TrialID,
+                        CaseID = t.CaseID,
+                        CaseNumber = caseEntity.CaseNumber,
+                        RoundNumber = t.RoundNumber,
+                        Status = t.Status.ToString(),
+                        SentAt = t.SentAt,
+                        SentByUserID = t.SentByUserID,
+                        SentByUserName = t.SentByUser?.FullName,
+                        ResponseDueAt = t.ResponseDueAt,
+                        DecisionAt = t.DecisionAt,
+                        DecisionByUserID = t.DecisionByUserID,
+                        DecisionByUserName = t.DecisionByUser?.FullName,
+                        DecisionNotes = t.DecisionNotes,
+                        ReworkRequestID = t.ReworkRequestID,
+                        IsOverdue = t.ResponseDueAt.HasValue &&
+                                    t.Status == TrialStatus.SentForTrial &&
+                                    t.ResponseDueAt.Value < DateTime.UtcNow,
+                        PatientName = caseEntity.Patient != null
+                            ? $"{caseEntity.Patient.FirstName} {caseEntity.Patient.LastName}"
+                            : caseEntity.PatientNameFree,
+                        PatientNameAr = caseEntity.Patient != null
+                            ? $"{caseEntity.Patient.FirstNameAr} {caseEntity.Patient.LastNameAr}".Trim()
+                            : null,
+                        ProductName = string.Join(" + ", caseEntity.CaseItems
+                            .Select(i => i.Product?.ProductName)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))),
+                        ProductNameAr = string.Join(" + ", caseEntity.CaseItems
+                            .Select(i => i.Product?.ProductNameAr)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))),
+                        ToothNumbers = string.Join(" / ", caseEntity.CaseItems
+                            .Select(i => i.ToothNumbers)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))),
+                        ShadeCode = string.Join(", ", caseEntity.CaseItems
+                            .Select(i => i.Shade?.ShadeCode ?? i.ShadeNote)
+                            .Where(n => !string.IsNullOrWhiteSpace(n))),
+                        Priority = caseEntity.Priority.ToString()
+                    }).ToList(),
+                Events = caseEntity.CaseEvents
+                    .OrderByDescending(e => e.PerformedAt)
+                    .ThenByDescending(e => e.EventID)
+                    .Select(e => new CaseEventDto
+                    {
+                        EventID = e.EventID,
+                        CaseID = e.CaseID,
+                        CaseStepID = e.CaseStepID,
+                        StageName = e.CaseStep?.StageType?.StageName,
+                        StageNameAr = e.CaseStep?.StageType?.StageNameAr,
+                        CaseTrialID = e.CaseTrialID,
+                        ReworkID = e.ReworkID,
+                        EventType = e.EventType.ToString(),
+                        FromStatus = e.FromStatus,
+                        ToStatus = e.ToStatus,
+                        PerformedByUserID = e.PerformedByUserID,
+                        PerformedByUserName = e.PerformedByUser?.FullName,
+                        PerformedAt = e.PerformedAt,
+                        Remarks = e.Remarks
+                    }).ToList()
             };
         }
 

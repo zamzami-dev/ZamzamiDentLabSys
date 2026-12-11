@@ -115,7 +115,13 @@ export interface CaseStepDto {
   technicianID?: number | null;
   technicianName?: string | null;
   technicianNameAr?: string | null;
+  assignedAt?: string | null;
+  assignedByUserID?: number | null;
+  assignedByName?: string | null;
+  dueAt?: string | null;
+  attemptNumber: number;
   status: string;
+  phase: string;
   startedAt?: string | null;
   completedAt?: string | null;
   durationMinutes?: number | null;
@@ -156,11 +162,16 @@ export interface CaseDto {
   technicianWageCap?: number | null;
   technicianWageTotal: number;
   technicianWageAccrued: number;
+  trialRequired: boolean;
+  trialStatus: string;
+  currentTrialRound: number;
   caseRequestID?: number | null;
   requestNumber?: string | null;
   items: CaseItemDto[];
   steps: CaseStepDto[];
   stageLogs: CaseStageLogDto[];
+  trials: CaseTrialDto[];
+  events: CaseEventDto[];
 }
 
 export interface CreateCasePayload {
@@ -746,6 +757,7 @@ export interface WorkStageDto {
   defaultDuration?: number | null;
   sortOrder: number;
   isQCStage: boolean;
+  phase: string;
 }
 
 export interface WorkStagePayload {
@@ -754,6 +766,7 @@ export interface WorkStagePayload {
   defaultDuration?: number | null;
   sortOrder: number;
   isQCStage?: boolean;
+  phase?: number;
 }
 
 export interface StatusCountDto {
@@ -810,6 +823,7 @@ export interface LabSettingsDto {
   city?: string | null;
   cityAr?: string | null;
   currency: string;
+  trialSlaDays: number;
   logoURL?: string | null;
   printHeaderText?: string | null;
   printHeaderTextAr?: string | null;
@@ -844,6 +858,7 @@ export interface LabSettingsPayload {
   city?: string | null;
   cityAr?: string | null;
   currency?: string | null;
+  trialSlaDays?: number;
   printHeaderText?: string | null;
   printHeaderTextAr?: string | null;
   printFooterText?: string | null;
@@ -1837,6 +1852,12 @@ export interface AddCaseStepPayload {
   stageTypeID: number;
 }
 
+export interface AssignCaseStepPayload {
+  technicianID: number;
+  dueAt?: string | null;
+  remarks?: string | null;
+}
+
 export interface ReorderCaseStepsPayload {
   itemID?: number | null;
   stepIDs: number[];
@@ -2310,4 +2331,91 @@ export interface BackupResultDto {
   sizeBytes: number;
   createdAt?: string | null;
   message?: string | null;
+}
+// ---- Workflow (Phase 2: stage assignment, trials, events) ----
+
+export interface CaseTrialDto {
+  trialID: number;
+  caseID: number;
+  caseNumber: string;
+  roundNumber: number;
+  status: string;
+  sentAt: string;
+  sentByUserID?: number | null;
+  sentByUserName?: string | null;
+  responseDueAt?: string | null;
+  decisionAt?: string | null;
+  decisionByUserID?: number | null;
+  decisionByUserName?: string | null;
+  decisionNotes?: string | null;
+  reworkRequestID?: number | null;
+  isOverdue: boolean;
+  patientName?: string | null;
+  patientNameAr?: string | null;
+  productName?: string | null;
+  productNameAr?: string | null;
+  toothNumbers?: string | null;
+  shadeCode?: string | null;
+  priority: string;
+}
+
+export interface CaseEventDto {
+  eventID: number;
+  caseID: number;
+  caseStepID?: number | null;
+  stageName?: string | null;
+  stageNameAr?: string | null;
+  caseTrialID?: number | null;
+  reworkID?: number | null;
+  eventType: string;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  performedByUserID?: number | null;
+  performedByUserName?: string | null;
+  performedAt: string;
+  remarks?: string | null;
+}
+
+export interface MyWorkItemDto {
+  caseID: number;
+  caseNumber: string;
+  patientName?: string | null;
+  patientNameAr?: string | null;
+  productName?: string | null;
+  productNameAr?: string | null;
+  toothNumbers?: string | null;
+  shadeCode?: string | null;
+  priority: string;
+  dueDate: string;
+  caseStatus: string;
+
+  stepID: number;
+  itemID?: number | null;
+  stageTypeID: number;
+  stageName: string;
+  stageNameAr?: string | null;
+  phase: string;
+  sortOrder: number;
+  status: string;
+  attemptNumber: number;
+  startedAt?: string | null;
+  completedAt?: string | null;
+  dueAt?: string | null;
+  remarks?: string | null;
+
+  technicianID?: number | null;
+  technicianName?: string | null;
+  technicianNameAr?: string | null;
+  isAssignedToMe: boolean;
+  canStart: boolean;
+  isOverdue: boolean;
+
+  previousStageDone: boolean;
+  previousStageName?: string | null;
+  previousStageNameAr?: string | null;
+
+  trialRequired: boolean;
+  trialStatus: string;
+  specialInstructions?: string | null;
+  clinicalNotes?: string | null;
 }

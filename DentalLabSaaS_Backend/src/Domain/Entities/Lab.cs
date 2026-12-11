@@ -48,6 +48,8 @@ namespace Domain.Entities
         /// رمز العملة ISO 4217 المستخدم في عرض المبالغ - ISO 4217 currency code used for money display.
         /// </summary>
         public string Currency { get; set; } = "YER";
+        /// <summary>Days the dentist has to answer a sent trial before it is flagged overdue.</summary>
+        public int TrialSlaDays { get; set; } = 3;
         public SubscriptionPlan SubscriptionPlan { get; set; } = SubscriptionPlan.Basic;
         public DateTime? SubscriptionExpiry { get; set; }
         public bool IsActive { get; set; } = true;

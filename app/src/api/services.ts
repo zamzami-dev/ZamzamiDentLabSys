@@ -3,6 +3,7 @@ import type {
   AuditLogDto,
   AuditLogQuery,
   CaseDto,
+  CaseEventDto,
   CaseListDto,
   CaseRequestAcceptResultDto,
   CaseRequestAttachmentDto,
@@ -49,6 +50,7 @@ import type {
   MaterialDto,
   MaterialPayload,
   MovementPayload,
+  MyWorkItemDto,
   InventoryMovementDto,
   PaginatedList,
   PatientDto,
@@ -71,6 +73,7 @@ import type {
   SalaryEmployeeDto,
   ShadeDto,
   AddCaseStepPayload,
+  AssignCaseStepPayload,
   ReorderCaseStepsPayload,
   StockAlertDto,
   SupplierDto,
@@ -163,6 +166,13 @@ export const casesService = {
     data(api.put<boolean>(`/Cases/${id}/status`, { status, remarks })),
   updateStep: (caseId: number, stepId: number, payload: UpdateCaseStepPayload) =>
     data(api.put<boolean>(`/Cases/${caseId}/steps/${stepId}`, payload)),
+  myWork: (tab?: string) =>
+    data(api.get<MyWorkItemDto[]>('/Cases/my-work', { params: tab ? { tab } : undefined })),
+  events: (caseId: number) => data(api.get<CaseEventDto[]>(`/Cases/${caseId}/events`)),
+  claimStep: (caseId: number, stepId: number) =>
+    data(api.post<boolean>(`/Cases/${caseId}/steps/${stepId}/claim`)),
+  assignStep: (caseId: number, stepId: number, payload: AssignCaseStepPayload) =>
+    data(api.post<boolean>(`/Cases/${caseId}/steps/${stepId}/assign`, payload)),
   addStep: (caseId: number, payload: AddCaseStepPayload) =>
     data(api.post<boolean>(`/Cases/${caseId}/steps`, payload)),
   deleteStep: (caseId: number, stepId: number) =>

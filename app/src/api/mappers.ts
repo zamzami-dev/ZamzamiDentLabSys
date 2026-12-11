@@ -220,6 +220,9 @@ export function mapCase(dto: CaseDto): Case {
     teeth: dto.items.map((i) => i.toothNumbers).filter(Boolean).join(' / '),
     shade: dto.items.map((i) => i.shadeCode).filter(Boolean).join(', '),
     notes: dto.clinicalNotes ?? '',
+    trialRequired: dto.trialRequired,
+    trialStatus: dto.trialStatus,
+    currentTrialRound: dto.currentTrialRound,
     steps: dto.steps.map(mapCaseStep),
     items: dto.items.map((item) => ({
       id: item.itemID,
@@ -244,8 +247,13 @@ function mapCaseStep(dto: CaseStepDto): CaseStep {
     name: dto.stageName,
     sortOrder: dto.sortOrder,
     status: STEP_STATUS_MAP[dto.status] ?? 'pending',
+    phase: dto.phase,
     technicianID: dto.technicianID ?? null,
     technician: dto.technicianName ?? '',
+    assignedAt: formatDate(dto.assignedAt),
+    assignedByName: dto.assignedByName ?? '',
+    dueAt: formatDate(dto.dueAt),
+    attemptNumber: dto.attemptNumber,
     startedAt: formatDate(dto.startedAt),
     completedAt: formatDate(dto.completedAt),
     isQcStage: dto.isQCStage,
@@ -457,6 +465,7 @@ export function mapWorkStage(dto: WorkStageDto, index: number): WorkStage {
     color: STAGE_COLORS[index % STAGE_COLORS.length],
     defaultDuration: duration,
     isQcStage: dto.isQCStage,
+    phase: dto.phase,
   };
 }
 

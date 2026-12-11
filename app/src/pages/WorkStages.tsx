@@ -38,7 +38,19 @@ export default function WorkStages() {
     { name: 'defaultDuration', label: t('common.defaultDuration'), type: 'number', min: 0, max: 32767 },
     { name: 'sortOrder', label: t('workStages.order'), type: 'number', required: true, min: 1, max: 255 },
     { name: 'isQCStage', label: t('common.qcStage'), type: 'checkbox' },
+    {
+      name: 'phase',
+      label: t('workStages.phase'),
+      type: 'select',
+      options: [
+        { value: 'Any', label: t('workStages.phases.any') },
+        { value: 'PreTrial', label: t('workStages.phases.preTrial') },
+        { value: 'PostTrial', label: t('workStages.phases.postTrial') },
+      ],
+    },
   ];
+
+  const PHASE_NUM: Record<string, number> = { Any: 0, PreTrial: 1, PostTrial: 2 };
 
   const openCreate = () => { setEditing(null); setFormError(null); setDialogOpen(true); };
   const openEdit = (s: WorkStage) => { setEditing(s); setFormError(null); setDialogOpen(true); };
@@ -50,6 +62,7 @@ export default function WorkStages() {
         defaultDuration: editing.defaultDuration,
         sortOrder: editing.order,
         isQCStage: editing.isQcStage,
+        phase: editing.phase || 'Any',
       }
     : {
         stageName: '',
@@ -57,6 +70,7 @@ export default function WorkStages() {
         defaultDuration: 60,
         sortOrder: stages.length + 1,
         isQCStage: false,
+        phase: 'Any',
       };
 
   const handleSubmit = async (values: Record<string, unknown>) => {
@@ -69,6 +83,7 @@ export default function WorkStages() {
         defaultDuration: Number(values.defaultDuration ?? 60),
         sortOrder: Number(values.sortOrder ?? 1),
         isQCStage: Boolean(values.isQCStage),
+        phase: PHASE_NUM[String(values.phase ?? 'Any')] ?? 0,
       };
       if (editing) {
         await workStagesService.update(editing.id, payload);
@@ -130,6 +145,9 @@ export default function WorkStages() {
                       <div className="flex items-center gap-3">
                         <h3 className="text-lg font-semibold">{localizedText(i18n.language, stage.name, stage.nameAr)}</h3>
                         <Badge variant="outline">{t('workStages.stageName')}</Badge>
+                        <Badge variant="secondary">
+                          {t(`workStages.phases.${stage.phase === 'PreTrial' ? 'preTrial' : stage.phase === 'PostTrial' ? 'postTrial' : 'any'}`)}
+                        </Badge>
                       </div>
                       <p className="text-muted-foreground mt-1">
                         {stage.isQcStage

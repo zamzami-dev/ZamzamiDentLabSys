@@ -17,6 +17,14 @@ namespace Domain.Entities
         public int? ItemID { get; set; }
         public int StageTypeID { get; set; }
         public int? TechnicianID { get; set; }
+        /// <summary>When the stage was assigned (or claimed) to the current technician.</summary>
+        public DateTime? AssignedAt { get; set; }
+        /// <summary>User who assigned or claimed the stage; null for legacy rows.</summary>
+        public int? AssignedByUserID { get; set; }
+        /// <summary>Optional per-stage deadline used by the "my work" queue and SLA notices.</summary>
+        public DateTime? DueAt { get; set; }
+        /// <summary>Production attempt number; starts at 1 and increases when a rework reopens the stage.</summary>
+        public int AttemptNumber { get; set; } = 1;
         /// <summary>ترتيب المرحلة داخل البند (1-based) لإعادة الترتيب اليدوي.</summary>
         public int SortOrder { get; set; } = 0;
         public StepStatus Status { get; set; } = StepStatus.Pending;
@@ -38,7 +46,9 @@ namespace Domain.Entities
         public CaseItem? CaseItem { get; set; }
         public WorkStageType StageType { get; set; } = null!;
         public Technician? Technician { get; set; }
+        public User? AssignedByUser { get; set; }
         public ICollection<CaseStageLog> StageLogs { get; set; } = new List<CaseStageLog>();
+        public ICollection<ReworkRequestStep> ReworkRequestSteps { get; set; } = new List<ReworkRequestStep>();
 
         private decimal CalculateLaborCost()
         {

@@ -27,6 +27,9 @@ export interface Case {
   teeth: string;
   shade: string;
   notes: string;
+  trialRequired?: boolean;
+  trialStatus?: string;
+  currentTrialRound?: number;
   steps: CaseStep[];
   items: CaseItem[];
 }
@@ -51,8 +54,13 @@ export interface CaseStep {
   name: string;
   sortOrder?: number;
   status: 'pending' | 'in_progress' | 'completed' | 'skipped';
+  phase?: string;
   technicianID?: number | null;
   technician: string;
+  assignedAt?: string;
+  assignedByName?: string;
+  dueAt?: string;
+  attemptNumber?: number;
   startedAt?: string;
   completedAt?: string;
   isQcStage?: boolean;
@@ -214,6 +222,7 @@ export interface WorkStage {
   color: string;
   defaultDuration: number;
   isQcStage: boolean;
+  phase: string;
 }
 
 export interface DashboardStats {

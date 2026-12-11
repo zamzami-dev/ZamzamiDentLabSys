@@ -1,6 +1,7 @@
 using Application.Common.Exceptions;
 using Application.DTOs;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Interfaces.Repositories;
 using Domain.Interfaces.Services;
 using MediatR;
@@ -36,7 +37,8 @@ namespace Application.Features.WorkStages
                     StageNameAr = s.StageNameAr,
                     DefaultDuration = s.DefaultDuration,
                     SortOrder = s.SortOrder,
-                    IsQCStage = s.IsQCStage
+                    IsQCStage = s.IsQCStage,
+                    Phase = s.Phase.ToString()
                 }).ToList();
         }
     }
@@ -50,6 +52,7 @@ namespace Application.Features.WorkStages
         public short? DefaultDuration { get; set; } = 60;
         public byte SortOrder { get; set; } = 1;
         public bool IsQCStage { get; set; }
+        public StagePhase Phase { get; set; } = StagePhase.Any;
     }
 
     public class CreateWorkStageCommandHandler : IRequestHandler<CreateWorkStageCommand, int>
@@ -77,7 +80,8 @@ namespace Application.Features.WorkStages
                 StageNameAr = data.StageNameAr,
                 DefaultDuration = data.DefaultDuration,
                 SortOrder = data.SortOrder,
-                IsQCStage = data.IsQCStage
+                IsQCStage = data.IsQCStage,
+                Phase = data.Phase
             };
 
             await _unitOfWork.Repository<WorkStageType>().AddAsync(stage);
@@ -120,6 +124,7 @@ namespace Application.Features.WorkStages
             stage.DefaultDuration = data.DefaultDuration;
             stage.SortOrder = data.SortOrder;
             stage.IsQCStage = data.IsQCStage;
+            stage.Phase = data.Phase;
 
             await _unitOfWork.SaveChangesAsync();
             return true;
