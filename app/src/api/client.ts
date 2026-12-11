@@ -28,7 +28,7 @@ export function getErrorMessage(error: unknown): string {
   const data = axiosError?.response?.data;
 
   if (data && typeof data === 'object') {
-    const direct = data['message'] ?? data['title'] ?? data['error'];
+    const direct = data['message'] ?? data['error'];
     if (typeof direct === 'string' && direct.trim()) return direct;
 
     const errors = data['errors'];
@@ -38,6 +38,14 @@ export function getErrorMessage(error: unknown): string {
         .filter((value): value is string => typeof value === 'string');
       if (messages.length) return messages.join('\n');
     }
+
+    // ASP.NET Core ProblemDetails keeps the actionable text in `detail`;
+    // `title` is only the HTTP status label (e.g. "Unauthorized").
+    const detail = data['detail'];
+    if (typeof detail === 'string' && detail.trim()) return detail;
+
+    const title = data['title'];
+    if (typeof title === 'string' && title.trim()) return title;
   }
 
   if (error instanceof Error && error.message) return error.message;

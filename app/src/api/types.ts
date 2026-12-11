@@ -1705,18 +1705,6 @@ export interface PermissionDto {
   key: string;
 }
 
-export interface AuditLogDto {
-  logID: number;
-  tableName: string;
-  recordID: number;
-  action: string;
-  changedByUserID?: number | null;
-  changedByUserName?: string | null;
-  changedAt: string;
-  oldValues?: string | null;
-  newValues?: string | null;
-}
-
 export interface PermissionGroupDto {
   module: string;
   permissions: PermissionDto[];

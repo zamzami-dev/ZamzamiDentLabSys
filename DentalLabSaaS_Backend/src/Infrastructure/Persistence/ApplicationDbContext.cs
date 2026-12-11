@@ -285,7 +285,13 @@ public DbSet<Payment> Payments { get; set; } = null!;
 
         private AuditLog CreateAuditLog(PendingAuditEntry pending)
         {
-            var labID = pending.LabID;
+            // Tenant keys are resolved again for inserts: a newly added Lab has
+            // no key until base.SaveChangesAsync has run, so capturing the
+            // tenant id earlier would fall back to the acting user's lab.
+            var labID = pending.Action == AuditAction.INSERT
+                ? ResolveLabID(pending.Entry)
+                : pending.LabID;
+
             if (labID == 0)
             {
                 labID = ResolveLabID(pending.Entry);

@@ -29,11 +29,11 @@ namespace Application.Features.Auth.Commands
         {
             var user = await _userRepository.GetByUsernameAsync(request.Request.LabId, request.Request.Username);
             if (user == null || !user.IsActive || user.Role == null || !user.Role.IsActive)
-                throw new Application.Common.Exceptions.ForbiddenAccessException();
+                throw new Application.Common.Exceptions.UnauthorizedException();
 
             if (string.IsNullOrEmpty(user.PasswordHash) ||
                 !BCrypt.Net.BCrypt.Verify(request.Request.Password, user.PasswordHash))
-                throw new Application.Common.Exceptions.ForbiddenAccessException();
+                throw new Application.Common.Exceptions.UnauthorizedException();
 
             user.LastLogin = DateTime.UtcNow;
             user.UpdatedAt = DateTime.UtcNow;

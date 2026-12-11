@@ -124,18 +124,24 @@ API client: `auditLogsService.list`, `auditLogsService.getById`. `AuditLogDto`, 
 
 ## Tests and verification
 
-There is no separate audit test project in this checkout. Minimum verification:
+`DentalLabSaaS_Backend/tests/Infrastructure.Tests/AuditTrailTests.cs` exercises the EF Core audit pipeline against throw-away SQL Server LocalDB databases. Coverage includes insert, changed-field updates, soft delete, secret redaction, recursion prevention, and generated tenant/record keys. Its generated-key test uses `Clinic`; temporary-key handling for other generated integer keys follows the same EF Core post-save key read.
 
 ```bash
 cd DentalLabSaaS_Backend
-dotnet build DentalLabSaaS.sln
+dotnet test DentalLabSaaS.sln
 
 cd ../app
 npm run build
 npm run lint
 ```
 
-Recommended test coverage before production:
+Focused audit test run:
+
+```bash
+dotnet test tests/Infrastructure.Tests/Infrastructure.Tests.csproj --filter FullyQualifiedName~AuditTrailTests
+```
+
+Recommended additional test coverage before production:
 
 1. `INSERT`, field-limited `UPDATE`, `UPDATE` with no actual changes (no event), `DELETE`, and `ISoftDelete` hard delete; generated keys; child entities; `RolePermissions`; nulls; enums; UTC; original/current values.
 2. Sensitive fields on insert/update/delete are absent in raw database payloads; sensitive JSON substrings are not logged.

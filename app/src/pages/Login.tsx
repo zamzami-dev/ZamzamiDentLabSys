@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/auth/AuthContext';
-import { getErrorMessage } from '@/api/client';
+import { ApiError, getErrorMessage } from '@/api/client';
 import { FlaskConical } from 'lucide-react';
 
 export default function Login() {
@@ -53,7 +53,7 @@ export default function Login() {
       const redirectTo = location.state?.from?.pathname || '/';
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      setError(getErrorMessage(err));
+      setError(err instanceof ApiError && err.status === 401 ? t('login.invalidCredentials') : getErrorMessage(err));
     }
   };
 
