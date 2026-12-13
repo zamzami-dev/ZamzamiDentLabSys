@@ -10,6 +10,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } from '@/lib/format';
 import { useAuth } from '@/auth/AuthContext';
+import { isAdmin } from '@/auth/access';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { labsService, authService, notificationsService } from '@/api/services';
 import type { NotificationPreferenceDto } from '@/api/types';
@@ -39,10 +40,13 @@ export default function Settings() {
   const { setCurrency } = useCurrency();
   const { user } = useAuth();
   const printSettingsCtx = usePrintSettings();
+  // General/printing/language/notifications are lab-wide administration tabs.
+  // Everyone else only gets the security tab to change their own password.
+  const admin = isAdmin(user);
 
   const { data: lab, loading, error, reload } = useAsyncData(
-    async () => await labsService.current(),
-    [],
+    async () => (admin ? await labsService.current() : null),
+    [admin],
   );
 
   const [labForm, setLabForm] = useState({
@@ -156,6 +160,10 @@ export default function Settings() {
   const [prefsSuccess, setPrefsSuccess] = useState(false);
 
   useEffect(() => {
+    if (!admin) {
+      setPrefsLoading(false);
+      return;
+    }
     let cancelled = false;
     setPrefsLoading(true);
     notificationsService.preferences()
@@ -163,7 +171,7 @@ export default function Settings() {
       .catch((err) => { if (!cancelled) setPrefsError(getErrorMessage(err)); })
       .finally(() => { if (!cancelled) setPrefsLoading(false); });
     return () => { cancelled = true; };
-  }, []);
+  }, [admin]);
 
   const togglePreference = (type: string, key: 'inAppEnabled' | 'emailEnabled', value: boolean) => {
     setPreferences((current) => current.map((item) =>
@@ -372,17 +380,21 @@ export default function Settings() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t('nav.settings')}</h1>
+      <h1 className="text-2xl font-bold">{admin ? t('nav.settings') : t('settings.tabs.security')}</h1>
 
-      {loading && <LoadingState />}
-      {error && <ErrorState message={error} onRetry={reload} />}
+      {admin && loading && <LoadingState />}
+      {admin && error && <ErrorState message={error} onRetry={reload} />}
 
-      <Tabs defaultValue="general">
+      <Tabs defaultValue={admin ? 'general' : 'security'}>
         <TabsList className="mb-4">
-          <TabsTrigger value="general" className="gap-2"><Building2 className="w-4 h-4" /> {t('settings.tabs.general')}</TabsTrigger>
-          <TabsTrigger value="printing" className="gap-2"><Printer className="w-4 h-4" /> {t('settings.tabs.printing')}</TabsTrigger>
-          <TabsTrigger value="language" className="gap-2"><Globe className="w-4 h-4" /> {t('settings.tabs.language')}</TabsTrigger>
-          <TabsTrigger value="notifications" className="gap-2"><Bell className="w-4 h-4" /> {t('settings.tabs.notifications')}</TabsTrigger>
+          {admin && (
+            <>
+              <TabsTrigger value="general" className="gap-2"><Building2 className="w-4 h-4" /> {t('settings.tabs.general')}</TabsTrigger>
+              <TabsTrigger value="printing" className="gap-2"><Printer className="w-4 h-4" /> {t('settings.tabs.printing')}</TabsTrigger>
+              <TabsTrigger value="language" className="gap-2"><Globe className="w-4 h-4" /> {t('settings.tabs.language')}</TabsTrigger>
+              <TabsTrigger value="notifications" className="gap-2"><Bell className="w-4 h-4" /> {t('settings.tabs.notifications')}</TabsTrigger>
+            </>
+          )}
           <TabsTrigger value="security" className="gap-2"><Shield className="w-4 h-4" /> {t('settings.tabs.security')}</TabsTrigger>
         </TabsList>
 
