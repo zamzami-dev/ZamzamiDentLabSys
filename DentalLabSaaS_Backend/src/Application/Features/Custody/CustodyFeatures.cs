@@ -211,9 +211,14 @@ namespace Application.Features.Custodies
             // movement: the money left the account when the custody was created.
             if (data.AmountSpent > 0 && category != null)
             {
+                var expenseYear = data.SettlementDate.Year;
+                var expenseNumber = await DocumentNumberGenerator.NextAsync(
+                    _unitOfWork, custody.LabID, "EXP", $"EXP-{expenseYear}", expenseYear);
+
                 await _unitOfWork.Repository<Expense>().AddAsync(new Expense
                 {
                     LabID = custody.LabID,
+                    ExpenseNumber = expenseNumber,
                     ExpenseCategoryID = category.ExpenseCategoryID,
                     Amount = data.AmountSpent,
                     CashAccountID = custody.CashAccountID,
