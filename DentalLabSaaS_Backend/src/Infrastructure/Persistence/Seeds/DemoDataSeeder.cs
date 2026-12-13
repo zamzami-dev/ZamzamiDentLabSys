@@ -909,20 +909,39 @@ namespace Infrastructure.Persistence.Seeds
             var passwordHash = BCrypt.Net.BCrypt.HashPassword(AdminPassword);
             var now = DateTime.UtcNow;
 
-            if (dentist != null && !await context.Users.AnyAsync(u => u.UserName == "dentist"))
+            if (dentist != null)
             {
-                var user = NewUser(lab, dentistRole, "dentist", "Dr. Sarah Ali", "dentist@zamzamidental.example", passwordHash, now);
-                user.LinkedEntityID = dentist.DentistID;
-                user.LinkedEntityType = "Dentist";
-                context.Users.Add(user);
+                var user = await context.Users.FirstOrDefaultAsync(u => u.UserName == "dentist");
+                if (user == null)
+                {
+                    user = NewUser(lab, dentistRole, "dentist", "Dr. Sarah Ali", "dentist@zamzamidental.example", passwordHash, now);
+                    context.Users.Add(user);
+                }
+
+                // Repair demo accounts created before portal linking was introduced so
+                // the row-level scope can resolve their dentist instead of failing closed.
+                if (user.LinkedEntityID == null)
+                {
+                    user.LinkedEntityID = dentist.DentistID;
+                    user.LinkedEntityType = "Dentist";
+                }
             }
 
-            if (clinic != null && !await context.Users.AnyAsync(u => u.UserName == "clinic"))
+            if (clinic != null)
             {
-                var user = NewUser(lab, clinicRole, "clinic", "Al Noor Dental Clinic", "clinic@zamzamidental.example", passwordHash, now);
-                user.LinkedEntityID = clinic.ClinicID;
-                user.LinkedEntityType = "Clinic";
-                context.Users.Add(user);
+                var user = await context.Users.FirstOrDefaultAsync(u => u.UserName == "clinic");
+                if (user == null)
+                {
+                    user = NewUser(lab, clinicRole, "clinic", "Al Noor Dental Clinic", "clinic@zamzamidental.example", passwordHash, now);
+                    context.Users.Add(user);
+                }
+
+                // Same repair for the demo clinic account.
+                if (user.LinkedEntityID == null)
+                {
+                    user.LinkedEntityID = clinic.ClinicID;
+                    user.LinkedEntityType = "Clinic";
+                }
             }
 
             await context.SaveChangesAsync();

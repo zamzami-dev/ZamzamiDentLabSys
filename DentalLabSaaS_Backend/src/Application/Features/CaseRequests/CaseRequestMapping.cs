@@ -108,26 +108,46 @@ namespace Application.Features.CaseRequests
     internal static class CaseRequestAccess
     {
         public static bool IsDentistPortalUser(ICurrentUserService user) =>
-            string.Equals(user.LinkedEntityType, "Dentist", StringComparison.OrdinalIgnoreCase);
+            Application.Common.Security.PortalScope.IsDentistPortal(user);
 
         public static bool IsClinicPortalUser(ICurrentUserService user) =>
-            string.Equals(user.LinkedEntityType, "Clinic", StringComparison.OrdinalIgnoreCase);
+            Application.Common.Security.PortalScope.IsClinicPortal(user);
 
         public static bool CanAccess(ICurrentUserService user, CaseRequest request)
         {
             if (IsDentistPortalUser(user))
-                return user.LinkedEntityId == request.DentistID;
+            {
+                var dentistId = Application.Common.Security.PortalScope.DentistId(user);
+                return dentistId.HasValue && dentistId.Value == request.DentistID;
+            }
+
             if (IsClinicPortalUser(user))
-                return user.LinkedEntityId == request.ClinicID;
+            {
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(user);
+                return clinicId.HasValue && clinicId.Value == request.ClinicID;
+            }
+
             return true;
         }
 
         public static IEnumerable<CaseRequest> ApplyScope(IEnumerable<CaseRequest> requests, ICurrentUserService user)
         {
             if (IsDentistPortalUser(user))
-                return requests.Where(r => r.DentistID == user.LinkedEntityId);
+            {
+                var dentistId = Application.Common.Security.PortalScope.DentistId(user);
+                return dentistId.HasValue
+                    ? requests.Where(r => r.DentistID == dentistId.Value)
+                    : Enumerable.Empty<CaseRequest>();
+            }
+
             if (IsClinicPortalUser(user))
-                return requests.Where(r => r.ClinicID == user.LinkedEntityId);
+            {
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(user);
+                return clinicId.HasValue
+                    ? requests.Where(r => r.ClinicID == clinicId.Value)
+                    : Enumerable.Empty<CaseRequest>();
+            }
+
             return requests;
         }
 

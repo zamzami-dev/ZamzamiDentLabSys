@@ -31,15 +31,21 @@ namespace Application.Features.Dentists
             var dentists = (await _unitOfWork.Repository<Dentist>()
                 .FindAsync(d => d.LabID == request.LabID && !d.IsDeleted)).ToList();
 
-            // Linked clinic/dentist users only see dentists within their own scope.
-            var linkedType = _currentUser.LinkedEntityType;
-            var linkedId = _currentUser.LinkedEntityId;
-            if (linkedId.HasValue)
+            // Clinic/dentist portal users only see dentists within their own scope.
+            // Portal accounts without a link fail closed (empty result).
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
             {
-                if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
-                    dentists = dentists.Where(d => d.ClinicID == linkedId.Value).ToList();
-                else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
-                    dentists = dentists.Where(d => d.DentistID == linkedId.Value).ToList();
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                dentists = clinicId.HasValue
+                    ? dentists.Where(d => d.ClinicID == clinicId.Value).ToList()
+                    : new List<Dentist>();
+            }
+            else if (Application.Common.Security.PortalScope.IsDentistPortal(_currentUser))
+            {
+                var dentistId = Application.Common.Security.PortalScope.DentistId(_currentUser);
+                dentists = dentistId.HasValue
+                    ? dentists.Where(d => d.DentistID == dentistId.Value).ToList()
+                    : new List<Dentist>();
             }
 
             if (request.ClinicID.HasValue)

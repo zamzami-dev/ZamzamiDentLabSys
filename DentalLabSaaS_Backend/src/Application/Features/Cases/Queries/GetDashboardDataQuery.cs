@@ -87,18 +87,25 @@ namespace Application.Features.Cases.Queries
         /// </summary>
         private IEnumerable<Case> ApplyRowScope(IEnumerable<Case> cases)
         {
-            var linkedType = _currentUser.LinkedEntityType;
-            var linkedId = _currentUser.LinkedEntityId;
-            if (!linkedId.HasValue) return cases;
+            var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
+                return clinicId.HasValue
+                    ? cases.Where(c => c.ClinicID == clinicId.Value)
+                    : Enumerable.Empty<Case>();
 
-            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
-                return cases.Where(c => c.CaseSteps.Any(s => s.TechnicianID == linkedId.Value));
+            var dentistId = Application.Common.Security.PortalScope.DentistId(_currentUser);
+            if (Application.Common.Security.PortalScope.IsDentistPortal(_currentUser))
+                return dentistId.HasValue
+                    ? cases.Where(c => c.DentistID == dentistId.Value)
+                    : Enumerable.Empty<Case>();
 
-            if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
-                return cases.Where(c => c.ClinicID == linkedId.Value);
-
-            if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
-                return cases.Where(c => c.DentistID == linkedId.Value);
+            if (Application.Common.Security.PortalScope.IsTechnicianScope(_currentUser))
+            {
+                var technicianId = Application.Common.Security.PortalScope.TechnicianId(_currentUser);
+                return technicianId.HasValue
+                    ? cases.Where(c => c.CaseSteps.Any(s => s.TechnicianID == technicianId.Value))
+                    : cases;
+            }
 
             return cases;
         }

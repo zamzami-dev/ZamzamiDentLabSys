@@ -64,19 +64,29 @@ namespace Application.Features.Cases.Queries
 
         private void EnsureCanAccess(Case caseEntity)
         {
-            var linkedType = _currentUser.LinkedEntityType;
-            var linkedId = _currentUser.LinkedEntityId;
-            if (!linkedId.HasValue) return;
+            var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
+            {
+                if (!clinicId.HasValue || caseEntity.ClinicID != clinicId.Value)
+                    throw new ForbiddenAccessException();
+                return;
+            }
 
-            var allowed = true;
-            if (string.Equals(linkedType, "Technician", StringComparison.OrdinalIgnoreCase))
-                allowed = caseEntity.CaseSteps.Any(s => s.TechnicianID == linkedId.Value);
-            else if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
-                allowed = caseEntity.ClinicID == linkedId.Value;
-            else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
-                allowed = caseEntity.DentistID == linkedId.Value;
+            var dentistId = Application.Common.Security.PortalScope.DentistId(_currentUser);
+            if (Application.Common.Security.PortalScope.IsDentistPortal(_currentUser))
+            {
+                if (!dentistId.HasValue || caseEntity.DentistID != dentistId.Value)
+                    throw new ForbiddenAccessException();
+                return;
+            }
 
-            if (!allowed) throw new ForbiddenAccessException();
+            if (Application.Common.Security.PortalScope.IsTechnicianScope(_currentUser))
+            {
+                var technicianId = Application.Common.Security.PortalScope.TechnicianId(_currentUser);
+                if (technicianId.HasValue &&
+                    !caseEntity.CaseSteps.Any(s => s.TechnicianID == technicianId.Value))
+                    throw new ForbiddenAccessException();
+            }
         }
     }
 }

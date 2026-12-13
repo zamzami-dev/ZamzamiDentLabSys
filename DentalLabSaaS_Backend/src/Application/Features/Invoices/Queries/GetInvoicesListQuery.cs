@@ -29,11 +29,14 @@ namespace Application.Features.Invoices.Queries
             var invoices = (await _invoiceRepository.GetByLabAsync(request.LabID, request.Status))
                 .Where(i => !i.IsDeleted);
 
-            // Clinic portal users only see their own invoices.
-            if (string.Equals(_currentUser.LinkedEntityType, "Clinic", StringComparison.OrdinalIgnoreCase) &&
-                _currentUser.LinkedEntityId.HasValue)
+            // Clinic portal users only see their own invoices. A portal account with no
+            // linked clinic fails closed instead of falling back to the whole lab.
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
             {
-                invoices = invoices.Where(i => i.ClinicID == _currentUser.LinkedEntityId.Value);
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                invoices = clinicId.HasValue
+                    ? invoices.Where(i => i.ClinicID == clinicId.Value)
+                    : invoices.Where(_ => false);
             }
 
             return invoices

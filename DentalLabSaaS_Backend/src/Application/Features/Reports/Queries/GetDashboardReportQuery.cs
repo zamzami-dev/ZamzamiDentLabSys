@@ -39,8 +39,11 @@ namespace Application.Features.Reports.Queries
             var monthStart = new DateTime(today.Year, today.Month, 1);
 
             var linkedId = _currentUser.LinkedEntityId;
-            var linkedType = _currentUser.LinkedEntityType;
-            var isScoped = linkedId.HasValue;
+            var isClinicPortal = Application.Common.Security.PortalScope.IsClinicPortal(_currentUser);
+            var isDentistPortal = Application.Common.Security.PortalScope.IsDentistPortal(_currentUser);
+            var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+            var isPortal = isClinicPortal || isDentistPortal;
+            var isScoped = linkedId.HasValue || isPortal;
 
             var cases = _caseVisibility.Apply(
                 (await _unitOfWork.Cases.GetByLabAsync(request.LabID)).Where(c => !c.IsDeleted)).ToList();
@@ -52,8 +55,8 @@ namespace Application.Features.Reports.Queries
             var invoices = canViewInvoices
                 ? (await _unitOfWork.Invoices.GetByLabAsync(request.LabID))
                     .Where(i => !i.IsDeleted)
-                    .Where(i => !string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase) ||
-                                i.ClinicID == linkedId)
+                    .Where(i => !isClinicPortal ||
+                                (clinicId.HasValue && i.ClinicID == clinicId.Value))
                     .ToList()
                 : new List<Invoice>();
 
@@ -104,7 +107,8 @@ namespace Application.Features.Reports.Queries
                     : 0,
                 OutstandingBalance = canSeeFinancials ? invoices.Sum(i => i.Balance) : 0,
                 TotalInventoryValue = canSeeFinancials ? materials.Sum(m => m.QtyOnHand * m.UnitCost) : 0,
-                LowStockCount = materials.Count(m => m.QtyOnHand < m.MinStockLevel),
+                // Inventory belongs to the lab, not to a portal clinic/dentist.
+                LowStockCount = isPortal ? 0 : materials.Count(m => m.QtyOnHand < m.MinStockLevel),
                 TotalClinics = clinicsCount,
                 TotalDentists = dentistsCount,
                 TotalPatients = patientsCount,
@@ -146,7 +150,7 @@ namespace Application.Features.Reports.Queries
                         Balance = i.Balance,
                         Status = i.Status.ToString()
                     }).ToList(),
-                StockAlerts = alerts.Take(5).Select(a => new StockAlertDto
+                StockAlerts = (isPortal ? new List<StockAlert>() : alerts).Take(5).Select(a => new StockAlertDto
                 {
                     AlertID = a.AlertID,
                     MaterialName = a.Material?.MaterialName ?? "",

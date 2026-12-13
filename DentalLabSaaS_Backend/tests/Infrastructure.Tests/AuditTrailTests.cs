@@ -29,6 +29,7 @@ public class AuditTrailTests
         public int? LabId { get; set; } = 10;
         public int? LinkedEntityId => null;
         public string? LinkedEntityType => null;
+        public string? RoleName => "LabAdmin";
         public string? UserName => "tester";
         public bool IsAuthenticated => true;
         public Task<bool> HasPermissionAsync(string permission) => Task.FromResult(true);

@@ -32,9 +32,12 @@ namespace Application.Features.Invoices.Queries
                 throw new NotFoundException(nameof(Invoice), request.InvoiceID);
 
             // Clinic portal users may only open invoices that belong to their clinic.
-            if (string.Equals(_currentUser.LinkedEntityType, "Clinic", StringComparison.OrdinalIgnoreCase) &&
-                invoice.ClinicID != _currentUser.LinkedEntityId)
-                throw new ForbiddenAccessException();
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
+            {
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                if (!clinicId.HasValue || invoice.ClinicID != clinicId.Value)
+                    throw new ForbiddenAccessException();
+            }
 
             return new InvoiceDto
             {

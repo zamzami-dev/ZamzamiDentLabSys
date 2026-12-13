@@ -32,23 +32,24 @@ namespace Application.Features.Patients
             var patients = (await _unitOfWork.Repository<Patient>()
                 .FindAsync(p => p.LabID == request.LabID)).ToList();
 
-            // Linked users only see patients that belong to their clinic.
-            var linkedType = _currentUser.LinkedEntityType;
-            var linkedId = _currentUser.LinkedEntityId;
-            if (linkedId.HasValue)
+            // Clinic/dentist portal users only see patients that belong to their clinic.
+            // Portal accounts without a link fail closed (empty result).
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
             {
-                if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
-                {
-                    patients = patients.Where(p => p.ClinicID == linkedId.Value).ToList();
-                }
-                else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
-                {
-                    var dentist = await _unitOfWork.Repository<Dentist>().GetByIdAsync(linkedId.Value);
-                    if (dentist?.ClinicID == null)
-                        patients = new List<Patient>();
-                    else
-                        patients = patients.Where(p => p.ClinicID == dentist.ClinicID.Value).ToList();
-                }
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                patients = clinicId.HasValue
+                    ? patients.Where(p => p.ClinicID == clinicId.Value).ToList()
+                    : new List<Patient>();
+            }
+            else if (Application.Common.Security.PortalScope.IsDentistPortal(_currentUser))
+            {
+                var dentistId = Application.Common.Security.PortalScope.DentistId(_currentUser);
+                var dentist = dentistId.HasValue
+                    ? await _unitOfWork.Repository<Dentist>().GetByIdAsync(dentistId.Value)
+                    : null;
+                patients = dentist?.ClinicID == null
+                    ? new List<Patient>()
+                    : patients.Where(p => p.ClinicID == dentist!.ClinicID!.Value).ToList();
             }
 
             if (request.ClinicID.HasValue)

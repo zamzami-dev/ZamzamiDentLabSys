@@ -34,15 +34,17 @@ namespace Application.Features.Payments
             var invoiceMap = invoices.ToDictionary(i => i.InvoiceID);
 
             // Clinic portal users only see payments applied to their own invoices.
-            if (string.Equals(_currentUser.LinkedEntityType, "Clinic", StringComparison.OrdinalIgnoreCase) &&
-                _currentUser.LinkedEntityId.HasValue)
+            // A portal account with no linked clinic fails closed.
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
             {
-                var clinicId = _currentUser.LinkedEntityId.Value;
-                payments = payments
-                    .Where(p => p.InvoiceID.HasValue &&
-                                invoiceMap.TryGetValue(p.InvoiceID.Value, out var inv) &&
-                                inv.ClinicID == clinicId)
-                    .ToList();
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                payments = clinicId.HasValue
+                    ? payments
+                        .Where(p => p.InvoiceID.HasValue &&
+                                    invoiceMap.TryGetValue(p.InvoiceID.Value, out var inv) &&
+                                    inv.ClinicID == clinicId.Value)
+                        .ToList()
+                    : new List<Payment>();
             }
 
             var accountNames = (await _unitOfWork.Repository<CashAccount>()

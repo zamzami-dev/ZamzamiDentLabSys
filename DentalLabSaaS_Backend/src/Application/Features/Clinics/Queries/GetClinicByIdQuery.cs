@@ -31,6 +31,21 @@ namespace Application.Features.Clinics.Queries
             if (clinic == null || clinic.IsDeleted || clinic.LabID != labId)
                 throw new NotFoundException(nameof(Clinic), request.ClinicID);
 
+            // Clinic/dentist portal users may only open their own clinic.
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
+            {
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                if (!clinicId.HasValue || clinic.ClinicID != clinicId.Value)
+                    throw new ForbiddenAccessException();
+            }
+            else if (Application.Common.Security.PortalScope.IsDentistPortal(_currentUser))
+            {
+                var dentistId = Application.Common.Security.PortalScope.DentistId(_currentUser);
+                if (!dentistId.HasValue ||
+                    clinic.Dentists?.Any(d => d.DentistID == dentistId.Value && !d.IsDeleted) != true)
+                    throw new ForbiddenAccessException();
+            }
+
             // Financial fields are only shown to roles that handle clinic finances.
             var canSeeFinancials = await _currentUser.HasPermissionAsync("reports.financial");
 

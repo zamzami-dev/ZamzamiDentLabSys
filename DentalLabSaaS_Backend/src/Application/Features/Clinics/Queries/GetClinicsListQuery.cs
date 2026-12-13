@@ -37,15 +37,21 @@ namespace Application.Features.Clinics.Queries
                     (c.ContactPerson != null && c.ContactPerson.Contains(request.SearchTerm)));
             }
 
-            // Linked clinic/dentist users only see their own clinic.
-            var linkedType = _currentUser.LinkedEntityType;
-            var linkedId = _currentUser.LinkedEntityId;
-            if (linkedId.HasValue)
+            // Clinic/dentist portal users only see their own clinic. Portal accounts
+            // without a link fail closed (empty result).
+            if (Application.Common.Security.PortalScope.IsClinicPortal(_currentUser))
             {
-                if (string.Equals(linkedType, "Clinic", StringComparison.OrdinalIgnoreCase))
-                    query = query.Where(c => c.ClinicID == linkedId.Value);
-                else if (string.Equals(linkedType, "Dentist", StringComparison.OrdinalIgnoreCase))
-                    query = query.Where(c => c.Dentists.Any(d => d.DentistID == linkedId.Value));
+                var clinicId = Application.Common.Security.PortalScope.ClinicId(_currentUser);
+                query = clinicId.HasValue
+                    ? query.Where(c => c.ClinicID == clinicId.Value)
+                    : query.Where(_ => false);
+            }
+            else if (Application.Common.Security.PortalScope.IsDentistPortal(_currentUser))
+            {
+                var dentistId = Application.Common.Security.PortalScope.DentistId(_currentUser);
+                query = dentistId.HasValue
+                    ? query.Where(c => c.Dentists.Any(d => d.DentistID == dentistId.Value))
+                    : query.Where(_ => false);
             }
 
             // Credit limit and balance are financial data; hide them from roles such as
