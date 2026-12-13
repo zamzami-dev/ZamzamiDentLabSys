@@ -37,14 +37,15 @@ import { getErrorMessage } from '@/api/client';
 import { toast } from 'sonner';
 
 const NOTIFICATION_TYPES = [
-  'CaseReady',
-  'CaseDue',
-  'StockLow',
-  'ReworkRequest',
-  'PaymentReceived',
-  'InvoiceOverdue',
-  'SystemAlert',
-  'CaseAssigned',
+  { value: 1, key: 'CaseReady' },
+  { value: 2, key: 'CaseDue' },
+  { value: 3, key: 'StockLow' },
+  { value: 4, key: 'ReworkRequest' },
+  { value: 5, key: 'PaymentReceived' },
+  { value: 6, key: 'InvoiceOverdue' },
+  { value: 7, key: 'SystemAlert' },
+  { value: 8, key: 'CaseAssigned' },
+  { value: 14, key: 'NewCaseRequest' },
 ] as const;
 
 const AUDIENCE_TYPES = [
@@ -120,7 +121,9 @@ function RuleDialogContent({
 }: RuleDialogProps) {
   const { t } = useTranslation();
   const [values, setValues] = useState<RuleFormValues>(() => ({
-    type: rule ? NOTIFICATION_TYPES.indexOf(rule.type as typeof NOTIFICATION_TYPES[number]) + 1 : 1,
+    type: rule
+      ? NOTIFICATION_TYPES.find((item) => item.key === rule.type)?.value ?? 1
+      : 1,
     name: rule?.name ?? '',
     isActive: rule?.isActive ?? true,
     inAppEnabled: rule?.inAppEnabled ?? true,
@@ -213,9 +216,9 @@ function RuleDialogContent({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {NOTIFICATION_TYPES.map((type, index) => (
-                    <SelectItem key={type} value={String(index + 1)}>
-                      {t(`notificationRules.types.${type}`, { defaultValue: type })}
+                  {NOTIFICATION_TYPES.map((type) => (
+                    <SelectItem key={type.key} value={String(type.value)}>
+                      {t(`notificationRules.types.${type.key}`, { defaultValue: type.key })}
                     </SelectItem>
                   ))}
                 </SelectContent>

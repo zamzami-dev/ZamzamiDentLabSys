@@ -892,7 +892,8 @@
       "PaymentReceived": "دفعة مستلمة",
       "InvoiceOverdue": "فاتورة متأخرة",
       "SystemAlert": "تنبيه نظام",
-      "CaseAssigned": "إسناد مرحلة"
+      "CaseAssigned": "إسناد مرحلة",
+      "NewCaseRequest": "طلب حالة جديد"
     },
     "audiences": {
       "all": "كل المستخدمين",
@@ -934,6 +935,10 @@
       "caseAssigned": {
         "title": "تم إسناد مرحلة",
         "body": "تم إسناد مرحلة {{stageName}} في الحالة {{caseNumber}} إليك."
+      },
+      "newCaseRequest": {
+        "title": "طلب حالة جديد",
+        "body": "تم استلام الطلب {{requestNumber}} من {{clinicName}}."
       },
       "test": {
         "title": "إشعار تجريبي",
@@ -1007,7 +1012,8 @@
       "PaymentReceived": "تم استلام دفعة",
       "InvoiceOverdue": "فاتورة متأخرة",
       "SystemAlert": "تنبيه نظام",
-      "CaseAssigned": "إسناد مرحلة"
+      "CaseAssigned": "إسناد مرحلة",
+      "NewCaseRequest": "طلب حالة جديد"
     },
     "changePassword": "تغيير كلمة المرور",
     "currentPassword": "كلمة المرور الحالية",

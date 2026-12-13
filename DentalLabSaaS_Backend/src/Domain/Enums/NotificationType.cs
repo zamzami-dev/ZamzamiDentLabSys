@@ -14,6 +14,7 @@ namespace Domain.Enums
         StageReturned = 10,
         TrialReady = 11,
         TrialDecision = 12,
-        TrialOverdue = 13
+        TrialOverdue = 13,
+        NewCaseRequest = 14
     }
 }

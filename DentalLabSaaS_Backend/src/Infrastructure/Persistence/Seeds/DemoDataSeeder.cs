@@ -856,16 +856,26 @@ namespace Infrastructure.Persistence.Seeds
                 (NotificationType.PaymentReceived, "Payment received", new[] { "invoices.view", "payments.view" }, false),
                 (NotificationType.InvoiceOverdue, "Invoice overdue", new[] { "invoices.view" }, false),
                 (NotificationType.ReworkRequest, "Rework request", new[] { "cases.update" }, true),
-                (NotificationType.SystemAlert, "System alert", new[] { "notifications.view" }, false)
+                (NotificationType.SystemAlert, "System alert", new[] { "notifications.view" }, false),
+                (NotificationType.NewCaseRequest, "New case request", new[] { "requests.review" }, false)
             };
 
             foreach (var lab in labs)
             {
-                if (await context.NotificationRules.AnyAsync(r => r.LabID == lab.LabID))
-                    continue;
+                // Add only the defaults that are missing for this lab. Existing rules
+                // (including custom audiences) are left untouched, and older labs
+                // receive newly introduced event types such as new case requests.
+                var existingTypes = (await context.NotificationRules
+                        .Where(r => r.LabID == lab.LabID)
+                        .Select(r => r.Type)
+                        .ToListAsync())
+                    .ToHashSet();
 
                 foreach (var item in defaults)
                 {
+                    if (existingTypes.Contains(item.Type))
+                        continue;
+
                     context.NotificationRules.Add(new NotificationRule
                     {
                         LabID = lab.LabID,

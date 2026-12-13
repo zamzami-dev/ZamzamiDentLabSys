@@ -34,7 +34,10 @@ namespace Infrastructure.Services
             [NotificationType.InvoiceOverdue] = new[] { "invoices.view" },
             [NotificationType.ReworkRequest] = new[] { "cases.update" },
             [NotificationType.SystemAlert] = new[] { "notifications.view" },
-            [NotificationType.CaseAssigned] = new[] { "cases.steps" }
+            [NotificationType.CaseAssigned] = new[] { "cases.steps" },
+            // A new portal request belongs to intake/administration, not to the
+            // clinic or dentist who submitted it.
+            [NotificationType.NewCaseRequest] = new[] { "requests.review" }
         };
 
         public NotificationService(

@@ -1,4 +1,5 @@
 using Application.Common.Exceptions;
+using Application.Common.Security;
 using Application.DTOs;
 using Domain.Entities;
 using Domain.Enums;
@@ -21,15 +22,18 @@ namespace Application.Features.CaseRequests
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
         private readonly IDateTimeService _dateTime;
+        private readonly INotificationService _notification;
 
         public CreateCaseRequestCommandHandler(
             IUnitOfWork unitOfWork,
             ICurrentUserService currentUser,
-            IDateTimeService dateTime)
+            IDateTimeService dateTime,
+            INotificationService notification)
         {
             _unitOfWork = unitOfWork;
             _currentUser = currentUser;
             _dateTime = dateTime;
+            _notification = notification;
         }
 
         public async Task<int> Handle(CreateCaseRequestCommand request, CancellationToken cancellationToken)
@@ -74,7 +78,52 @@ namespace Application.Features.CaseRequests
 
             await _unitOfWork.CaseRequests.AddAsync(entity);
             await _unitOfWork.SaveChangesAsync();
+
+            // A request uploaded from a clinic or dentist portal is intake work for
+            // the administration, so notify the users who review requests.
+            if (PortalScope.IsClinicPortal(_currentUser) || PortalScope.IsDentistPortal(_currentUser))
+                await NotifyAdministrationAsync(entity);
+
             return entity.CaseRequestID;
+        }
+
+        private async Task NotifyAdministrationAsync(CaseRequest request)
+        {
+            var clinic = await _unitOfWork.Repository<Clinic>().GetByIdAsync(request.ClinicID);
+            var dentist = await _unitOfWork.Repository<Dentist>().GetByIdAsync(request.DentistID);
+
+            var clinicName = clinic?.ClinicName ?? string.Empty;
+            var dentistName = dentist == null
+                ? string.Empty
+                : $"{dentist.FirstName} {dentist.LastName}".Trim();
+
+            var patientName = request.PatientNameFree;
+            if (string.IsNullOrWhiteSpace(patientName) && request.PatientID.HasValue)
+            {
+                var patient = await _unitOfWork.Repository<Patient>().GetByIdAsync(request.PatientID.Value);
+                if (patient != null)
+                    patientName = $"{patient.FirstName} {patient.LastName}".Trim();
+            }
+
+            var origin = string.IsNullOrWhiteSpace(clinicName) ? string.Empty : $" من {clinicName}";
+
+            await _notification.SendNotificationAsync(
+                request.LabID,
+                null,
+                NotificationType.NewCaseRequest,
+                "طلب حالة جديد",
+                $"تم استلام طلب جديد {request.RequestNumber}{origin}.",
+                "CaseRequest",
+                request.CaseRequestID,
+                templateKey: "newCaseRequest",
+                templateData: System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    requestNumber = request.RequestNumber,
+                    clinicName,
+                    dentistName,
+                    patientName = patientName ?? string.Empty,
+                    priority = request.Priority.ToString()
+                }));
         }
 
         internal static async Task ValidatePatientAsync(IUnitOfWork unitOfWork, int labId, int? patientId, string? patientNameFree)

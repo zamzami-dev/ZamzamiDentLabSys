@@ -32,6 +32,7 @@ const NOTIFICATION_TYPE_VALUES: Record<string, number> = {
   InvoiceOverdue: 6,
   SystemAlert: 7,
   CaseAssigned: 8,
+  NewCaseRequest: 14,
 };
 
 export default function Settings() {

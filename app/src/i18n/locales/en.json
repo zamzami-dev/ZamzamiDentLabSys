@@ -892,7 +892,8 @@
       "PaymentReceived": "Payment received",
       "InvoiceOverdue": "Invoice overdue",
       "SystemAlert": "System alert",
-      "CaseAssigned": "Stage assigned"
+      "CaseAssigned": "Stage assigned",
+      "NewCaseRequest": "New case request"
     },
     "audiences": {
       "all": "All users",
@@ -934,6 +935,10 @@
       "caseAssigned": {
         "title": "Stage assigned",
         "body": "Stage {{stageName}} of case {{caseNumber}} was assigned to you."
+      },
+      "newCaseRequest": {
+        "title": "New case request",
+        "body": "New request {{requestNumber}} was submitted by {{clinicName}}."
       },
       "test": {
         "title": "Test notification",
@@ -1007,7 +1012,8 @@
       "PaymentReceived": "Payment received",
       "InvoiceOverdue": "Invoice overdue",
       "SystemAlert": "System alert",
-      "CaseAssigned": "Stage assigned"
+      "CaseAssigned": "Stage assigned",
+      "NewCaseRequest": "New case request"
     },
     "changePassword": "Change Password",
     "currentPassword": "Current Password",
