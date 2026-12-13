@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useLocation } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +13,6 @@ export default function Login() {
   const { t } = useTranslation();
   const { login, loading } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation() as { state?: { from?: { pathname?: string } } };
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -50,8 +49,8 @@ export default function Login() {
 
     try {
       await login(username.trim(), password, Number(labId));
-      const redirectTo = location.state?.from?.pathname || '/';
-      navigate(redirectTo, { replace: true });
+      // Every role lands on the dashboard; role-aware navigation lives in the sidebar.
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err instanceof ApiError && err.status === 401 ? t('login.invalidCredentials') : getErrorMessage(err));
     }

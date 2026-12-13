@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/auth/AuthContext';
+import { hasPermission } from '@/auth/access';
 import { useAsyncData } from '@/hooks/useAsyncData';
 import { useFormat } from '@/hooks/useFormat';
 import { reportsService, balancesService } from '@/api/services';
@@ -44,6 +45,10 @@ export default function Dashboard() {
   const { money, number, monthName, date } = useFormat();
   const { user } = useAuth();
   const labId = user?.labID ?? 1;
+  // Portal roles do not hold the financial permissions, so skip those endpoints
+  // instead of firing requests that would be rejected with 403.
+  const canSeeFinancials = hasPermission(user, 'reports.financial');
+  const canSeeBalances = hasPermission(user, 'balances.view');
 
   const { data: report, loading, error, reload } = useAsyncData(
     async () => await reportsService.dashboard(labId),
@@ -54,13 +59,13 @@ export default function Dashboard() {
   const from = new Date(now.getFullYear(), 0, 1).toISOString();
   const to = new Date(now.getFullYear(), 11, 31).toISOString();
   const { data: revenue } = useAsyncData(
-    async () => await reportsService.revenue(labId, from, to, 'month'),
-    [labId],
+    async () => (canSeeFinancials ? await reportsService.revenue(labId, from, to, 'month') : null),
+    [labId, canSeeFinancials],
   );
 
   const { data: balances } = useAsyncData(
-    async () => await balancesService.summary(labId),
-    [labId],
+    async () => (canSeeBalances ? await balancesService.summary(labId) : null),
+    [labId, canSeeBalances],
   );
 
   if (loading) return <DashboardSkeleton />;
